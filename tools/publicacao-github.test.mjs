@@ -25,8 +25,14 @@ function fakeGithub(initial) {
     commits.set(sha, { tree, parents });
     return sha;
   };
-  const state = { main: addCommit(addTree({ ...initial }), []), calls, beforePatch: null, patchStatus: null, forced: null };
-  const answer = (status, body = {}) => ({ ok: status >= 200 && status < 300, status, json: async () => structuredClone(body) });
+  const state = { main: addCommit(addTree({ ...initial }), []), calls, beforePatch: null, patchStatus: null, forced: null,
+    lag: 0, lagTip: null, patchLost: null, refDown: false };
+  const answer = (status, body = {}, headers = {}) => ({ ok: status >= 200 && status < 300, status, headers: new Headers(headers),
+    json: async () => structuredClone(body) });
+  // Resposta forçada: só o código, ou { status, body, headers }.
+  const forcedAnswer = value => typeof value === "number" ? answer(value) : answer(value.status, value.body, value.headers);
+  // lag: quantas consultas da ponta ainda devolvem a versão velha (réplica atrasada); patchLost: "depois" grava e
+  // perde a resposta, "antes" perde o envio; refDown: a consulta da ponta responde 500.
   state.files = (sha = state.main) => trees.get(commits.get(sha).tree);
   state.parent = (sha = state.main) => commits.get(sha).parents[0];
   // Outro autor (o Rafael, outro admin) publica direto na main.
@@ -36,9 +42,13 @@ function fakeGithub(initial) {
     assert.equal(options.headers.Authorization, "Bearer token-de-teste");
     const path = url.slice(("https://api.github.com/repos/" + repo + "/").length), method = options.method || "GET";
     calls.push(method + " " + path);
-    if (state.forced?.(method, path)) return answer(state.forced(method, path));
+    if (state.forced?.(method, path)) return forcedAnswer(state.forced(method, path));
     let match;
-    if (method === "GET" && path === "git/ref/heads/main") return answer(200, { object: { sha: state.main } });
+    if (method === "GET" && path === "git/ref/heads/main") {
+      if (state.refDown) return answer(500, { message: "Server Error" });
+      if (state.lag > 0) { state.lag--; return answer(200, { object: { sha: state.lagTip } }); }
+      return answer(200, { object: { sha: state.main } });
+    }
     if (method === "GET" && (match = path.match(/^git\/commits\/(.+)$/))) {
       return commits.has(match[1]) ? answer(200, { tree: { sha: commits.get(match[1]).tree } }) : answer(404);
     }
@@ -59,9 +69,11 @@ function fakeGithub(initial) {
     if (method === "PATCH" && path === "git/refs/heads/main") {
       assert.equal(body.force, false, "a main nunca é forçada");
       state.beforePatch?.();
-      if (state.patchStatus) return answer(state.patchStatus);
+      if (state.patchLost === "antes") throw new TypeError("fetch failed");
+      if (state.patchStatus) return forcedAnswer(state.patchStatus);
       if (commits.get(body.sha).parents[0] !== state.main) return answer(422, { message: "Update is not a fast forward" });
       state.main = body.sha;
+      if (state.patchLost === "depois") throw new TypeError("fetch failed");
       return answer(200, { object: { sha: body.sha } });
     }
     return answer(404);
@@ -165,6 +177,73 @@ test("recusa sem outro autor (main parada) não fica repetindo; três publicaç�
   await assert.rejects(publish(busy, async () => ({ "docs/vagas.json": { total: 9 } })), /três vezes seguidas/);
   assert.equal(others, 3);
   assert.equal(busy.files()["docs/vagas.json"], initial["docs/vagas.json"], "nada desta sincronização entrou");
+});
+
+test("recusa 422 com a réplica atrasada: espera a ponta nova aparecer e remonta, sem gastar a publicação", async () => {
+  const github = fakeGithub(initial);
+  let builds = 0;
+  github.beforePatch = () => {
+    github.beforePatch = null;
+    github.lagTip = github.main;
+    github.other({ "docs/operacao.json": "dele\n" });
+    github.lag = 2; // as duas primeiras consultas depois da recusa ainda mostram a versão velha
+  };
+  const result = await publish(github, async read => { builds++; return { "docs/vagas.json": { total: 5, ok: Boolean(await read("docs/vagas.json")) } }; });
+  assert.equal(builds, 2);
+  assert.equal(result.commit, github.main);
+  assert.equal(github.files()["docs/operacao.json"], "dele\n");
+  assert.equal(github.calls.filter(call => call === "GET git/ref/heads/main").length, 1 + 3 + 1, "1 leitura, 3 conferências, 1 da remontagem");
+});
+
+test("envio da main sem resposta: entrou é sucesso; não entrou diz que nada foi publicado; sem conferir é incerto", async () => {
+  const landed = fakeGithub(initial);
+  landed.patchLost = "depois";
+  const result = await publish(landed, async () => ({ "docs/vagas.json": { total: 7 } }));
+  assert.equal(result.commit, landed.main);
+  assert.equal(result.late, true);
+  assert.equal(landed.calls.filter(call => call.startsWith("PATCH")).length, 1, "não manda de novo");
+
+  const lost = fakeGithub(initial);
+  const start = lost.main;
+  lost.patchLost = "antes";
+  await assert.rejects(publish(lost, async () => ({ "docs/vagas.json": { total: 7 } })),
+    error => error.code === "github" && /conferido na main: nada foi publicado/.test(error.message));
+  assert.equal(lost.main, start);
+
+  const blind = fakeGithub(initial);
+  blind.patchLost = "antes";
+  blind.beforePatch = () => { blind.refDown = true; };
+  await assert.rejects(publish(blind, async () => ({ "docs/vagas.json": { total: 7 } })),
+    error => error.code === "uncertain" && /não deu para conferir se ele entrou/.test(error.message));
+
+  const gateway = fakeGithub(initial);
+  gateway.patchStatus = 502;
+  await assert.rejects(publish(gateway, async () => ({ "docs/vagas.json": { total: 7 } })),
+    error => error.code === "github" && error.status === 502 && /nada foi publicado/.test(error.message));
+});
+
+test("403, 404 e 429 dizem o motivo: limite de consultas, main protegida ou código sem permissão", async () => {
+  const limited = fakeGithub(initial);
+  limited.forced = (method, path) => method === "POST" && path === "git/trees"
+    ? { status: 403, body: { message: "API rate limit exceeded" }, headers: { "x-ratelimit-remaining": "0" } } : null;
+  await assert.rejects(publish(limited, async () => ({ "docs/vagas.json": {} })),
+    error => error.code === "rate" && /limitou as consultas/.test(error.message) && /Nada foi publicado/.test(error.message));
+  const secondary = fakeGithub(initial);
+  secondary.forced = (method, path) => method === "POST" && path === "git/commits" ? { status: 429, body: {}, headers: { "retry-after": "60" } } : null;
+  await assert.rejects(publish(secondary, async () => ({ "docs/vagas.json": {} })), error => error.code === "rate");
+  const protectedMain = fakeGithub(initial);
+  protectedMain.patchStatus = { status: 422, body: { message: "Protected branch update failed for refs/heads/main." } };
+  await assert.rejects(publish(protectedMain, async () => ({ "docs/vagas.json": {} })),
+    error => error.code === "protected" && /protegida/.test(error.message) && /Protected branch/.test(error.message));
+  assert.equal(protectedMain.calls.filter(call => call.startsWith("PATCH")).length, 1);
+  const hidden = fakeGithub(initial);
+  hidden.forced = (method, path) => method === "POST" && path === "git/trees" ? 404 : null;
+  await assert.rejects(publish(hidden, async () => ({ "docs/vagas.json": {} })),
+    error => error.code === "token" && error.status === 404 && /não pode gravar/.test(error.message));
+  const odd = fakeGithub(initial);
+  odd.forced = (method, path) => method === "POST" && path === "git/trees" ? { status: 400, body: { message: "Problems parsing JSON" } } : null;
+  await assert.rejects(publish(odd, async () => ({ "docs/vagas.json": {} })),
+    error => error.code === "github" && /respondeu 400 ao montar a publicação \(Problems parsing JSON\)/.test(error.message));
 });
 
 test("hora de captura: parte publicada depois do início desta leitura é mais nova; relógio adiantado não trava", () => {
