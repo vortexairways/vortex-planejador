@@ -60,28 +60,42 @@ export function withPublished(previous, published) {
 // apagar mais que duas rotas publicadas, e nenhuma lista vazia substitui a malha. Nesses casos ficam as rotas
 // publicadas e o resto da leitura (frota, pilotos, voos) segue. Lista confirmada pelo total vale sempre, mesmo com
 // muitas rotas removidas. Devolve o motivo ou null.
+// Terceira revisão do Codex (28/11): rota que a página mostrou inativa (routesInactive) é prova, não ausência; não conta
+// como faltando e sai da malha mesmo quando as publicadas ficam. Rota que só não apareceu continua publicada.
 const routeKey = r => [r.code, r.origin, r.destination].join("|");
+const validRoute = r => isRecord(r) && validCode(r.origin) && validCode(r.destination) && r.origin !== r.destination &&
+  typeof r.code === "string" && /^VTX[0-9]{1,12}$/.test(r.code);
 export function routesKept(input, previous) {
   if (!Array.isArray(previous?.routes) || !previous.routes.length) return null;
   if (Array.isArray(input?.routes) && !input.routes.length) return "a leitura não trouxe nenhuma rota ativa; ficaram as publicadas";
   if (input?.routesConfirmed === true) return null;
   const read = new Set((Array.isArray(input?.routes) ? input.routes : []).map(routeKey));
-  const missing = previous.routes.filter(r => !read.has(routeKey(r))).length;
+  const off = new Set((Array.isArray(input?.routesInactive) ? input.routesInactive : []).map(routeKey));
+  const missing = previous.routes.filter(r => !read.has(routeKey(r)) && !off.has(routeKey(r))).length;
   return missing > 2 ? "a lista lida (sem o total da página) não tem " + missing + " das " + previous.routes.length +
-    " rotas publicadas; ficaram as publicadas" : null;
+    " rotas publicadas; elas ficaram publicadas" : null;
 }
 
 // Aviso das rotas para a mensagem da sincronização (extensões e coletor local), ou null.
+// Terceira revisão do Codex (28/11): diz QUAIS rotas estão sem status (o admin confere no PilOps) e quantas aeronaves
+// ficaram com a base publicada porque a leitura dos hangares veio parcial.
 export function routesNote(report) {
   const parts = [];
   const unsure = report?.routesUncertain;
   if (unsure?.total) {
-    parts.push(unsure.total + (unsure.total === 1 ? " rota mostra" : " rotas mostram") + " a situação da vaga no lugar do status " +
-      "(\"Vaga lotada\"); " + unsure.kept + " seguem como estavam publicadas" +
+    const codes = Array.isArray(unsure.codes) && unsure.codes.length
+      ? " (" + unsure.codes.slice(0, 8).join(", ") + (unsure.codes.length > 8 ? " e mais " + (unsure.codes.length - 8) : "") + ")" : "";
+    parts.push(unsure.total + (unsure.total === 1 ? " rota mostra" : " rotas mostram") + " a situação da vaga no lugar do status" + codes +
+      " (\"Vaga lotada\"); " + unsure.kept + " seguem como estavam publicadas" +
       (unsure.total > unsure.kept ? " e " + (unsure.total - unsure.kept) + " ficam de fora até um admin sincronizar" : ""));
   }
   if (report?.routesKept) parts.push(report.routesKept);
-  return parts.length ? "Rotas: " + parts.join("; ") + "." : null;
+  const notes = parts.length ? ["Rotas: " + parts.join("; ") + "."] : [];
+  if (report?.basesKept) {
+    notes.push("Hangares: a leitura veio parcial; " + report.basesKept + (report.basesKept === 1 ? " aeronave ficou" : " aeronaves ficaram") +
+      " com a base publicada.");
+  }
+  return notes.length ? notes.join(" ") : null;
 }
 
 // input: leitura da extensão; previous: dados.json publicado (ou null).
@@ -102,7 +116,25 @@ export function buildSnapshot(input, previous, now = new Date()) {
   const published = new Set((Array.isArray(previous?.routes) ? previous.routes : []).map(routeKey));
   const unsure = routes.filter(r => r.uncertain === true);
   const usable = routes.filter(r => r.uncertain !== true || published.has(routeKey(r)));
-  const kept = routesKept({ ...data, routes: usable }, previous);
+  const inactive = Array.isArray(data.routesInactive) ? data.routesInactive.filter(validRoute).slice(0, 1000) : [];
+  const kept = routesKept({ ...data, routes: usable, routesInactive: inactive }, previous);
+  // Com as publicadas mantidas, ainda vale o que a página provou: sai a inativa confirmada, entra a ativa nova.
+  let finalRoutes = usable;
+  if (kept) {
+    const off = new Set(inactive.map(routeKey));
+    finalRoutes = previous.routes.filter(r => !off.has(routeKey(r)));
+    const known = new Set(finalRoutes.map(routeKey));
+    for (const r of usable) if (!known.has(routeKey(r))) finalRoutes.push(r);
+    if (!finalRoutes.length) finalRoutes = previous.routes;
+  }
+  // Hangares parciais (basesConfirmed diferente de true): aeronave sem hangar na leitura fica com a base publicada.
+  const oldBases = new Map((Array.isArray(previous?.fleet) ? previous.fleet : []).filter(p => isRecord(p) && p.base && validCode(p.base))
+    .map(p => [p.prefix, p.base]));
+  let basesKept = 0;
+  const fleetOut = fleet.map(({ prefix, model, airport, base, status }) => {
+    if (base === null && data.basesConfirmed !== true && oldBases.has(prefix)) { basesKept++; base = oldBases.get(prefix); }
+    return { prefix, model, airport, base, status };
+  });
 
   // Pilotos e voos são opcionais: se a leitura falhar, mantemos o que já estava publicado.
   const pilots = data.pilots === undefined || data.pilots === null ? null : cleanPilots(data.pilots);
@@ -124,8 +156,8 @@ export function buildSnapshot(input, previous, now = new Date()) {
     snapshot: {
       capturedAt: now.toISOString(),
       reportedFleet: data.reportedFleet,
-      fleet: fleet.map(({ prefix, model, airport, base, status }) => ({ prefix, model, airport, base, status })),
-      routes: (kept ? previous.routes : usable).map(({ origin, destination, code }) => ({ origin, destination, code })),
+      fleet: fleetOut,
+      routes: finalRoutes.map(({ origin, destination, code }) => ({ origin, destination, code })),
       hubs,
       pilots: pilots || previous?.pilots || [],
       pilotsCapturedAt: pilots ? now.toISOString() : previous?.pilotsCapturedAt || null,
@@ -135,6 +167,7 @@ export function buildSnapshot(input, previous, now = new Date()) {
     },
     report: { pilotsRead: Boolean(pilots), pilotsInvalid: data.pilots != null && !pilots,
       flightsRead: Boolean(newFlights), flightsInvalid: data.flights != null && !newFlights, flightsAdded: added,
-      routesKept: kept, routesUncertain: { total: unsure.length, kept: unsure.filter(r => published.has(routeKey(r))).length } },
+      routesKept: kept, routesUncertain: { total: unsure.length, kept: unsure.filter(r => published.has(routeKey(r))).length,
+        codes: unsure.map(r => r.code) }, basesKept },
   };
 }

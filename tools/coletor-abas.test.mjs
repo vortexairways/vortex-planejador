@@ -28,8 +28,18 @@ const hangar = (icao, lines) => ({ innerText: [icao, ...lines].join("\n"), getAt
 test("Hangares: lê matrícula → aeroporto quando as vagas ocupadas batem com as matrículas", () => {
   const cards = [hangar("SBGR", ["2/2 Vagas", "NABC12", "NXYZ34"]), hangar("LEMD", ["0/2 Vagas"]), hangar("KRDU", ["1 / 3 vagas", "NQWE56"])];
   const { read, window } = page("Hangares", { nodes: { '[role="button"][aria-label]': cards } });
-  assert.deepEqual(read(), { NABC12: "SBGR", NXYZ34: "SBGR", NQWE56: "KRDU" });
+  assert.deepEqual(read(), { bases: { NABC12: "SBGR", NXYZ34: "SBGR", NQWE56: "KRDU" }, complete: true });
   assert.equal(window.__vortexRecusado, null);
+});
+
+// Terceira revisão do Codex (28/11): completo, vazio confirmado e parcial ficam separados.
+test("Hangares: hangar sem a contagem de vagas deixa a leitura parcial; todos vazios com a contagem é vazio confirmado", () => {
+  const partial = [hangar("SBGR", ["2/2 Vagas", "NABC12", "NXYZ34"]), hangar("LEMD", [])];
+  assert.deepEqual(page("Hangares", { nodes: { '[role="button"][aria-label]': partial } }).read(),
+    { bases: { NABC12: "SBGR", NXYZ34: "SBGR" }, complete: false });
+  const empty = [hangar("SBGR", ["0/2 Vagas"]), hangar("LEMD", ["0 / 1 vaga"])];
+  assert.deepEqual(page("Hangares", { nodes: { '[role="button"][aria-label]': empty } }).read(), { bases: {}, complete: true },
+    "hangares vazios de verdade não travam a sincronização inteira");
 });
 
 test("Hangares: recusa enquanto as matrículas ainda carregam (2/2 Vagas com uma matrícula só)", () => {

@@ -142,6 +142,7 @@ test("rotas: lista sem o total da página não apaga a malha publicada; lista co
   assert.equal(out.snapshot.fleet.length, base.fleet.length, "o resto da leitura segue publicado");
   out = buildSnapshot({ ...base, routes: routes(39, 100) }, published);
   assert.equal(out.snapshot.routes[0].code, "VTX1", "mesmo tamanho com outras rotas também não substitui");
+  assert.equal(out.snapshot.routes.length, 78, "as ativas novas que a página mostrou entram junto com as publicadas");
   out = buildSnapshot({ ...base, routes: routes(37) }, published);
   assert.equal(out.snapshot.routes.length, 37, "até duas rotas a menos sem o total: desativadas de verdade");
   assert.equal(out.report.routesKept, null);
@@ -151,6 +152,36 @@ test("rotas: lista sem o total da página não apaga a malha publicada; lista co
   assert.equal(out.snapshot.routes.length, 39, "nenhuma rota ativa nunca substitui a malha");
   assert.match(routesKept({ routes: [] }, published), /nenhuma rota ativa/);
   assert.equal(buildSnapshot({ ...base, routes: routes(1) }, null).report.routesKept, null, "primeira coleta não tem com o que comparar");
+});
+
+// Terceira revisão do Codex (28/11/2026): inativa confirmada é prova; ausência não é.
+test("rotas: inativa que a página mostrou sai mesmo sem o total; a que só não apareceu fica", () => {
+  const routes = (count, from = 1) => Array.from({ length: count }, (_, i) => ({ origin: "LEMD", destination: "KRDU", code: "VTX" + (i + from) }));
+  const published = { ...buildSnapshot(base, null).snapshot, routes: routes(10) };
+  // Três inativas explícitas, sem total: antes contavam como "faltando" e ficavam publicadas.
+  let out = buildSnapshot({ ...base, routes: routes(7), routesInactive: routes(3, 8) }, published);
+  assert.equal(out.report.routesKept, null);
+  assert.deepEqual(out.snapshot.routes.map(r => r.code), routes(7).map(r => r.code));
+  // Lista parcial (sem total) com uma inativa explícita: as ausentes ficam, a inativa sai.
+  out = buildSnapshot({ ...base, routes: routes(3), routesInactive: routes(1, 10) }, published);
+  assert.match(out.report.routesKept, /não tem 6 das 10 rotas publicadas/);
+  assert.deepEqual(out.snapshot.routes.map(r => r.code), routes(9).map(r => r.code));
+  // Inativa com outro trecho (mesmo código) não derruba a publicada; lixo na lista é ignorado.
+  out = buildSnapshot({ ...base, routes: routes(3), routesInactive: [{ origin: "SBGR", destination: "SBKP", code: "VTX10" }, { code: "x" }] },
+    published);
+  assert.equal(out.snapshot.routes.length, 10);
+});
+
+test("hangares parciais: aeronave sem hangar na leitura fica com a base publicada; leitura completa vale", () => {
+  const published = buildSnapshot(base, null).snapshot;
+  const noBase = { ...base, fleet: [{ ...base.fleet[0], base: null }] };
+  let out = buildSnapshot(noBase, published);
+  assert.equal(out.snapshot.fleet[0].base, "LEMD");
+  assert.equal(out.report.basesKept, 1);
+  assert.match(routesNote(out.report), /^Hangares: a leitura veio parcial; 1 aeronave ficou com a base publicada\.$/);
+  out = buildSnapshot({ ...noBase, basesConfirmed: true }, published);
+  assert.equal(out.snapshot.fleet[0].base, null, "hangares completos: saiu do hangar de verdade");
+  assert.equal(out.report.basesKept, 0);
 });
 
 test("rotas incertas (\"Vaga lotada\" na visão do dono) só ficam se já estavam publicadas como ativas", () => {
@@ -163,8 +194,8 @@ test("rotas incertas (\"Vaga lotada\" na visão do dono) só ficam se já estava
   const out = buildSnapshot(reading, published);
   assert.deepEqual(out.snapshot.routes.map(r => r.code), ["VTX0090", "VTX0000"]);
   assert.ok(out.snapshot.routes.every(r => !("uncertain" in r)), "a marca não vai para o site");
-  assert.deepEqual(out.report.routesUncertain, { total: 2, kept: 1 });
-  assert.match(routesNote(out.report), /^Rotas: 2 rotas mostram .*1 seguem como estavam publicadas e 1 ficam de fora/);
+  assert.deepEqual(out.report.routesUncertain, { total: 2, kept: 1, codes: ["VTX0090", "VTX0777"] });
+  assert.match(routesNote(out.report), /^Rotas: 2 rotas mostram .*status \(VTX0090, VTX0777\).*1 seguem como estavam publicadas e 1 ficam de fora/);
   assert.equal(routesNote(buildSnapshot({ ...base, routesConfirmed: true }, published).report), null);
 });
 

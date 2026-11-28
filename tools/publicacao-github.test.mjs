@@ -26,7 +26,9 @@ function fakeGithub(initial) {
     return sha;
   };
   const state = { main: addCommit(addTree({ ...initial }), []), calls, beforePatch: null, patchStatus: null, forced: null,
-    lag: 0, lagTip: null, patchLost: null, refDown: false };
+    lag: 0, lagTip: null, patchLost: null, lostOnce: false, refDown: false, compareDown: false, netDown: null };
+  // Ancestralidade, como o compare do GitHub: head contém base?
+  const ancestors = sha => { const seen = []; while (sha) { seen.push(sha); sha = commits.get(sha)?.parents[0]; } return seen; };
   const answer = (status, body = {}, headers = {}) => ({ ok: status >= 200 && status < 300, status, headers: new Headers(headers),
     json: async () => structuredClone(body) });
   // Resposta forçada: só o código, ou { status, body, headers }.
@@ -42,8 +44,17 @@ function fakeGithub(initial) {
     assert.equal(options.headers.Authorization, "Bearer token-de-teste");
     const path = url.slice(("https://api.github.com/repos/" + repo + "/").length), method = options.method || "GET";
     calls.push(method + " " + path);
+    // netDown: a rede cai neste pedido (o fetch rejeita, como sem conexão).
+    if (state.netDown?.(method, path)) throw new TypeError("fetch failed");
     if (state.forced?.(method, path)) return forcedAnswer(state.forced(method, path));
     let match;
+    if (method === "GET" && (match = path.match(/^compare\/(.+)\.\.\.(.+)$/))) {
+      if (state.compareDown) return answer(500, { message: "Server Error" });
+      const [, base, head] = match;
+      const status = base === head ? "identical" : ancestors(head).includes(base) ? "ahead"
+        : ancestors(base).includes(head) ? "behind" : "diverged";
+      return answer(200, { status });
+    }
     if (method === "GET" && path === "git/ref/heads/main") {
       if (state.refDown) return answer(500, { message: "Server Error" });
       if (state.lag > 0) { state.lag--; return answer(200, { object: { sha: state.lagTip } }); }
@@ -69,7 +80,7 @@ function fakeGithub(initial) {
     if (method === "PATCH" && path === "git/refs/heads/main") {
       assert.equal(body.force, false, "a main nunca é forçada");
       state.beforePatch?.();
-      if (state.patchLost === "antes") throw new TypeError("fetch failed");
+      if (state.patchLost === "antes") { if (state.lostOnce) state.patchLost = null; throw new TypeError("fetch failed"); }
       if (state.patchStatus) return forcedAnswer(state.patchStatus);
       if (commits.get(body.sha).parents[0] !== state.main) return answer(422, { message: "Update is not a fast forward" });
       state.main = body.sha;
@@ -158,10 +169,33 @@ test("código recusado (401) e código sem permissão de gravar (403) param na h
   await assert.rejects(publish(refusedHub, async () => ({ "docs/vagas.json": {} })),
     error => error instanceof PublishError && error.code === "token" && error.status === 401 && /recusou o acesso/.test(error.message));
   const readOnlyHub = fakeGithub(initial);
-  readOnlyHub.forced = (method, path) => method === "POST" && path === "git/trees" ? 403 : null;
+  readOnlyHub.forced = (method, path) => method === "POST" && path === "git/trees"
+    ? { status: 403, body: { message: "Resource not accessible by personal access token" } } : null;
   await assert.rejects(publish(readOnlyHub, async () => ({ "docs/vagas.json": {} })),
     error => error.code === "token" && error.status === 403 && /não pode gravar/.test(error.message));
   assert.equal(readOnlyHub.calls.filter(call => call.startsWith("PATCH")).length, 0);
+  // 403 sem sinal de permissão nem de limite (terceira revisão do Codex): não afirma que o código não grava.
+  const vague = fakeGithub(initial);
+  vague.forced = (method, path) => method === "POST" && path === "git/trees" ? 403 : null;
+  await assert.rejects(publish(vague, async () => ({ "docs/vagas.json": {} })),
+    error => error.code === "access" && /limite passageiro ou falta de permissão/.test(error.message) && /Nada foi publicado/.test(error.message));
+  // A classificação lê a mensagem inteira, não só o trecho mostrado.
+  const longOne = fakeGithub(initial);
+  longOne.forced = (method, path) => method === "POST" && path === "git/trees"
+    ? { status: 403, body: { message: "x".repeat(200) + " secondary rate limit" } } : null;
+  await assert.rejects(publish(longOne, async () => ({ "docs/vagas.json": {} })), error => error.code === "rate");
+});
+
+test("rede caída antes do envio da main: erro de rede com a etapa, nada publicado", async () => {
+  const github = fakeGithub(initial);
+  const start = github.main;
+  github.netDown = (method, path) => method === "POST" && path === "git/commits";
+  await assert.rejects(publish(github, async () => ({ "docs/vagas.json": { total: 1 } })),
+    error => error instanceof PublishError && error.code === "network" && /ao criar o commit \(sem conexão\)/.test(error.message));
+  assert.equal(github.main, start);
+  const first = fakeGithub(initial);
+  first.netDown = (method, path) => path === "git/ref/heads/main";
+  await assert.rejects(publish(first, async () => ({})), error => error.code === "network" && /consultar a versão do site/.test(error.message));
 });
 
 test("recusa sem outro autor (main parada) não fica repetindo; três publicações alheias seguidas desistem", async () => {
@@ -195,7 +229,7 @@ test("recusa 422 com a réplica atrasada: espera a ponta nova aparecer e remonta
   assert.equal(github.calls.filter(call => call === "GET git/ref/heads/main").length, 1 + 3 + 1, "1 leitura, 3 conferências, 1 da remontagem");
 });
 
-test("envio da main sem resposta: entrou é sucesso; não entrou diz que nada foi publicado; sem conferir é incerto", async () => {
+test("envio da main sem resposta: entrou é sucesso; main parada ou sem conferir é incerto, com o commit", async () => {
   const landed = fakeGithub(initial);
   landed.patchLost = "depois";
   const result = await publish(landed, async () => ({ "docs/vagas.json": { total: 7 } }));
@@ -203,23 +237,67 @@ test("envio da main sem resposta: entrou é sucesso; não entrou diz que nada fo
   assert.equal(result.late, true);
   assert.equal(landed.calls.filter(call => call.startsWith("PATCH")).length, 1, "não manda de novo");
 
+  // Terceira revisão do Codex (28/11): a main parada depois do envio sem resposta pode ser réplica atrasada; não é
+  // "nada foi publicado".
   const lost = fakeGithub(initial);
   const start = lost.main;
   lost.patchLost = "antes";
-  await assert.rejects(publish(lost, async () => ({ "docs/vagas.json": { total: 7 } })),
-    error => error.code === "github" && /conferido na main: nada foi publicado/.test(error.message));
+  let commit = null;
+  await assert.rejects(publish(lost, async () => ({ "docs/vagas.json": { total: 7 } })), error => {
+    commit = error.commit;
+    return error.code === "uncertain" && /não prova que nada entrou/.test(error.message) && !/nada foi publicado/i.test(error.message);
+  });
   assert.equal(lost.main, start);
+  assert.match(commit, /^commit\d+$/, "o erro leva o commit para conferir depois");
 
   const blind = fakeGithub(initial);
   blind.patchLost = "antes";
   blind.beforePatch = () => { blind.refDown = true; };
   await assert.rejects(publish(blind, async () => ({ "docs/vagas.json": { total: 7 } })),
-    error => error.code === "uncertain" && /não deu para conferir se ele entrou/.test(error.message));
+    error => error.code === "uncertain" && /não deu para conferir se ele entrou/.test(error.message) && Boolean(error.commit));
 
   const gateway = fakeGithub(initial);
   gateway.patchStatus = 502;
   await assert.rejects(publish(gateway, async () => ({ "docs/vagas.json": { total: 7 } })),
-    error => error.code === "github" && error.status === 502 && /nada foi publicado/.test(error.message));
+    error => error.code === "uncertain" && error.status === 502);
+});
+
+test("envio sem resposta e a main já em outra versão: a ancestralidade decide entre sucesso e remontagem", async () => {
+  // O commit entrou e outro autor publicou por cima antes da conferência: é sucesso, sem mandar de novo.
+  const above = fakeGithub(initial);
+  above.patchLost = "depois";
+  const realPatch = above.fetch;
+  above.fetch = async (url, options = {}) => {
+    try { return await realPatch(url, options); } finally {
+      if (options.method === "PATCH" && above.patchLost === "depois") { above.patchLost = null; above.other({ "docs/operacao.json": "dele\n" }); }
+    }
+  };
+  let builds = 0;
+  const result = await publish(above, async () => { builds++; return { "docs/vagas.json": { total: 8 } }; });
+  assert.equal(result.late, true);
+  assert.equal(above.parent(), result.commit, "o commit dele veio depois do nosso");
+  assert.equal(builds, 1);
+  assert.ok(above.calls.some(call => call.startsWith("GET compare/")));
+
+  // O envio se perdeu e outro autor entrou antes: remonta sobre a versão dele.
+  const before = fakeGithub(initial);
+  before.patchLost = "antes";
+  before.lostOnce = true;
+  before.beforePatch = () => { before.beforePatch = null; before.other({ "docs/operacao.json": "dele\n" }); };
+  builds = 0;
+  const again = await publish(before, async () => { builds++; return { "docs/vagas.json": { total: 9 } }; });
+  assert.equal(builds, 2);
+  assert.equal(again.attempts, 2);
+  assert.equal(before.files()["docs/operacao.json"], "dele\n");
+  assert.equal(before.files()["docs/vagas.json"], asText({ total: 9 }));
+
+  // Sem conseguir comparar: incerto.
+  const blind = fakeGithub(initial);
+  blind.patchLost = "antes";
+  blind.compareDown = true;
+  blind.beforePatch = () => { blind.beforePatch = null; blind.other({ "docs/operacao.json": "dele\n" }); };
+  await assert.rejects(publish(blind, async () => ({ "docs/vagas.json": { total: 9 } })),
+    error => error.code === "uncertain" && /outra publicação entrou depois/.test(error.message));
 });
 
 test("403, 404 e 429 dizem o motivo: limite de consultas, main protegida ou código sem permissão", async () => {

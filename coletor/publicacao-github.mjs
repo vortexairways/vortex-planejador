@@ -11,12 +11,17 @@
 //  - 403/404/429 dizem o motivo: limite de consultas do GitHub, main protegida ou código sem permissão de gravar.
 //  - Envio da main sem resposta (rede caiu, erro 5xx): a ponta é conferida antes de qualquer conclusão. Se o commit
 //    entrou, é sucesso; se a main não mudou, nada foi publicado; se não deu para conferir, o erro diz que é incerto.
+// Terceira revisão do Codex (28/11): envio sem resposta e main parada não prova que nada entrou (a réplica consultada
+// pode estar atrasada): é incerto, e o erro leva o commit (error.commit) para conferir depois. Main que mudou para outra
+// versão é conferida pela ancestralidade (compare): se ela contém o commit, deu certo. Falha de rede em qualquer
+// consulta vira PublishError("network") com a etapa, cada pedido tem prazo, e 403 sem sinal de permissão ou de limite
+// diz que pode ser um ou outro.
 // Usado pela extensão Vortex · Admin (cópia publicacao-github.js gerada pelo montador dela, a partir deste arquivo) e
 // pela Vortex · Dono, em aposentadoria (cópia gerada por tools/empacotar-extensao-vagas.ps1). O coletor do Rafael já
 // publica num commit só, pelo git.
 
 export class PublishError extends Error {
-  constructor(code, status, message) { super(message); this.code = code; this.status = status; }
+  constructor(code, status, message, commit = null) { super(message); this.code = code; this.status = status; this.commit = commit; }
 }
 
 // Hora de captura de cada parte: uma parte publicada por outro autor DEPOIS que esta leitura começou é mais nova e
@@ -31,15 +36,18 @@ const fromBase64 = text => new TextDecoder().decode(Uint8Array.from(atob(text.re
 const asText = data => JSON.stringify(data, null, 1) + "\n";
 
 // Motivo de uma recusa do GitHub, pelo código, pelos cabeçalhos de limite e pela mensagem da API.
+// A classificação usa a mensagem inteira; só o trecho mostrado é cortado.
 async function refusal(response) {
-  let detail = "";
-  try { detail = String((await response.json())?.message ?? "").slice(0, 160); } catch { /* sem corpo */ }
+  let full = "";
+  try { full = String((await response.json())?.message ?? ""); } catch { /* sem corpo */ }
+  const detail = full.slice(0, 160);
   const header = name => { try { return response.headers?.get?.(name) ?? null; } catch { return null; } };
   const limited = response.status === 429 || (response.status === 403 &&
-    (header("retry-after") !== null || header("x-ratelimit-remaining") === "0" || /rate limit/i.test(detail)));
+    (header("retry-after") !== null || header("x-ratelimit-remaining") === "0" || /rate limit/i.test(full)));
   const kind = limited ? "rate"
-    : (response.status === 403 || response.status === 422 || response.status === 409) && /protected branch|rule violation|repository rule/i.test(detail) ? "protected"
-      : response.status === 403 || response.status === 404 ? "token" : "github";
+    : (response.status === 403 || response.status === 422 || response.status === 409) && /protected branch|rule violation|repository rule/i.test(full) ? "protected"
+      : response.status === 404 || (response.status === 403 && /not accessible|permission|denied|must have|write access/i.test(full)) ? "token"
+        : response.status === 403 ? "access" : "github";
   return { kind, detail };
 }
 
@@ -50,11 +58,19 @@ async function refusal(response) {
 export async function publishTogether({ repo, token, message, build, branch = "main", fetch: request = globalThis.fetch,
   pause = ms => new Promise(resolve => setTimeout(resolve, ms)),
   refused = "O GitHub recusou o acesso (código vencido ou apagado).",
-  readOnly = "O acesso ao GitHub deste código não pode gravar no planejador." }) {
-  const api = async (path, options = {}) => {
-    const response = await request("https://api.github.com/repos/" + repo + "/" + path, { ...options, cache: "no-store", headers: {
-      Accept: "application/vnd.github+json", Authorization: "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28",
-      ...(options.body ? { "Content-Type": "application/json" } : {}) } });
+  readOnly = "O acesso ao GitHub deste código não pode gravar no planejador.", timeoutMs = 20000 }) {
+  // what: a etapa, para a mensagem de rede. Antes do envio da main nada foi publicado; no envio, quem trata é o laço.
+  const api = async (path, options = {}, what = "consultar a versão do site") => {
+    let response;
+    try {
+      const signal = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(timeoutMs) : undefined;
+      response = await request("https://api.github.com/repos/" + repo + "/" + path, { ...options, cache: "no-store", signal, headers: {
+        Accept: "application/vnd.github+json", Authorization: "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28",
+        ...(options.body ? { "Content-Type": "application/json" } : {}) } });
+    } catch (error) {
+      throw new PublishError("network", 0, "O GitHub não respondeu ao " + what +
+        (error?.name === "TimeoutError" || error?.name === "AbortError" ? " (demorou demais)" : " (sem conexão)") + ". Nada foi publicado; tente de novo.");
+    }
     if (response.status === 401) throw new PublishError("token", 401, refused);
     return response;
   };
@@ -67,6 +83,10 @@ export async function publishTogether({ repo, token, message, build, branch = "m
     }
     if (kind === "protected") throw new PublishError("protected", response.status, "A main do planejador está protegida contra este envio" + why + ". Nada foi publicado.");
     if (kind === "token") throw new PublishError("token", response.status, readOnly + (response.status === 404 ? " (o GitHub não mostrou o planejador para este código)" : ""));
+    if (kind === "access") {
+      throw new PublishError("access", response.status, "O GitHub recusou (403) ao " + what + why + ": pode ser um limite passageiro ou falta de " +
+        "permissão do código. Nada foi publicado; tente de novo em alguns minutos e, se repetir, use Conferir instalação.");
+    }
     throw new PublishError("github", response.status, "O GitHub respondeu " + response.status + " ao " + what + why + ". Nada foi publicado.");
   };
   const tipNow = async () => {
@@ -74,6 +94,20 @@ export async function publishTogether({ repo, token, message, build, branch = "m
     if (!response.ok) await fail(response, "consultar a versão do site");
     return (await response.json()).object.sha;
   };
+  // A versão seen contém o commit sha? compare/{sha}...{seen}: "identical" ou "ahead" = sim; "behind" ou "diverged" =
+  // não; null quando não deu para saber.
+  const contains = async (seen, sha) => {
+    try {
+      const response = await api("compare/" + sha + "..." + seen);
+      if (!response.ok) return null;
+      const status = (await response.json())?.status;
+      return status === "identical" || status === "ahead" ? true : status === "behind" || status === "diverged" ? false : null;
+    } catch {
+      return null;
+    }
+  };
+  const unsure = (status, sha, why) => new PublishError("uncertain", status, why + " (commit " + sha.slice(0, 7) + "). " +
+    "Veja se o site mudou nos próximos minutos antes de sincronizar de novo.", sha);
   // Ponta da main depois de uma recusa ou de um envio sem resposta: consulta até 3 vezes, com espera curta, até vê-la
   // mudar. Devolve a última ponta vista, ou null se nenhuma consulta respondeu.
   const tipAfter = async tip => {
@@ -86,7 +120,7 @@ export async function publishTogether({ repo, token, message, build, branch = "m
     return seen;
   };
   const post = async (path, body, what) => {
-    const response = await api(path, { method: "POST", body: JSON.stringify(body) });
+    const response = await api(path, { method: "POST", body: JSON.stringify(body) }, what);
     if (!response.ok) await fail(response, what);
     return response.json();
   };
@@ -96,14 +130,14 @@ export async function publishTogether({ repo, token, message, build, branch = "m
     if (!head.ok) await fail(head, "consultar a versão do site");
     const baseTree = (await head.json()).tree.sha;
     const read = async path => {
-      const response = await api("contents/" + path + "?ref=" + tip);
+      const response = await api("contents/" + path + "?ref=" + tip, {}, "consultar " + path);
       if (response.status === 404) return null;
       if (!response.ok) await fail(response, "consultar " + path);
       const body = await response.json();
       let content = body.content;
       // Acima de 1 MB a API de conteúdo não traz o arquivo: lê o blob.
       if (!content && body.sha) {
-        const blob = await api("git/blobs/" + body.sha);
+        const blob = await api("git/blobs/" + body.sha, {}, "consultar " + path);
         if (!blob.ok) await fail(blob, "consultar " + path);
         content = (await blob.json()).content;
       }
@@ -118,23 +152,24 @@ export async function publishTogether({ repo, token, message, build, branch = "m
     const commit = await post("git/commits", { message, tree: tree.sha, parents: [tip] }, "criar o commit");
     let moved = null;
     try {
-      moved = await api("git/refs/heads/" + branch, { method: "PATCH", body: JSON.stringify({ sha: commit.sha, force: false }) });
+      moved = await api("git/refs/heads/" + branch, { method: "PATCH", body: JSON.stringify({ sha: commit.sha, force: false }) }, "publicar");
     } catch (error) {
-      if (error instanceof PublishError) throw error;
+      if (!(error instanceof PublishError) || error.code !== "network") throw error;
     }
     if (moved?.ok) return { files, commit: commit.sha, attempts: attempt, late: false };
     if (!moved || moved.status >= 500) {
-      // Sem resposta: o envio pode ter entrado. Só a ponta da main diz.
+      // Sem resposta: o envio pode ter entrado. Só a ponta da main diz, e a mesma ponta de antes não prova nada.
       const seen = await tipAfter(tip);
       if (seen === commit.sha) return { files, commit: commit.sha, attempts: attempt, late: true };
-      if (seen === null) {
-        throw new PublishError("uncertain", moved?.status ?? 0, "O GitHub não respondeu ao envio e não deu para conferir se ele entrou. " +
-          "Veja se o site mudou nos próximos minutos antes de sincronizar de novo.");
-      }
+      if (seen === null) throw unsure(moved?.status ?? 0, commit.sha, "O GitHub não respondeu ao envio e não deu para conferir se ele entrou");
       if (seen === tip) {
-        throw new PublishError("github", moved?.status ?? 0, "O GitHub não confirmou o envio" + (moved ? " (" + moved.status + ")" : "") +
-          "; conferido na main: nada foi publicado. Tente de novo.");
+        throw unsure(moved?.status ?? 0, commit.sha, "O GitHub não confirmou o envio" + (moved ? " (" + moved.status + ")" : "") +
+          " e a main ainda mostra a versão de antes, o que não prova que nada entrou");
       }
+      // A main mudou para outra versão: o commit entrou e outro autor publicou por cima, ou o outro entrou antes.
+      const inside = await contains(seen, commit.sha);
+      if (inside === true) return { files, commit: commit.sha, attempts: attempt, late: true };
+      if (inside === null) throw unsure(moved?.status ?? 0, commit.sha, "O GitHub não confirmou o envio e outra publicação entrou depois");
     } else if (moved.status === 409 || moved.status === 422) {
       // Recusa compatível com outro autor. Main parada depois da espera: é erro de verdade, e repetir não adianta.
       const seen = await tipAfter(tip);

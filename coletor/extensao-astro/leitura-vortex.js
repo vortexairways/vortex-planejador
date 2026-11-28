@@ -63,6 +63,7 @@ function readCompany(section, openTab) {
       .filter(el => /^[A-Z0-9]{3,5}$/.test(el.getAttribute("aria-label")));
     if (!cards.length) return refuse("nenhum hangar");
     const bases = [];
+    let counted = 0;
     for (const card of cards) {
       const lines = split(card);
       const prefixes = lines.filter(value => /^N[A-Z0-9]{5}$/.test(value));
@@ -70,11 +71,16 @@ function readCompany(section, openTab) {
       if (occupied && Number(occupied[1]) !== prefixes.length) {
         return refuse(card.getAttribute("aria-label") + " com " + occupied[1] + " vagas ocupadas e " + prefixes.length + " matrículas", card);
       }
+      if (occupied) counted++;
       for (const prefix of prefixes) bases.push([prefix, card.getAttribute("aria-label")]);
     }
-    // Nenhuma matrícula em hangar nenhum é a lista ainda carregando (segunda revisão do Codex, 28/11).
-    if (!bases.length) return refuse("nenhuma matrícula nos hangares (a lista ainda pode estar carregando)");
-    return Object.fromEntries(bases);
+    // Terceira revisão do Codex (28/11): a leitura é completa quando todo hangar mostra a contagem de vagas ocupadas e
+    // ela bate com as matrículas; aí hangar sem matrícula está vazio de verdade, mesmo que sejam todos. Sem a contagem em
+    // algum hangar, vale só o que apareceu e quem monta os dados (coletor/dados.mjs) mantém a base publicada das
+    // aeronaves que ficaram sem hangar. Nenhuma matrícula sem a contagem é a lista ainda carregando (segunda revisão).
+    const complete = counted === cards.length;
+    if (!bases.length && !complete) return refuse("nenhuma matrícula nos hangares (a lista ainda pode estar carregando)");
+    return { bases: Object.fromEntries(bases), complete };
   }
   if (section === "Hubs") {
     const expected = Number(body.match(/(?:^|\n)HUBS\s*\n\s*(\d+)/i)?.[1]);
@@ -97,15 +103,23 @@ function readCompany(section, openTab) {
     // quantas; o resultado diz se a lista foi confirmada pelo total da página (routes + total). Sem o total, quem monta
     // os dados (coletor/dados.mjs, routesKept) não deixa a lista apagar mais que duas rotas publicadas.
     const refuseRoutes = (reason, row) => { window.__vortexRotas = null; return refuse(reason, row); };
-    const codes = [...document.querySelectorAll("p")].filter(el =>
+    const visibleCodes = root => [...root.querySelectorAll("p")].filter(el =>
       el.getClientRects().length && /^VTX\d+$/.test(el.innerText.trim()));
-    // O total vale só se a página mostrar um número só ("48 rotas" ou "48 / 60 rotas"); dois totais diferentes (outro
-    // painel com "3 rotas", por exemplo) é o mesmo que nenhum.
-    const totals = [...new Set(body.split("\n").map(t => /^(\d+)(?:\s*(?:\/|de)\s*\d+)?\s+rotas?$/i.exec(t.trim())?.[1])
+    // Terceira revisão do Codex (28/11): códigos e total vêm do painel da aba Rotas (role="tabpanel", o das abas do
+    // Radix) quando ele existe e tem as rotas; sem esse painel vale a página inteira, como antes.
+    const panelId = tab.getAttribute("aria-controls");
+    const panel = (panelId && document.getElementById?.(panelId)) || document.querySelector?.('[role="tabpanel"][data-state="active"]') || null;
+    const inPanel = panel ? visibleCodes(panel) : [];
+    const codes = inPanel.length ? inPanel : visibleCodes(document);
+    // O total vale só se mostrar um número só ("48 rotas" ou "48 / 60 rotas"); dois totais diferentes (outro painel com
+    // "3 rotas", por exemplo) é o mesmo que nenhum. O total do painel tem preferência sobre o resto da página.
+    const totalsIn = text => [...new Set(text.split("\n").map(t => /^(\d+)(?:\s*(?:\/|de)\s*\d+)?\s+rotas?$/i.exec(t.trim())?.[1])
       .filter(Boolean))];
+    const panelTotals = inPanel.length ? totalsIn(panel.innerText || "") : [];
+    const totals = panelTotals.length ? panelTotals : totalsIn(body);
     const total = totals.length === 1 ? Number(totals[0]) : null;
     if (!codes.length) return refuseRoutes("nenhum código VTX visível");
-    if (total !== null && codes.length !== total) return refuseRoutes(codes.length + " códigos visíveis, a página diz " + total + " rotas");
+    if (total !== null && codes.length < total) return refuseRoutes(codes.length + " códigos visíveis, a página diz " + total + " rotas");
     const codesIn = el => codes.filter(code => el.contains(code)).length;
     // Na página real (28/11) a linha é o cartão .rounded-lg com um código só. Se o cartão tiver mais de um,
     // sobe a partir do código até o último ancestral que ainda tem um código só: essa é a linha da rota.
@@ -125,18 +139,24 @@ function readCompany(section, openTab) {
       while (el.parentElement && el.parentElement !== document.body && codesIn(el.parentElement) === 1) el = el.parentElement;
       return el;
     };
+    // Terceira revisão do Codex (28/11): a chave vale só dentro da linha da rota (o bloco maior pode alcançar uma chave de
+    // configuração da página quando há uma rota só), e aria-checked e data-state em desacordo valem como nenhum.
     const switchOf = row => {
-      const found = [...widest(row).querySelectorAll('[role="switch"]')];
+      const found = [...row.querySelectorAll('[role="switch"]')];
       if (found.length !== 1) return null;
       const on = found[0].getAttribute("aria-checked"), state = found[0].getAttribute("data-state");
-      return on === "true" || state === "checked" ? "ativo" : on === "false" || state === "unchecked" ? "inativo" : null;
+      const byAria = on === "true" ? "ativo" : on === "false" ? "inativo" : null;
+      const byState = state === "checked" ? "ativo" : state === "unchecked" ? "inativo" : null;
+      return byAria && byState && byAria !== byState ? null : byAria || byState;
     };
     // Para o diagnóstico de uma recusa: os controles do bloco da rota (tipo, papel, estado e rótulo, curtos).
     const controlsOf = row => [...widest(row).querySelectorAll("button, input, select, [role]")].slice(0, 6).map(el =>
       [el.tagName?.toLowerCase(), el.getAttribute("type"), el.getAttribute("role"), el.getAttribute("aria-checked"),
         el.getAttribute("data-state"), (el.getAttribute("aria-label") || el.innerText || "").trim().slice(0, 20)]
         .filter(Boolean).join(":")).join(", ") || "nenhum";
-    const routes = [], seen = [];
+    // inactive: rotas que a página mostra inativas de forma explícita; quem monta os dados as tira da malha mesmo
+    // quando a lista não está confirmada pelo total (uma rota que só não apareceu continua publicada).
+    const routes = [], inactive = [], seen = [], marks = new Map();
     for (const code of codes) {
       const airports = (code.parentElement.firstElementChild?.innerText || "").trim().split(/\s+/)
         .filter(value => /^[A-Z0-9]{3,5}$/.test(value));
@@ -159,10 +179,21 @@ function readCompany(section, openTab) {
         return refuseRoutes(statuses.length ? "status ambíguo" : "status não encontrado (controles: " + controlsOf(row) + ")", row);
       }
       const active = !uncertain && /^(ativ|activ)/i.test(statuses[0]);
-      seen.push(code.innerText.trim() + ":" + airports.join("-") + ":" + (uncertain ? "?" : active ? "A" : "I"));
-      if (active || uncertain) {
-        routes.push({ origin: airports[0], destination: airports[1], code: code.innerText.trim(), ...(uncertain ? { uncertain: true } : {}) });
+      // Terceira revisão do Codex (28/11): a mesma rota (código e aeroportos; o código sozinho pode repetir em outro
+      // trecho) em dois nós conta uma vez só, e o total precisa bater com as rotas distintas, não com os nós.
+      const key = code.innerText.trim() + ":" + airports.join("-"), mark = uncertain ? "?" : active ? "A" : "I";
+      if (marks.has(key)) {
+        if (marks.get(key) !== mark) return refuseRoutes("a rota " + key + " aparece mais de uma vez com status diferentes", row);
+        continue;
       }
+      marks.set(key, mark);
+      seen.push(key + ":" + mark);
+      const item = { origin: airports[0], destination: airports[1], code: code.innerText.trim() };
+      if (active || uncertain) routes.push({ ...item, ...(uncertain ? { uncertain: true } : {}) });
+      else inactive.push(item);
+    }
+    if (total !== null && marks.size !== total) {
+      return refuseRoutes(marks.size + " rotas distintas em " + codes.length + " códigos visíveis, a página diz " + total + " rotas");
     }
     if (total === null) {
       // Sem o total na página, só aceita a lista depois de seis leituras seguidas (3 s) com as MESMAS rotas.
@@ -171,7 +202,7 @@ function readCompany(section, openTab) {
       if (window.__vortexRotas.reads < 6) return refuse("a página não mostra o total (" + codes.length + " códigos visíveis)");
     }
     window.__vortexRotas = null;
-    return { routes, total };
+    return { routes, inactive, total };
   }
   const months = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
   const isoDay = (mon, dayNumber, year) => months[mon.toLowerCase()]
@@ -300,7 +331,7 @@ async function readVortex(tabId) {
   const hangars = await section(tabId, "Hangares");
   const hubs = await section(tabId, "Hubs");
   // Rotas vêm com o total da página (null quando ela não mostra): sem ele, a lista não está confirmada.
-  const { routes, total: routesTotal } = await section(tabId, "Rotas");
+  const { routes, inactive: routesInactive = [], total: routesTotal } = await section(tabId, "Rotas");
   // Pilotos e voos são opcionais: se a aba não carregar, a frota e as rotas são publicadas assim mesmo.
   const notes = [];
   const optional = name => section(tabId, name).catch(error => { notes.push(error.message); return null; });
@@ -320,8 +351,8 @@ async function readVortex(tabId) {
     }
   }
   const flights = await optional("Voos");
-  return { fleet: fleet.map(p => ({ ...p, base: hangars[p.prefix] ?? null })), reportedFleet, hubs, routes,
-    routesConfirmed: Number.isInteger(routesTotal), pilots, flights, notes };
+  return { fleet: fleet.map(p => ({ ...p, base: hangars.bases[p.prefix] ?? null })), reportedFleet, hubs, routes,
+    routesConfirmed: Number.isInteger(routesTotal), routesInactive, basesConfirmed: hangars.complete === true, pilots, flights, notes };
 }
 
 globalThis.VortexReader = { company, readCompany, section, readVortex };

@@ -499,6 +499,7 @@ function paintFleetStatus() {
     const why = code === "no-tab" ? T("abra o PilOps neste navegador (já logado) e deixe a aba aberta.", "open PilOps on this browser (signed in) and keep the tab open.")
       : code === "no-login" || code === "auth" ? T("o PilOps desta aba não está logado ou o login venceu; recarregue a aba do PilOps.", "PilOps in that tab is not signed in or the sign-in expired; reload the PilOps tab.")
       : code === "extension" ? T("a extensão foi atualizada; recarregue esta página.", "the extension was updated; reload this page.")
+      : code === "format" ? T("o PilOps respondeu num formato que esta versão da Admin não reconhece (o mapa não sabe se há voos); avise o Rafael.", "PilOps answered in a format this Admin version does not recognise (the map cannot tell whether anyone is flying); tell Rafael.")
       : code === "api" ? T("o PilOps recusou a consulta" + (liveState.problem.status ? " (" + liveState.problem.status + ")" : "") + ".", "PilOps refused the request" + (liveState.problem.status ? " (" + liveState.problem.status + ")" : "") + ".")
       : T("sem resposta do PilOps.", "no answer from PilOps.");
     note.textContent = T("Voos ao vivo: ", "Live flights: ") + why + T(" Nova tentativa a cada minuto.", " Retrying every minute.") +
