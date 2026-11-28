@@ -480,6 +480,13 @@ div.stat:hover { background: white; }
   clip-path: polygon(50% 0, 62% 38%, 100% 58%, 100% 68%, 60% 60%, 58% 85%, 70% 95%, 30% 95%, 42% 85%, 40% 60%, 0 68%, 0 58%, 38% 38%); }
 .efb-legend .live-dot.ground { background: #fbbf24; }
 .efb-legend .live-dot.landed { background: #4ade80; }
+/* Trilha do voo escolhido: cor pela altitude e o restante tracejado. */
+.efb-legend .ln.alt-scale { width: 2.2rem; background: linear-gradient(90deg, hsl(4, 80%, 52%), hsl(33, 80%, 51%), hsl(63, 80%, 50%), hsl(122, 80%, 48%)); }
+.efb-legend .ln.rest { width: 1.6rem; background: repeating-linear-gradient(90deg, #e8f4ff 0 5px, transparent 5px 9px); }
+.fleet-alt-scale { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; background: rgba(11, 16, 22, .82);
+  border: 1px solid #2a3d5a; color: #9fb3cf; font: 500 11px system-ui, sans-serif; }
+.fleet-alt-scale[hidden] { display: none; }
+.fleet-alt-scale i { display: block; width: 70px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, hsl(4, 80%, 52%), hsl(33, 80%, 51%), hsl(63, 80%, 50%), hsl(122, 80%, 48%)); }
 @media (max-width: 760px) {
   #fleet-map { height: 340px; }
 }

@@ -495,7 +495,8 @@ function paintFleetLegend() {
       item("live-dot air", T("Em voo", "In flight")),
       item("live-dot ground", T("Embarque ou táxi", "Boarding or taxi")),
       item("live-dot landed", T("Pousou", "Landed")),
-      item("ln", T("Trilha e restante até o destino", "Track and remaining leg"), "--c:#22d3ee"),
+      item("ln alt-scale", T("Trilha voada: do solo (vermelho) ao cruzeiro (verde)", "Flown track: from the ground (red) to cruise (green)")),
+      item("ln rest", T("Restante até o destino", "Remaining leg")),
     ] : []));
 }
 
@@ -610,30 +611,58 @@ function drawLive() {
   drawPath();
 }
 
-// Voo escolhido: a trilha já voada (cheia) e o que falta até o destino (tracejado).
+// Escala da trilha no canto do mapa: "solo ▬ FL350" (o topo é a maior altitude até agora).
+let fleetAltScale = null;
+const flightLevel = feet => feet >= 10000 ? "FL" + String(Math.round(feet / 100)).padStart(3, "0")
+  : number.format(Math.round(feet / 100) * 100) + " ft";
+function paintAltScale(top) {
+  if (!fleetMap || (!fleetAltScale && top === null)) return;
+  if (!fleetAltScale) {
+    fleetAltScale = L.control({ position: "bottomleft" });
+    fleetAltScale.onAdd = () => L.DomUtil.create("div", "fleet-alt-scale");
+    fleetAltScale.addTo(fleetMap);
+  }
+  const box = fleetAltScale.getContainer();
+  box.hidden = top === null;
+  if (top !== null) box.replaceChildren(T("solo", "ground") + " ", element("i"), " " + flightLevel(top));
+}
+
+// Voo escolhido: a trilha já voada, colorida pela altitude (vermelho no solo, amarelo na subida e na descida, verde no
+// cruzeiro), e o que falta até o destino (tracejado).
 function drawPath() {
   if (!fleetMap) return;
   fleetLayers.path.clearLayers();
   const flight = liveState.flights.find(item => item.id === liveState.selected);
-  if (!flight) return;
-  const flown = liveState.track?.length ? liveState.track : [];
-  const end = airports[flight.destination];
-  const here = [flight.lat, flight.lon];
-  const lines = [];
-  if (flown.length > 1) {
-    const last = flown.at(-1)[1];
-    lines.push({ points: [...flown, [here[0], here[1] + Math.round((last - here[1]) / 360) * 360]], style: { color: "#22d3ee", weight: 3, opacity: .95 } });
-  }
-  if (end && flight.state !== "LANDED") {
-    lines.push({ points: VortexFleetMap.greatCircle(here, [end.lat, end.lon]), style: { color: "#e8f4ff", weight: 2, opacity: .8, dashArray: "6 7" } });
-  }
-  for (const { points, style } of lines) {
-    for (const offset of offsets) {
-      const line = shifted(points, offset);
-      L.polyline(line, { color: "#05080e", weight: style.weight + 4, opacity: .55, interactive: false }).addTo(fleetLayers.path);
-      L.polyline(line, { ...style, interactive: false, lineCap: "round", lineJoin: "round" }).addTo(fleetLayers.path);
+  let top = null;
+  if (flight) {
+    const flown = liveState.track?.length ? liveState.track : [];
+    const end = airports[flight.destination];
+    const here = [flight.lat, flight.lon];
+    const casing = (line, weight) => L.polyline(line, { color: "#05080e", weight, opacity: .55, interactive: false }).addTo(fleetLayers.path);
+    if (flown.length > 1) {
+      // A posição atual emenda a trilha, com a altitude do voo (ou, sem ela, a do último ponto).
+      const last = flown.at(-1);
+      const points = [...flown, [here[0], here[1] + Math.round((last[1] - here[1]) / 360) * 360, flight.altitude ?? last[2]]];
+      const scale = VortexFleetMap.altitudeRuns(points);
+      if (scale.measured) top = scale.top;
+      for (const offset of offsets) {
+        casing(shifted(points, offset), 7);
+        for (const run of scale.runs) {
+          L.polyline(shifted(run.points, offset), { color: VortexFleetMap.altitudeColor(run.level), weight: 4, opacity: 1,
+            interactive: false, lineCap: "round", lineJoin: "round" }).addTo(fleetLayers.path);
+        }
+      }
+    }
+    if (end && flight.state !== "LANDED") {
+      const rest = VortexFleetMap.greatCircle(here, [end.lat, end.lon]);
+      for (const offset of offsets) {
+        casing(shifted(rest, offset), 6);
+        L.polyline(shifted(rest, offset), { color: "#e8f4ff", weight: 2, opacity: .8, dashArray: "6 7", interactive: false, lineCap: "round" })
+          .addTo(fleetLayers.path);
+      }
     }
   }
+  paintAltScale(top);
 }
 
 // Chamado pela extensão dos admins (completo.js). O site aberto nunca chama.

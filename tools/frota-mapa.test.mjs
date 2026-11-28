@@ -60,12 +60,14 @@ test("voos ao vivo: campos conferidos, sem posição vai para a origem, lixo fic
 
 test("trilha: pontos inválidos fora, longitudes contínuas no antimeridiano e no máximo 2000 pontos", () => {
   const track = plain(fleetMap.track([[35, 170, 30000], [0, 0], [36, 179], [37, -179], ["x", 1], [38, -170]]));
-  assert.deepEqual(track, [[35, 170], [36, 179], [37, 181], [38, 190]]);
+  assert.deepEqual(track, [[35, 170, 30000], [36, 179, null], [37, 181, null], [38, 190, null]]);
   const long = Array.from({ length: 5001 }, (_, index) => [10, -170 + index * 0.01]);
   const kept = fleetMap.track(long);
   assert.ok(kept.length <= 2001);
-  assert.deepEqual(plain(kept.at(-1)), [10, long.at(-1)[1]]);
-  assert.deepEqual(plain(kept[0]), [10, -170]);
+  assert.deepEqual(plain(kept.at(-1)), [10, long.at(-1)[1], null]);
+  assert.deepEqual(plain(kept[0]), [10, -170, null]);
+  // Altitude absurda (fora de -2000 a 70.000 pés) vira sem altitude.
+  assert.deepEqual(plain(fleetMap.track([[1, 1, 90000], [2, 2, -5000], [3, 3, "x"]])).map(point => point[2]), [null, null, null]);
 });
 
 test("enquadramento e arco de grande círculo", () => {
@@ -78,4 +80,28 @@ test("enquadramento e arco de grande círculo", () => {
   assert.ok(Math.abs(end[0] - 35.88) < 1e-6 && Math.abs(((end[1] + 78.79) % 360 + 360) % 360) < 1e-6);
   const nm = fleetMap.miles([40.47, -3.56], [60.32, 24.96]);
   assert.ok(nm > 1570 && nm < 1610, String(nm));
+});
+
+test("trilha colorida pela altitude: solo = começo do voo, topo = maior altitude", () => {
+  // Decolagem a 2.000 pés, subida, cruzeiro a 37.000 e descida.
+  const flown = [[0, 0, 2000], [0, 1, 2000], [0, 2, 12000], [0, 3, 37000], [0, 4, 37000], [0, 5, 37000], [0, 6, 20000], [0, 7, 3000]];
+  const scale = plain(fleetMap.altitudeRuns(flown));
+  assert.equal(scale.base, 2000);
+  assert.equal(scale.top, 37000);
+  assert.equal(scale.measured, true);
+  assert.deepEqual(scale.runs.map(run => run.level), [0, 3, 12, 6]);
+  // Cada trecho emenda no seguinte e o último chega à posição atual.
+  for (let i = 1; i < scale.runs.length; i++) assert.deepEqual(scale.runs[i]["points"][0], scale.runs[i - 1].points.at(-1));
+  assert.deepEqual(scale.runs[0].points, [[0, 0], [0, 1], [0, 2]]);
+  assert.deepEqual(scale.runs.at(-1).points.at(-1), [0, 7]);
+  // Voo baixo: o topo é ao menos 10.000 pés acima do solo.
+  assert.equal(fleetMap.altitudeRuns([[0, 0, 500], [0, 1, 3000]]).top, 10500);
+  // Sem altitude: um trecho só, cinza, e sem escala na legenda.
+  const blind = plain(fleetMap.altitudeRuns([[0, 0, null], [0, 1, null], [0, 2, null]]));
+  assert.equal(blind.measured, false);
+  assert.deepEqual(blind.runs.map(run => [run.level, run.points.length]), [[-1, 3]]);
+  assert.deepEqual(plain(fleetMap.altitudeRuns([[0, 0, 100]])).runs, []);
+  assert.equal(fleetMap.altitudeColor(0), "hsl(4, 80%, 52%)");
+  assert.equal(fleetMap.altitudeColor(12), "hsl(122, 80%, 48%)");
+  assert.equal(fleetMap.altitudeColor(-1), "#c9d4e0");
 });

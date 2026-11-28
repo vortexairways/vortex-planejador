@@ -71,8 +71,8 @@ const VortexFleetMap = (() => {
     return out;
   }
 
-  // Trilha do voo escolhido: [lat, lon] válidos, com as longitudes contínuas (o traço não corta o mapa ao passar de
-  // ±180°). No máximo 2000 pontos, sempre com o primeiro e o último.
+  // Trilha do voo escolhido: [lat, lon, altitude em pés ou null] válidos, com as longitudes contínuas (o traço não corta
+  // o mapa ao passar de ±180°). No máximo 2000 pontos, sempre com o primeiro e o último.
   function track(points) {
     const valid = (Array.isArray(points) ? points : []).filter(point => Array.isArray(point) &&
       finite(point[0]) !== null && finite(point[1]) !== null && Math.abs(point[0]) <= 90 && Math.abs(point[1]) <= 180 &&
@@ -81,13 +81,39 @@ const VortexFleetMap = (() => {
     const kept = valid.filter((_, index) => index % step === 0);
     if (valid.length && kept.at(-1) !== valid.at(-1)) kept.push(valid.at(-1));
     const out = [];
-    for (const [lat, raw] of kept) {
+    for (const [lat, raw, altitude] of kept) {
       let lon = raw;
       if (out.length) lon += Math.round((out.at(-1)[1] - lon) / 360) * 360;
-      out.push([lat, lon]);
+      const feet = finite(altitude);
+      out.push([lat, lon, feet !== null && feet > -2000 && feet < 70000 ? feet : null]);
     }
     return out;
   }
+
+  // Cor da trilha pela altitude: vermelho no solo, amarelo na subida e na descida,
+  // verde no cruzeiro. Solo = a altitude do começo do voo; topo = a maior altitude até agora (ao menos 10.000 pés acima).
+  // Devolve o topo (para a legenda) e os trechos de mesma cor (12 degraus), cada um emendado no seguinte.
+  function altitudeRuns(points) {
+    const list = (Array.isArray(points) ? points : []).filter(point => finite(point?.[0]) !== null && finite(point?.[1]) !== null);
+    const heights = list.map(point => finite(point[2])).filter(value => value !== null);
+    const base = heights.length ? heights[0] : 0;
+    const top = Math.max(10000 + base, ...heights);
+    const level = point => {
+      const feet = finite(point[2]);
+      return feet === null ? -1 : Math.round(Math.max(0, Math.min(1, (feet - base) / (top - base))) * 12);
+    };
+    const runs = [];
+    if (list.length < 2) return { base, top, measured: heights.length > 1, runs };
+    let start = 0;
+    for (let i = 1; i < list.length; i++) {
+      if (i < list.length - 1 && level(list[i]) === level(list[start])) continue;
+      runs.push({ level: level(list[start]), points: list.slice(start, i + 1).map(([lat, lon]) => [lat, lon]) });
+      start = i;
+    }
+    return { base, top, measured: heights.length > 1, runs };
+  }
+  const altitudeColor = level => level < 0 ? "#c9d4e0"
+    : "hsl(" + Math.round(4 + 118 * level / 12) + ", 80%, " + Math.round(52 - 4 * level / 12) + "%)";
 
   // Enquadramento inicial: aviões e voos, com as longitudes perto da primeira. Nada para mostrar: null (visão mundial).
   function bounds(points) {
@@ -126,5 +152,5 @@ const VortexFleetMap = (() => {
     return 3440.065 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
   }
 
-  return { groups, pairs, flights, track, bounds, greatCircle, miles, inUse };
+  return { groups, pairs, flights, track, altitudeRuns, altitudeColor, bounds, greatCircle, miles, inUse };
 })();
