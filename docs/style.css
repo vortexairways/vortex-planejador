@@ -432,7 +432,9 @@ div.stat:hover { background: white; }
 .fleet-map-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .fleet-map-actions .tag { margin-top: 0; font-weight: 700; }
 .fleet-map-actions [hidden] { display: none; }
-#fleet-map { height: clamp(320px, 46vh, 560px); background: #0e1116; display: grid; place-items: center; color: #9fb3cf; }
+/* Em tela larga, o mapa fica cerca de 2,3 vezes mais largo que alto: nessa proporção a malha inteira (do Brasil ao
+   Japão, de Tromsø a Montevidéu) cabe sem o mundo aparecer repetido dos lados. */
+#fleet-map { height: clamp(320px, min(42vw, 70vh), 640px); background: #0e1116; display: grid; place-items: center; color: #9fb3cf; }
 #fleet-map.leaflet-container { display: block; }
 .fleet-map-note { margin: 0; padding: .6rem 1rem 0; color: #9fb3cf; }
 .leaflet-control-layers { background: #111c2e; color: #d7e3f5; border: 1px solid #2a3d5a !important; border-radius: 6px; }

@@ -378,7 +378,7 @@ const fleetLayers = fleetMap && { routes: L.layerGroup().addTo(fleetMap), parked
 const liveState = { enabled: false, onSelect: null, flights: [], at: null, problem: null, selected: null, track: null };
 const liveMarkers = new Map();
 const fleetBaseKey = "vortex-mapa-frota";
-let fleetBases = null, fleetBaseControl = null, fleetBaseLang = null, fleetFramed = false;
+let fleetBases = null, fleetBaseControl = null, fleetBaseLang = null, fleetFramed = false, fleetTouched = false;
 const planeSvg = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" ' +
   'd="M12 1.6c.9 0 1.5 1 1.5 2.2v5.3l7.8 4.6v2.1l-7.8-2.4v4.7l2.3 1.7v1.6L12 20.3l-3.8 1.1v-1.6l2.3-1.7v-4.7l-7.8 2.4v-2.1' +
   'l7.8-4.6V3.8c0-1.2.6-2.2 1.5-2.2z"/></svg>';
@@ -388,9 +388,20 @@ const liveStateText = state => ({
 const liveClass = state => state === "IN_FLIGHT" ? "air" : state === "LANDED" ? "landed" : "ground";
 
 if (fleetMap) {
+  fleetMinZoom();
   fleetMap.fitBounds([[-55, -177], [69, 177]], { padding: [8, 8] });
   fleetMap.on("click", () => selectFlight(null));
-  fleetMap.on("resize", () => { if (!fleetFramed && fleet.length) { fleetFramed = true; fleetMapFit(); } });
+  // Mapa que muda de tamanho (página aberta numa janela pequena e depois maximizada, celular girado): o zoom mínimo
+  // acompanha a largura, e o mapa se enquadra de novo na frota enquanto a pessoa não mexeu nele.
+  fleetMap.on("resize", () => {
+    fleetMinZoom();
+    if (fleet.length && (!fleetFramed || !fleetTouched)) { fleetFramed = true; fleetMapFit(); }
+  });
+  // Tocou, arrastou, deu zoom ou usou o teclado no mapa: daí em diante o enquadramento é da pessoa (até "Toda a frota").
+  for (const type of ["pointerdown", "touchstart", "keydown"]) fleetMapBox.addEventListener(type, () => { fleetTouched = true; }, { passive: true });
+  // O Leaflet só percebe quando a janela muda de tamanho; a caixa do mapa também muda sem isso (a página termina de
+  // montar, a versão dos admins move o mapa de lugar). Quem vigia é a própria caixa.
+  if (typeof ResizeObserver === "function") new ResizeObserver(() => fleetMap.invalidateSize()).observe(fleetMapBox);
   fleetMap.on("baselayerchange", event => {
     const chosen = event.layer === fleetBases?.satellite ? "satelite" : "mapa";
     try { localStorage.setItem(fleetBaseKey, chosen); } catch { /* navegador sem armazenamento */ }
@@ -413,19 +424,49 @@ if (fleetMap) {
     "The map did not load. Fleet and routes are still in the sections below.");
 }
 
-function fleetMapFit() {
-  if (!fleetMap) return;
-  // O tamanho pode ter mudado desde a criação do mapa (página ainda montando; a versão dos admins muda o mapa de lugar).
-  fleetMap.invalidateSize();
-  // Sem largura (aba em segundo plano, painel recolhido) não dá para calcular o zoom: enquadra quando o mapa ganhar tamanho.
-  if (!fleetMap.getSize().x) { fleetFramed = false; return; }
+// Área do enquadramento: os aeroportos com aviões e os voos ao vivo; o mundo inteiro, se eles ocuparem quase toda a volta.
+function fleetFrame() {
   const points = [...VortexFleetMap.groups(fleet, airports).groups.map(group => [group.lat, group.lon]),
     ...liveState.flights.map(flight => [flight.lat, flight.lon])];
   const box = VortexFleetMap.bounds(points);
-  if (!box || box[1][1] - box[0][1] > 300) return fleetMap.fitBounds([[-55, -177], [69, 177]], { padding: [8, 8] });
-  fleetMap.fitBounds(box, { padding: [14, 14], maxZoom: 6 });
+  return !box || box[1][1] - box[0][1] > 300 ? { area: [[-55, -177], [69, 177]], margin: 8 } : { area: box, margin: 14 };
 }
-document.querySelector("#fleet-map-fit")?.addEventListener("click", fleetMapFit);
+
+// Afastar até o mundo aparecer repetido lado a lado não mostra nada a mais: o zoom mínimo é o que faz uma volta ao mundo
+// (256 px no zoom 0, o dobro a cada nível) ocupar a largura toda do mapa, arredondado para cima no passo de 0,25. A
+// exceção é a tela larga e baixa em que a frota só cabe inteira mais afastada: aí vale o zoom da frota, porque uma faixa
+// repetida na beirada é melhor que avião fora do mapa.
+function fleetMinZoom() {
+  const width = fleetMap?.getSize().x;
+  if (!width) return;
+  const before = fleetMap.getMinZoom(), frame = fleetFrame();
+  fleetMap.options.minZoom = 1;
+  const min = Math.min(Math.max(1, Math.ceil(Math.log2(width / 256) * 4) / 4),
+    fleetMap.getBoundsZoom(frame.area, false, L.point(frame.margin * 2, frame.margin * 2)));
+  fleetMap.options.minZoom = min;
+  if (min === before) return;
+  // Sem o setMinZoom do Leaflet: ele aproxima com animação, e um zoom animado em andamento faz o Leaflet ignorar o
+  // enquadramento pedido logo em seguida.
+  fleetMap.fire("zoomlevelschange");
+  const zoom = fleetMap.getZoom();
+  if (zoom !== undefined && zoom < min) fleetMap.setZoom(min, { animate: false });
+}
+
+// Enquadramento automático sem animação (vale o último pedido, mesmo com a janela mudando de tamanho aos poucos); o
+// botão "Toda a frota" anima.
+function fleetMapFit(animate = false) {
+  if (!fleetMap) return;
+  // O tamanho pode ter mudado desde a criação do mapa (página ainda montando; a versão dos admins muda o mapa de lugar).
+  fleetMap.invalidateSize();
+  // Sem largura ou sem altura (aba em segundo plano, painel recolhido) não dá para calcular o zoom: o resultado seria o
+  // mínimo, com o mundo repetido. Enquadra quando o mapa ganhar tamanho.
+  const size = fleetMap.getSize();
+  if (!size.x || !size.y) { fleetFramed = false; return; }
+  fleetMinZoom();
+  const frame = fleetFrame();
+  fleetMap.fitBounds(frame.area, { padding: [frame.margin, frame.margin], maxZoom: 6, animate });
+}
+document.querySelector("#fleet-map-fit")?.addEventListener("click", () => { fleetTouched = false; fleetMapFit(true); });
 
 // Textos que mudam entre o site aberto e a versão dos admins, e com o idioma.
 function paintFleetStatus() {
