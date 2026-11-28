@@ -1,0 +1,81 @@
+// Mapa da frota no topo do planejador (docs/frota-mapa.js): aviões por aeroporto, malha, voos ao vivo da versão dos
+// admins (conferidos de novo pela página), trilha e enquadramento.
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+import test from "node:test";
+import assert from "node:assert/strict";
+
+const source = readFileSync(new URL("../docs/frota-mapa.js", import.meta.url), "utf8");
+const fleetMap = vm.runInNewContext(source + "\nVortexFleetMap;");
+const plain = value => JSON.parse(JSON.stringify(value));
+const airports = {
+  LEMD: { lat: 40.47, lon: -3.56 }, EFHK: { lat: 60.32, lon: 24.96 }, RJTT: { lat: 35.55, lon: 139.78 },
+  KRDU: { lat: 35.88, lon: -78.79 }, SBGL: { lat: -22.81, lon: -43.25 },
+};
+
+test("aviões agrupados por aeroporto, com os em uso contados e o aeroporto sem coordenada de fora", () => {
+  const fleet = [
+    { prefix: "N2IUPG", model: "Douglas MD-11", airport: "LEMD", status: "Sem alerta no cartão" },
+    { prefix: "N6KZLB", model: "Douglas MD-11", airport: "LEMD", status: "EM USO" },
+    { prefix: "A1", model: "A380", airport: "rjtt", status: "EM USO · Atenção em motor" },
+    { prefix: "Z9", model: "B707", airport: "XXXX", status: "" },
+  ];
+  const { groups, missing } = plain(fleetMap.groups(fleet, airports));
+  assert.equal(missing, 1);
+  assert.deepEqual(groups.map(group => [group.code, group.planes.length, group.inUse]), [["LEMD", 2, 1], ["RJTT", 1, 1]]);
+  assert.deepEqual(groups[0].planes.map(plane => plane.prefix), ["N2IUPG", "N6KZLB"]);
+  assert.equal(groups[0].lat, 40.47);
+});
+
+test("a malha vira um par por ligação, sem rota sem aeroporto no mapa", () => {
+  const pairs = plain(fleetMap.pairs([
+    { origin: "LEMD", destination: "EFHK" }, { origin: "EFHK", destination: "LEMD" },
+    { origin: "LEMD", destination: "RJTT" }, { origin: "LEMD", destination: "ZZZZ" }, { origin: "LEMD", destination: "LEMD" },
+  ], airports));
+  assert.deepEqual(pairs, [{ origin: "LEMD", destination: "EFHK" }, { origin: "LEMD", destination: "RJTT" }]);
+});
+
+test("voos ao vivo: campos conferidos, sem posição vai para a origem, lixo fica de fora", () => {
+  const list = plain(fleetMap.flights([
+    { id: "f1", lat: 62.5, lon: 4.2, origin: "lemd", destination: "EFHK", pilot: "astronauta", aircraft: "Airbus A380",
+      registration: "N6D7I2", state: "IN_FLIGHT", heading: -30, altitude: 37000, speed: 480, cargo: 121106, pax: 0, minutes: 95 },
+    { id: "f2", lat: 0, lon: 0, origin: "SBGL", destination: "LEMD", state: "BOARDING", heading: "x", cargo: -5 },
+    { id: "f3", lat: null, lon: null, origin: "ABCD", destination: "LEMD" },
+    { id: "<script>", lat: 10, lon: 10 },
+    { id: "f4", lat: 95, lon: 10, origin: "" },
+    { id: "f5", lat: 10, lon: 10, state: "WHATEVER", pilot: 42, origin: "KRDU" },
+  ], airports));
+  assert.deepEqual(list.map(flight => flight.id), ["f1", "f2", "f5"]);
+  assert.equal(list[0].heading, 330);
+  assert.equal(list[0].origin, "LEMD");
+  assert.equal(list[0].placed, true);
+  assert.equal(list[0].cargo, 121106);
+  assert.deepEqual([list[1].lat, list[1].lon, list[1].placed], [-22.81, -43.25, false]);
+  assert.equal(list[1].heading, null);
+  assert.equal(list[1].cargo, null);
+  assert.equal(list[2].state, "");
+  assert.equal(list[2].pilot, "");
+  assert.deepEqual(plain(fleetMap.flights("nada", airports)), []);
+});
+
+test("trilha: pontos inválidos fora, longitudes contínuas no antimeridiano e no máximo 2000 pontos", () => {
+  const track = plain(fleetMap.track([[35, 170, 30000], [0, 0], [36, 179], [37, -179], ["x", 1], [38, -170]]));
+  assert.deepEqual(track, [[35, 170], [36, 179], [37, 181], [38, 190]]);
+  const long = Array.from({ length: 5001 }, (_, index) => [10, -170 + index * 0.01]);
+  const kept = fleetMap.track(long);
+  assert.ok(kept.length <= 2001);
+  assert.deepEqual(plain(kept.at(-1)), [10, long.at(-1)[1]]);
+  assert.deepEqual(plain(kept[0]), [10, -170]);
+});
+
+test("enquadramento e arco de grande círculo", () => {
+  assert.equal(fleetMap.bounds([]), null);
+  assert.deepEqual(plain(fleetMap.bounds([[40, 170], [30, -170]])), [[30, 170], [40, 190]]);
+  const arc = fleetMap.greatCircle([35.55, 139.78], [35.88, -78.79]);
+  assert.deepEqual(plain(arc[0]), [35.55, 139.78]);
+  for (let i = 1; i < arc.length; i++) assert.ok(Math.abs(arc[i][1] - arc[i - 1][1]) < 180, "sem salto de longitude");
+  const end = arc.at(-1);
+  assert.ok(Math.abs(end[0] - 35.88) < 1e-6 && Math.abs(((end[1] + 78.79) % 360 + 360) % 360) < 1e-6);
+  const nm = fleetMap.miles([40.47, -3.56], [60.32, 24.96]);
+  assert.ok(nm > 1570 && nm < 1610, String(nm));
+});

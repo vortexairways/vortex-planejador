@@ -367,6 +367,309 @@ function frame(listed) {
   map.fitBounds(near, { padding: [28, 28], maxZoom: points.length > 1 ? 7 : 6 });
 }
 
+// ---------- Mapa da frota (topo) ----------
+// Site aberto: os aviões em cada aeroporto na última sincronização, com a malha ao fundo. Versão dos admins: a extensão
+// Vortex · Admin chama fleetLive com os voos em andamento que ela lê no PilOps a cada minuto (com o login do admin) e com
+// a trilha do voo escolhido. As contas ficam em frota-mapa.js (VortexFleetMap).
+const fleetMapBox = document.querySelector("#fleet-map");
+const fleetMap = window.L && fleetMapBox ? L.map(fleetMapBox, { minZoom: 1, maxZoom: 12, zoomSnap: 0.25, worldCopyJump: true, scrollWheelZoom: false }) : null;
+const fleetLayers = fleetMap && { routes: L.layerGroup().addTo(fleetMap), parked: L.layerGroup().addTo(fleetMap),
+  path: L.layerGroup().addTo(fleetMap), live: L.layerGroup().addTo(fleetMap) };
+const liveState = { enabled: false, onSelect: null, flights: [], at: null, problem: null, selected: null, track: null };
+const liveMarkers = new Map();
+const fleetBaseKey = "vortex-mapa-frota";
+let fleetBases = null, fleetBaseControl = null, fleetBaseLang = null, fleetFramed = false;
+const planeSvg = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" ' +
+  'd="M12 1.6c.9 0 1.5 1 1.5 2.2v5.3l7.8 4.6v2.1l-7.8-2.4v4.7l2.3 1.7v1.6L12 20.3l-3.8 1.1v-1.6l2.3-1.7v-4.7l-7.8 2.4v-2.1' +
+  'l7.8-4.6V3.8c0-1.2.6-2.2 1.5-2.2z"/></svg>';
+const liveStateText = state => ({
+  BOARDING: T("Embarque", "Boarding"), TAXING: T("Táxi", "Taxiing"), IN_FLIGHT: T("Em voo", "In flight"), LANDED: T("Pousou", "Landed"),
+})[state] || T("Voo aberto", "Open flight");
+const liveClass = state => state === "IN_FLIGHT" ? "air" : state === "LANDED" ? "landed" : "ground";
+
+if (fleetMap) {
+  fleetMap.fitBounds([[-55, -177], [69, 177]], { padding: [8, 8] });
+  fleetMap.on("click", () => selectFlight(null));
+  fleetMap.on("resize", () => { if (!fleetFramed && fleet.length) { fleetFramed = true; fleetMapFit(); } });
+  fleetMap.on("baselayerchange", event => {
+    const chosen = event.layer === fleetBases?.satellite ? "satelite" : "mapa";
+    try { localStorage.setItem(fleetBaseKey, chosen); } catch { /* navegador sem armazenamento */ }
+  });
+  // Mapa escurecido (o mesmo do mapa mundial) ou satélite; a escolha fica salva neste navegador.
+  fleetBases = {
+    map: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      className: "efb-tiles", referrerPolicy: "strict-origin-when-cross-origin", maxZoom: 12,
+    }),
+    satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "&copy; Esri, Maxar, Earthstar Geographics", referrerPolicy: "strict-origin-when-cross-origin", maxZoom: 12,
+    }),
+  };
+  let saved = null;
+  try { saved = localStorage.getItem(fleetBaseKey); } catch { /* navegador sem armazenamento */ }
+  (saved === "satelite" ? fleetBases.satellite : fleetBases.map).addTo(fleetMap);
+} else if (fleetMapBox) {
+  fleetMapBox.textContent = T("O mapa não carregou. A frota e as rotas continuam nas seções abaixo.",
+    "The map did not load. Fleet and routes are still in the sections below.");
+}
+
+function fleetMapFit() {
+  if (!fleetMap) return;
+  // O tamanho pode ter mudado desde a criação do mapa (página ainda montando; a versão dos admins muda o mapa de lugar).
+  fleetMap.invalidateSize();
+  // Sem largura (aba em segundo plano, painel recolhido) não dá para calcular o zoom: enquadra quando o mapa ganhar tamanho.
+  if (!fleetMap.getSize().x) { fleetFramed = false; return; }
+  const points = [...VortexFleetMap.groups(fleet, airports).groups.map(group => [group.lat, group.lon]),
+    ...liveState.flights.map(flight => [flight.lat, flight.lon])];
+  const box = VortexFleetMap.bounds(points);
+  if (!box || box[1][1] - box[0][1] > 300) return fleetMap.fitBounds([[-55, -177], [69, 177]], { padding: [8, 8] });
+  fleetMap.fitBounds(box, { padding: [14, 14], maxZoom: 6 });
+}
+document.querySelector("#fleet-map-fit")?.addEventListener("click", fleetMapFit);
+
+// Textos que mudam entre o site aberto e a versão dos admins, e com o idioma.
+function paintFleetStatus() {
+  const eyebrow = document.querySelector("#fleet-map-eyebrow");
+  const title = document.querySelector("#fleet-map-title");
+  const tag = document.querySelector("#fleet-map-tag");
+  const note = document.querySelector("#fleet-map-note");
+  if (!note) return;
+  const stamp = Date.parse(capturedAt);
+  const when = Number.isFinite(stamp) ? new Intl.DateTimeFormat(locale(), { day: "2-digit", month: "2-digit", hour: "2-digit",
+    minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(stamp) : null;
+  const parked = T("Nos aeroportos, os aviões da última sincronização", "At the airports, the aircraft from the last sync") +
+    (when ? " (" + when + T(", Brasília)", ", Brasília time)") : "") + ".";
+  if (!liveState.enabled) {
+    tag.hidden = true;
+    note.textContent = parked + T(" Os que estavam em uso podem já ter decolado. Toque num aeroporto para ver os aviões.",
+      " Those in use may have taken off since. Tap an airport to see its aircraft.");
+    return;
+  }
+  eyebrow.textContent = T("AO VIVO · PILOPS", "LIVE · PILOPS");
+  title.textContent = T("Voos ao vivo e frota", "Live flights and fleet");
+  const flying = liveState.flights.length;
+  const read = Date.parse(liveState.at);
+  const clock = Number.isFinite(read) ? new Intl.DateTimeFormat(locale(), { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "America/Sao_Paulo" }).format(read) : null;
+  tag.hidden = false;
+  if (liveState.problem) {
+    tag.className = "tag warn";
+    tag.textContent = T("ao vivo parado", "live paused");
+    const code = liveState.problem.code;
+    const why = code === "no-tab" ? T("abra o PilOps neste navegador (já logado) e deixe a aba aberta.", "open PilOps on this browser (signed in) and keep the tab open.")
+      : code === "no-login" || code === "auth" ? T("o PilOps desta aba não está logado ou o login venceu; recarregue a aba do PilOps.", "PilOps in that tab is not signed in or the sign-in expired; reload the PilOps tab.")
+      : code === "extension" ? T("a extensão foi atualizada; recarregue esta página.", "the extension was updated; reload this page.")
+      : code === "api" ? T("o PilOps recusou a consulta" + (liveState.problem.status ? " (" + liveState.problem.status + ")" : "") + ".", "PilOps refused the request" + (liveState.problem.status ? " (" + liveState.problem.status + ")" : "") + ".")
+      : T("sem resposta do PilOps.", "no answer from PilOps.");
+    note.textContent = T("Voos ao vivo: ", "Live flights: ") + why + T(" Nova tentativa a cada minuto.", " Retrying every minute.") +
+      (clock ? T(" No mapa, a leitura das ", " The map shows the reading from ") + clock + "." : "") + " " + parked;
+    return;
+  }
+  if (!clock) {
+    tag.className = "tag neutral";
+    tag.textContent = T("lendo o PilOps…", "reading PilOps…");
+    note.textContent = T("Buscando os voos em andamento no PilOps aberto neste navegador. ", "Fetching the flights in progress from PilOps open on this browser. ") + parked;
+    return;
+  }
+  tag.className = "tag " + (flying ? "ok" : "neutral");
+  tag.textContent = flying ? plural(flying, T("voo agora", "flight now"), T("voos agora", "flights now")) : T("nenhum voo agora", "no flights now");
+  note.textContent = T("Ao vivo pelo PilOps, atualizado às ", "Live from PilOps, updated at ") + clock + T(" (a cada minuto). ", " (every minute). ") +
+    (flying ? T("Toque num avião para ver a trilha. ", "Tap an aircraft to see its track. ") : "") + parked;
+}
+
+function paintFleetLegend() {
+  const legend = document.querySelector("#fleet-map-legend");
+  if (!legend) return;
+  const item = (className, label, style) => {
+    const span = element("span");
+    const mark = element("i", className);
+    if (style) mark.style.cssText = style;
+    span.append(mark, " ", label);
+    return span;
+  };
+  legend.replaceChildren(
+    item("sym hub", "Hub"),
+    item("park-dot", T("Aviões no aeroporto (quantidade)", "Aircraft at the airport (count)")),
+    item("park-dot busy", T("Em uso na sincronização", "In use at the sync")),
+    item("ln", T("Malha da Vortex", "Vortex network"), "--c:#5b8db8"),
+    ...(liveState.enabled ? [
+      item("live-dot air", T("Em voo", "In flight")),
+      item("live-dot ground", T("Embarque ou táxi", "Boarding or taxi")),
+      item("live-dot landed", T("Pousou", "Landed")),
+      item("ln", T("Trilha e restante até o destino", "Track and remaining leg"), "--c:#22d3ee"),
+    ] : []));
+}
+
+function parkPopup(group) {
+  const box = element("div", "fleet-pop");
+  box.append(element("strong", "", group.code + " · " + airportName(group.code)),
+    element("p", "", plural(group.planes.length, T("aeronave", "aircraft"), T("aeronaves", "aircraft")) +
+      (group.inUse ? " · " + group.inUse + T(" em uso", " in use") : "")));
+  const list = element("ul");
+  for (const plane of group.planes) {
+    const line = element("li", VortexFleetMap.inUse(plane) ? "busy" : "");
+    line.append(element("b", "", plane.prefix), " · " + plane.model + (plane.status && plane.status !== "Sem alerta no cartão" ? " · " + statusLabel(plane.status) : ""));
+    list.append(line);
+  }
+  box.append(list);
+  return box;
+}
+
+function drawFleetMap() {
+  if (!fleetMap) return;
+  // Quem trocar o idioma vê os nomes das camadas no idioma novo.
+  if (fleetBaseLang !== lang) {
+    fleetBaseControl?.remove();
+    fleetBaseControl = L.control.layers({ [T("Mapa", "Map")]: fleetBases.map, [T("Satélite", "Satellite")]: fleetBases.satellite }, null,
+      { position: "topright", collapsed: true }).addTo(fleetMap);
+    fleetBaseLang = lang;
+  }
+  fleetLayers.routes.clearLayers();
+  fleetLayers.parked.clearLayers();
+  for (const pair of VortexFleetMap.pairs(routes, airports)) {
+    const points = arc(pair.origin, pair.destination);
+    for (const offset of offsets) {
+      L.polyline(shifted(points, offset), { color: efb.network, weight: 1.3, opacity: .5, interactive: false }).addTo(fleetLayers.routes);
+    }
+  }
+  const { groups } = VortexFleetMap.groups(fleet, airports);
+  for (const group of groups) {
+    const busy = group.inUse === group.planes.length ? " busy" : group.inUse ? " some-busy" : "";
+    for (const offset of offsets) {
+      const icon = element("div", "fleet-park" + (hubs.has(group.code) ? " hub" : "") + busy);
+      icon.append(element("i"), element("b", "", group.code), element("em", "", String(group.planes.length)));
+      L.marker([group.lat, group.lon + offset], {
+        icon: L.divIcon({ className: "fleet-park-icon", html: icon, iconSize: [0, 0] }), keyboard: false, zIndexOffset: 500,
+      }).bindPopup(() => parkPopup(group), { className: "efb-pop", maxWidth: 280 }).addTo(fleetLayers.parked);
+    }
+  }
+  drawLive();
+  if (!fleetFramed && groups.length) { fleetFramed = true; fleetMapFit(); }
+}
+
+function liveIcon(flight) {
+  const icon = element("div", "live-plane " + liveClass(flight.state) + (flight.id === liveState.selected ? " selected" : ""));
+  const plane = element("i");
+  plane.innerHTML = planeSvg;
+  if (flight.heading !== null) plane.style.transform = "rotate(" + flight.heading.toFixed(0) + "deg)";
+  icon.append(plane);
+  if (flight.pilot) icon.append(element("b", "", "@" + flight.pilot));
+  return L.divIcon({ className: "live-plane-icon", html: icon, iconSize: [0, 0] });
+}
+
+function livePopup(flight) {
+  const box = element("div", "fleet-pop");
+  box.append(element("strong", "", flight.pilot ? "@" + flight.pilot : T("Piloto da Vortex", "Vortex pilot")));
+  const lines = [
+    [flight.aircraft, flight.registration].filter(Boolean).join(" · "),
+    flight.origin ? flight.origin + " → " + (flight.destination || "?") : "",
+    liveStateText(flight.state) + (flight.minutes ? " · " + Math.floor(flight.minutes / 60) + " h " + String(Math.round(flight.minutes % 60)).padStart(2, "0") + " min" : ""),
+    [flight.altitude !== null && flight.state === "IN_FLIGHT" ? number.format(Math.round(flight.altitude)) + " ft" : "",
+      flight.speed ? number.format(Math.round(flight.speed)) + " kt" : ""].filter(Boolean).join(" · "),
+    [flight.cargo ? number.format(Math.round(flight.cargo)) + " lbs" : "", flight.pax ? number.format(flight.pax) + " pax" : ""].filter(Boolean).join(" · "),
+  ];
+  const end = airports[flight.destination];
+  if (end && flight.placed && flight.state === "IN_FLIGHT") {
+    lines.push(T("Faltam ", "Remaining ") + number.format(Math.round(VortexFleetMap.miles([flight.lat, flight.lon], [end.lat, end.lon]))) + " nm");
+  }
+  if (!flight.placed) lines.push(T("Ainda sem posição no PilOps: mostrado na origem.", "No position in PilOps yet: shown at the origin."));
+  for (const line of lines.filter(Boolean)) box.append(element("p", "", line));
+  return box;
+}
+
+function selectFlight(id) {
+  if (id === liveState.selected) return;
+  liveState.selected = id;
+  liveState.track = null;
+  drawLive();
+  liveState.onSelect?.(id);
+}
+
+// Atualiza os aviões no lugar (sem fechar o balão aberto) e tira os que saíram da lista.
+function drawLive() {
+  if (!fleetMap) return;
+  const ids = new Set(liveState.flights.map(flight => flight.id));
+  for (const [id, markers] of liveMarkers) {
+    if (ids.has(id)) continue;
+    for (const marker of markers) fleetLayers.live.removeLayer(marker);
+    liveMarkers.delete(id);
+  }
+  for (const flight of liveState.flights) {
+    let markers = liveMarkers.get(flight.id);
+    if (!markers) {
+      markers = offsets.map(() => L.marker([0, 0], { keyboard: false, zIndexOffset: 3000 })
+        .bindPopup(element("div"), { className: "efb-pop", maxWidth: 280 })
+        .on("click", () => selectFlight(flight.id)).addTo(fleetLayers.live));
+      liveMarkers.set(flight.id, markers);
+    }
+    markers.forEach((marker, index) => {
+      marker.setLatLng([flight.lat, flight.lon + offsets[index]]);
+      marker.setIcon(liveIcon(flight));
+      marker.setPopupContent(livePopup(flight));
+    });
+  }
+  drawPath();
+}
+
+// Voo escolhido: a trilha já voada (cheia) e o que falta até o destino (tracejado).
+function drawPath() {
+  if (!fleetMap) return;
+  fleetLayers.path.clearLayers();
+  const flight = liveState.flights.find(item => item.id === liveState.selected);
+  if (!flight) return;
+  const flown = liveState.track?.length ? liveState.track : [];
+  const end = airports[flight.destination];
+  const here = [flight.lat, flight.lon];
+  const lines = [];
+  if (flown.length > 1) {
+    const last = flown.at(-1)[1];
+    lines.push({ points: [...flown, [here[0], here[1] + Math.round((last - here[1]) / 360) * 360]], style: { color: "#22d3ee", weight: 3, opacity: .95 } });
+  }
+  if (end && flight.state !== "LANDED") {
+    lines.push({ points: VortexFleetMap.greatCircle(here, [end.lat, end.lon]), style: { color: "#e8f4ff", weight: 2, opacity: .8, dashArray: "6 7" } });
+  }
+  for (const { points, style } of lines) {
+    for (const offset of offsets) {
+      const line = shifted(points, offset);
+      L.polyline(line, { color: "#05080e", weight: style.weight + 4, opacity: .55, interactive: false }).addTo(fleetLayers.path);
+      L.polyline(line, { ...style, interactive: false, lineCap: "round", lineJoin: "round" }).addTo(fleetLayers.path);
+    }
+  }
+}
+
+// Chamado pela extensão dos admins (completo.js). O site aberto nunca chama.
+const fleetLive = {
+  enable(onSelect) {
+    liveState.enabled = true;
+    liveState.onSelect = typeof onSelect === "function" ? onSelect : null;
+    requestAnimationFrame(() => { try { fleetMap?.invalidateSize(); } catch { /* sem mapa */ } });
+    paintFleetStatus();
+    paintFleetLegend();
+  },
+  flights(list, at) {
+    liveState.flights = VortexFleetMap.flights(list, airports);
+    liveState.at = Number.isFinite(Date.parse(at)) ? at : new Date().toISOString();
+    liveState.problem = null;
+    if (liveState.selected && !liveState.flights.some(flight => flight.id === liveState.selected)) selectFlight(null);
+    drawLive();
+    paintFleetStatus();
+  },
+  track(id, points) {
+    if (id !== liveState.selected) return;
+    liveState.track = VortexFleetMap.track(points);
+    drawPath();
+  },
+  problem(code, status) {
+    liveState.problem = { code: String(code || ""), status: Number.isInteger(status) ? status : null };
+    paintFleetStatus();
+  },
+};
+
+function renderFleetMap() {
+  paintFleetStatus();
+  paintFleetLegend();
+  drawFleetMap();
+}
+
 // ---------- Lista ----------
 
 function element(tag, className, text) {
@@ -1927,6 +2230,7 @@ function paintAll() {
   applyStaticTexts();
   if (!fleet.length) return;
   renderSnapshotStatus();
+  renderFleetMap();
 
   airportSelect.replaceChildren(new Option(T("Todos os aeroportos", "All airports"), ""));
   const simulationAirports = document.querySelector("#simulation-airports");

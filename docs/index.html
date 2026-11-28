@@ -18,7 +18,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="./style.css?v=22">
+  <link rel="stylesheet" href="./style.css?v=23">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./aeroportos.js?v=3"></script>
   <script defer src="./aeronaves.js?v=3"></script>
@@ -30,7 +30,8 @@
   <script defer src="./cargas.js?v=5"></script>
   <script defer src="./combustivel.js?v=3"></script>
   <script defer src="./vagas.js?v=1"></script>
-  <script defer src="./planner.js?v=34"></script>
+  <script defer src="./frota-mapa.js?v=1"></script>
+  <script defer src="./planner.js?v=35"></script>
 </head>
 <body>
   <header class="top">
@@ -67,6 +68,18 @@
       <a href="#realloc-card" data-en="Relocation">Realocação</a>
       <a href="#ranking-card" data-en="Pilot activity">Atividade dos pilotos</a>
     </nav>
+    <section id="fleet-map-card" class="card wide map-card fleet-map-card" aria-labelledby="fleet-map-title">
+      <div class="section-heading">
+        <div><p id="fleet-map-eyebrow" class="eyebrow" data-en="VORTEX FLEET">FROTA VORTEX</p><h2 id="fleet-map-title" data-en="Where the fleet is">Onde está a frota</h2></div>
+        <div class="fleet-map-actions">
+          <span id="fleet-map-tag" class="tag neutral" hidden></span>
+          <button id="fleet-map-fit" class="secondary small" type="button" data-en="Whole fleet">Toda a frota</button>
+        </div>
+      </div>
+      <div id="fleet-map" aria-label="Mapa da frota da Vortex" data-en-label="Vortex fleet map"></div>
+      <p id="fleet-map-note" class="meta fleet-map-note" role="status"></p>
+      <div id="fleet-map-legend" class="legend efb-legend"></div>
+    </section>
     <aside class="notice" aria-label="Situação dos dados" data-en-label="Data status">
       <div class="snapshot-heading">
         <strong id="snapshot-time">Carregando dados da Vortex…</strong>

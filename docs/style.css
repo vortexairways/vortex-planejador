@@ -425,3 +425,61 @@ div.stat:hover { background: white; }
   .hero .summary div { padding: .35rem .5rem; }
   .hero .summary strong { font-size: 1.35rem; }
 }
+
+/* ---------- Mapa da frota (topo; voos ao vivo na versão dos admins) ---------- */
+.fleet-map-card { margin: 1rem 0 1.15rem; }
+.fleet-map-card .section-heading { flex-wrap: wrap; }
+.fleet-map-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.fleet-map-actions .tag { margin-top: 0; font-weight: 700; }
+.fleet-map-actions [hidden] { display: none; }
+#fleet-map { height: clamp(320px, 46vh, 560px); background: #0e1116; display: grid; place-items: center; color: #9fb3cf; }
+#fleet-map.leaflet-container { display: block; }
+.fleet-map-note { margin: 0; padding: .6rem 1rem 0; color: #9fb3cf; }
+.leaflet-control-layers { background: #111c2e; color: #d7e3f5; border: 1px solid #2a3d5a !important; border-radius: 6px; }
+.leaflet-control-layers-toggle { filter: invert(1) hue-rotate(180deg); }
+.leaflet-control-layers label { color: #d7e3f5; }
+
+.fleet-park-icon, .live-plane-icon { background: none; border: 0; }
+.fleet-park { position: relative; width: 0; height: 0; cursor: pointer; }
+.fleet-park i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box;
+  background: #0b1220; border: 2.5px solid #fbbf24; box-shadow: 0 0 0 2px #05080e; }
+.fleet-park.hub i { background: #4fd1f5; border-color: #e8faff; }
+.fleet-park.busy i { border-color: #fb7185; }
+.fleet-park.some-busy i { border-color: #fbbf24; box-shadow: 0 0 0 2px #05080e, 0 0 0 4px #fb718599; }
+.fleet-park b { position: absolute; left: 10px; top: -9px; padding: 1px 4px; border-radius: 3px; white-space: nowrap;
+  font: 700 11px/1.3 ui-monospace, "Cascadia Mono", Consolas, monospace; color: #e8f4ff; background: #0b1220d9;
+  border: 1px solid #22344f; pointer-events: none; }
+.fleet-park em { position: absolute; left: -17px; top: -18px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 7px;
+  font: 700 9.5px/14px system-ui, sans-serif; font-style: normal; text-align: center; color: #05080e; background: #fbbf24; pointer-events: none; }
+.fleet-park.busy em { background: #fb7185; }
+
+.live-plane { position: relative; width: 0; height: 0; cursor: pointer; color: #22d3ee; }
+.live-plane.ground { color: #fbbf24; }
+.live-plane.landed { color: #4ade80; }
+.live-plane i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; display: block;
+  filter: drop-shadow(0 0 2px #05080e) drop-shadow(0 0 3px #05080e); transform-origin: 50% 50%; }
+.live-plane i svg { display: block; }
+.live-plane.selected i { filter: drop-shadow(0 0 2px #05080e) drop-shadow(0 0 6px #ffffffcc); }
+.live-plane b { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); white-space: nowrap; padding: 0 4px; border-radius: 3px;
+  font: 700 10.5px/1.4 system-ui, sans-serif; color: #e8f4ff; background: #0b1220cc; pointer-events: none; }
+
+.leaflet-popup.efb-pop .leaflet-popup-content-wrapper, .leaflet-popup.efb-pop .leaflet-popup-tip {
+  background: #0b1220; color: #e8f4ff; border: 1px solid #2a3d5a; box-shadow: 0 6px 18px #02060d80; }
+.leaflet-popup.efb-pop .leaflet-popup-content { margin: .65rem .8rem; font-size: .8rem; line-height: 1.45; }
+.leaflet-popup.efb-pop a.leaflet-popup-close-button { color: #9fb3cf; }
+.fleet-pop strong { display: block; color: #fff; margin-bottom: .15rem; }
+.fleet-pop p { margin: 0; color: #c9d6f0; }
+.fleet-pop ul { margin: .35rem 0 0; padding: 0; list-style: none; max-height: 12rem; overflow: auto; }
+.fleet-pop li { padding: .12rem 0; border-top: 1px solid #1b2a40; color: #c9d6f0; }
+.fleet-pop li b { color: #fff; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.fleet-pop li.busy b { color: #fb7185; }
+
+.efb-legend .park-dot { width: .75rem; height: .75rem; border-radius: 50%; box-sizing: border-box; background: #0b1220; border: 2.5px solid #fbbf24; }
+.efb-legend .park-dot.busy { border-color: #fb7185; }
+.efb-legend .live-dot { width: .8rem; height: .8rem; border-radius: 2px; background: #22d3ee;
+  clip-path: polygon(50% 0, 62% 38%, 100% 58%, 100% 68%, 60% 60%, 58% 85%, 70% 95%, 30% 95%, 42% 85%, 40% 60%, 0 68%, 0 58%, 38% 38%); }
+.efb-legend .live-dot.ground { background: #fbbf24; }
+.efb-legend .live-dot.landed { background: #4ade80; }
+@media (max-width: 760px) {
+  #fleet-map { height: 340px; }
+}

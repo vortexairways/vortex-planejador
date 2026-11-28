@@ -1,0 +1,130 @@
+"use strict";
+
+// Mapa da frota, no topo do planejador (28/11/2026). No site aberto: os aviões em cada aeroporto na última
+// sincronização e a malha ao fundo. Na versão dos admins (extensão Vortex · Admin), o mesmo mapa recebe os voos
+// em andamento, lidos no PilOps a cada minuto com o login do admin; o site aberto não tem esse login.
+// Aqui ficam só as contas, sem Leaflet (testadas em tools/frota-mapa.test.mjs); o desenho fica no planner.js.
+const VortexFleetMap = (() => {
+  const text = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+  const finite = value => typeof value === "number" && Number.isFinite(value) ? value : null;
+  const code = value => { const upper = text(value, 8).toUpperCase(); return /^[A-Z0-9]{3,4}$/.test(upper) ? upper : ""; };
+  const inUse = plane => /em uso|in use/i.test(String(plane?.status || ""));
+  const states = new Set(["BOARDING", "TAXING", "IN_FLIGHT", "LANDED"]);
+
+  // Aviões agrupados por aeroporto, na ordem dos prefixos. Aeroporto sem coordenada fica de fora e é contado.
+  function groups(fleet, airports) {
+    const byAirport = new Map();
+    let missing = 0;
+    for (const plane of Array.isArray(fleet) ? fleet : []) {
+      const where = code(plane?.airport);
+      const place = where && airports?.[where];
+      if (!place || !Number.isFinite(place.lat) || !Number.isFinite(place.lon)) { missing++; continue; }
+      if (!byAirport.has(where)) byAirport.set(where, { code: where, lat: place.lat, lon: place.lon, planes: [], inUse: 0 });
+      const group = byAirport.get(where);
+      group.planes.push(plane);
+      if (inUse(plane)) group.inUse++;
+    }
+    const list = [...byAirport.values()];
+    for (const group of list) group.planes.sort((a, b) => String(a.prefix).localeCompare(String(b.prefix)));
+    list.sort((a, b) => b.planes.length - a.planes.length || a.code.localeCompare(b.code));
+    return { groups: list, missing };
+  }
+
+  // Pares de aeroportos da malha (ida e volta viram uma linha só), só com os dois aeroportos no mapa.
+  function pairs(routes, airports) {
+    const seen = new Map();
+    for (const route of Array.isArray(routes) ? routes : []) {
+      const from = code(route?.origin), to = code(route?.destination);
+      if (!from || !to || from === to || !airports?.[from] || !airports?.[to]) continue;
+      const key = [from, to].sort().join("-");
+      if (!seen.has(key)) seen.set(key, { origin: from, destination: to });
+    }
+    return [...seen.values()];
+  }
+
+  // Voos ao vivo entregues pela extensão dos admins. A página confere de novo cada campo: só entra o que for do
+  // tipo e da faixa esperados. Sem posição, o voo fica no aeroporto de origem (embarque e táxi), se ele for conhecido.
+  function flights(list, airports) {
+    const out = [];
+    for (const item of Array.isArray(list) ? list.slice(0, 200) : []) {
+      const id = text(item?.id, 64);
+      if (!/^[\w-]{1,64}$/.test(id)) continue;
+      let lat = finite(item.lat), lon = finite(item.lon);
+      const origin = code(item.origin), destination = code(item.destination);
+      const placed = lat !== null && lon !== null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0);
+      if (!placed) {
+        const start = airports?.[origin];
+        if (!start) continue;
+        [lat, lon] = [start.lat, start.lon];
+      }
+      const state = text(item.state, 20).toUpperCase();
+      const heading = finite(item.heading);
+      const positive = value => { const number = finite(value); return number !== null && number >= 0 ? number : null; };
+      out.push({
+        id, lat, lon, placed, origin, destination,
+        pilot: text(item.pilot, 40), aircraft: text(item.aircraft, 60), registration: text(item.registration, 12),
+        state: states.has(state) ? state : "", heading: heading === null ? null : ((heading % 360) + 360) % 360,
+        altitude: finite(item.altitude), speed: positive(item.speed), cargo: positive(item.cargo), pax: positive(item.pax),
+        minutes: positive(item.minutes),
+      });
+    }
+    return out;
+  }
+
+  // Trilha do voo escolhido: [lat, lon] válidos, com as longitudes contínuas (o traço não corta o mapa ao passar de
+  // ±180°). No máximo 2000 pontos, sempre com o primeiro e o último.
+  function track(points) {
+    const valid = (Array.isArray(points) ? points : []).filter(point => Array.isArray(point) &&
+      finite(point[0]) !== null && finite(point[1]) !== null && Math.abs(point[0]) <= 90 && Math.abs(point[1]) <= 180 &&
+      !(point[0] === 0 && point[1] === 0));
+    const step = Math.max(1, Math.ceil(valid.length / 2000));
+    const kept = valid.filter((_, index) => index % step === 0);
+    if (valid.length && kept.at(-1) !== valid.at(-1)) kept.push(valid.at(-1));
+    const out = [];
+    for (const [lat, raw] of kept) {
+      let lon = raw;
+      if (out.length) lon += Math.round((out.at(-1)[1] - lon) / 360) * 360;
+      out.push([lat, lon]);
+    }
+    return out;
+  }
+
+  // Enquadramento inicial: aviões e voos, com as longitudes perto da primeira. Nada para mostrar: null (visão mundial).
+  function bounds(points) {
+    const list = (Array.isArray(points) ? points : []).filter(point => finite(point?.[0]) !== null && finite(point?.[1]) !== null);
+    if (!list.length) return null;
+    const center = list[0][1];
+    const near = list.map(([lat, lon]) => [lat, lon + Math.round((center - lon) / 360) * 360]);
+    const lats = near.map(point => point[0]), lons = near.map(point => point[1]);
+    return [[Math.min(...lats), Math.min(...lons)], [Math.max(...lats), Math.max(...lons)]];
+  }
+
+  // Arco de grande círculo entre dois pontos [lat, lon], com longitudes contínuas; o primeiro ponto é o de partida.
+  function greatCircle(from, to) {
+    const rad = Math.PI / 180;
+    const vector = ([lat, lon]) => [Math.cos(lat * rad) * Math.cos(lon * rad), Math.cos(lat * rad) * Math.sin(lon * rad), Math.sin(lat * rad)];
+    const a = vector(from), b = vector(to);
+    const angle = Math.acos(Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
+    const steps = Math.min(128, Math.max(2, Math.ceil(angle / rad / 2)));
+    const points = [[from[0], from[1]]];
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const [wa, wb] = angle < 1e-9 ? [1 - t, t] : [Math.sin((1 - t) * angle) / Math.sin(angle), Math.sin(t * angle) / Math.sin(angle)];
+      const [x, y, z] = a.map((value, k) => wa * value + wb * b[k]);
+      let lon = Math.atan2(y, x) / rad;
+      lon += Math.round((points.at(-1)[1] - lon) / 360) * 360;
+      points.push([Math.atan2(z, Math.hypot(x, y)) / rad, lon]);
+    }
+    return points;
+  }
+
+  // Distância em milhas náuticas entre dois pontos [lat, lon].
+  function miles(from, to) {
+    const rad = Math.PI / 180;
+    const dLat = (to[0] - from[0]) * rad, dLon = (to[1] - from[1]) * rad;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(from[0] * rad) * Math.cos(to[0] * rad) * Math.sin(dLon / 2) ** 2;
+    return 3440.065 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+  }
+
+  return { groups, pairs, flights, track, bounds, greatCircle, miles, inUse };
+})();
