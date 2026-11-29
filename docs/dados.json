@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-11-29T19:50:34.052Z",
+ "capturedAt": "2026-11-29T19:57:32.714Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -75,9 +75,9 @@
   {
    "prefix": "NZ66EU",
    "model": "Airbus A330",
-   "airport": "SBCF",
+   "airport": "SBSP",
    "base": "SBGL",
-   "status": "EM USO"
+   "status": "Sem alerta no cartão"
   },
   {
    "prefix": "NTXJ5N",
@@ -497,7 +497,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-11-29T19:50:34.052Z",
+ "pilotsCapturedAt": "2026-11-29T19:57:32.714Z",
  "flights": [
   {
    "pilot": "astronauta",
