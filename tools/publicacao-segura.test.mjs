@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fuelStats, percentageMonitor, publicFuel, publicFuelMinimum, publicSnapshot } from "../coletor/publicacao.mjs";
+import { fuelStats, percentageMonitor, profitRanking, publicFuel, publicFuelMinimum, publicSnapshot, routeEarnings } from "../coletor/publicacao.mjs";
 import { buildSnapshot, routesKept, routesNote } from "../coletor/dados.mjs";
 
 // fuel: combustível utilizado no voo (as "lbs" do histórico do PilOps).
@@ -226,4 +226,35 @@ test("consumo público: só grupos com 3 voos ou mais, arredondados; o site publ
   const site = JSON.parse(readFileSync(new URL("../docs/dados.json", import.meta.url), "utf8")).fuelStats;
   for (const item of [...site.routes, ...site.models]) assert.ok(item.count >= publicFuelMinimum, JSON.stringify(item));
   for (const item of site.routes) assert.equal(item.fuel % 100, 0);
+});
+
+test("rotas mais rentáveis: o público recebe só a posição (por hora e por voo), nunca o P$", () => {
+  // Pedido do Rafael (29/11/2026): quadro das mais rentáveis e mais voadas no site aberto, sem valores.
+  const leg = (origin, destination, date, revenue, minutes, model = "Test Plane") =>
+    ({ pilot: "Piloto", prefix: "NABCDE", model, origin, destination, date, minutes, nm: 500, revenue, fuel: 100 });
+  const flights = [
+    leg("LEMD", "KRDU", "2026-11-10", 91234, 480), leg("LEMD", "KRDU", "2026-11-08", 88765, 470, "Outro"),
+    leg("SBGR", "SBRJ", "2026-11-09", 15432, 50), leg("SBGR", "SBRJ", "2026-11-07", 14876, 55),
+    leg("KRDU", "LEMD", "2026-11-06", 61111, 430),
+    leg("SBRJ", "SBGR", "2026-11-05", 0, 50), // traslado: não entra
+    leg("SBKP", "SBGR", "2026-11-04", 7000, 0), // sem tempo: não entra
+  ];
+  const ranking = profitRanking(flights);
+  const earnings = routeEarnings(flights);
+  const value = pair => earnings.find(item => item.origin + "-" + item.destination === pair);
+  assert.equal(value("LEMD-KRDU").count, 2);
+  assert.equal(value("LEMD-KRDU").perFlight, (91234 + 88765) / 2);
+  assert.ok(!earnings.some(item => item.origin === "SBRJ" || item.origin === "SBKP"), "traslado e voo sem tempo ficam de fora");
+  const byHour = [...earnings].sort((a, b) => b.perHour - a.perHour).map(item => item.origin + "-" + item.destination);
+  const byFlight = [...earnings].sort((a, b) => b.perFlight - a.perFlight).map(item => item.origin + "-" + item.destination);
+  assert.deepEqual(ranking.routes.map(item => item.origin + "-" + item.destination), byHour);
+  assert.deepEqual(ranking.routes.map(item => item.byHour), [1, 2, 3]);
+  assert.deepEqual([...ranking.routes].sort((a, b) => a.byFlight - b.byFlight).map(item => item.origin + "-" + item.destination), byFlight);
+  assert.equal(ranking.readCount, 5);
+  audit(ranking);
+  const text = JSON.stringify(publicSnapshot({ ...base, flights }).profitRanking);
+  for (const secret of ["91234", "88765", "15432", "14876", "61111", "perHour", "perFlight"]) assert.ok(!text.includes(secret), secret);
+  assert.deepEqual(Object.keys(ranking.routes[0]).sort(), ["byFlight", "byHour", "count", "destination", "lastDate", "origin"]);
+  // Sem voos pagos (sincronização sem a chave), a lista vem vazia: quem sincroniza mantém a anterior.
+  assert.deepEqual(profitRanking(flights.map(({ revenue, ...rest }) => rest)), { readCount: 0, routes: [] });
 });

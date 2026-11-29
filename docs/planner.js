@@ -76,6 +76,8 @@ let capturedAt = null;
 let pilotsCapturedAt = null;
 let revenueMonitor = { readCount: 0, groups: [] };
 let fuelStats = { routes: [], models: [] };
+// Só a posição das rotas mais rentáveis (por hora e por voo), sem P$ (publicacao.mjs, profitRanking).
+let profitRanking = { readCount: 0, routes: [] };
 let standsData = null;
 // Reservas de avião publicadas pelos admins (reservas.json); vencidas somem sozinhas.
 let reservations = [], reservationsKey = "";
@@ -1094,7 +1096,7 @@ function planFerry(plane, code) {
   Object.assign(state, { prefix: plane.prefix, origin: plane.airport, focus: null, tab: "routes",
     plan: [VortexNetwork.ferried(plane.airport, code)] });
   render();
-  document.querySelector(".map-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  worldMapCard().scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function pilotBadge(name, kind) {
@@ -1316,7 +1318,7 @@ function circuitRow(circuit, pairs) {
   head.append(button(T("Montar no plano", "Build plan"), "secondary small", () => {
     Object.assign(state, { origin: circuit.start, prefix: plane?.prefix || "", plan: [...circuit.legs], focus: null, tab: "routes" });
     render();
-    document.querySelector(".map-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    worldMapCard().scrollIntoView({ behavior: "smooth", block: "start" });
   }));
   row.append(head);
   const times = VortexTimes.summary(plane ? circuit.legs.map((leg, i) => blockEstimate(circuit.miles[i], plane, leg.origin, leg.destination)) : []);
@@ -1400,7 +1402,7 @@ function renderSuggestions() {
         Object.assign(state, { origin: item.route.origin, plan: [], focus: item.route, tab: "routes" });
         render(false);
         frame(listedRoutes());
-        document.querySelector(".map-card").scrollIntoView({ behavior: "smooth", block: "start" });
+        worldMapCard().scrollIntoView({ behavior: "smooth", block: "start" });
       }));
       const [coverLabel, coverTone] = coverageText()[item.cover.status];
       head.append(element("span", "tag " + coverTone, coverLabel));
@@ -1495,7 +1497,7 @@ function renderCoverage() {
       Object.assign(state, { origin: item.route.origin, plan: [], focus: item.route, tab: "routes" });
       render(false);
       frame(listedRoutes());
-      document.querySelector(".map-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      worldMapCard().scrollIntoView({ behavior: "smooth", block: "start" });
     }));
     const [coverLabel, coverTone] = coverageText()[item.status];
     head.append(element("span", "tag " + coverTone, coverLabel));
@@ -2289,6 +2291,7 @@ async function start() {
   pilotsCapturedAt = data.pilotsCapturedAt || null;
   revenueMonitor = data.revenueMonitor || { readCount: 0, groups: [] };
   fuelStats = data.fuelStats || { routes: [], models: [] };
+  profitRanking = data.profitRanking || { readCount: 0, routes: [] };
   try {
     const response = await fetch(dataUrl("operacao.json"), { cache: "no-store" });
     if (response.ok) operationConfig = VortexOperation.read(await response.json(), routes);
@@ -2388,6 +2391,7 @@ function paintAll() {
   renderRanking();
   renderRealloc();
   renderRevenue();
+  renderRouteBoard();
   renderOperation();
   renderWeeklyRanking();
   renderSimulation();
@@ -2607,13 +2611,13 @@ function reallocCards() {
 
 function focusPlane(plane) {
   chooseAircraft(plane.prefix);
-  document.querySelector(".map-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  worldMapCard().scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function showPlan(plane, legs) {
   Object.assign(state, { prefix: plane.prefix, origin: plane.airport, focus: null, tab: "routes", plan: [...legs] });
   render();
-  document.querySelector(".map-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  worldMapCard().scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function reallocRow(card) {
@@ -2777,6 +2781,156 @@ function renderRevenue() {
     T(" rota(s) — ver percentuais", " route(s) — see percentages"), "alert-link", () => document.querySelector("#revenue-card").scrollIntoView({ behavior: "smooth", block: "start" })));
 }
 
+// ---------- Rotas em destaque (pedido do Rafael, 29/11/2026) ----------
+// Três colunas: rotas cadastradas ainda sem voo (em destaque), as mais rentáveis e as mais voadas. Das rentáveis o site
+// aberto só tem a ORDEM (profitRanking, montada na sincronização com a chave a partir dos últimos 10 voos pagos de cada
+// rota), nunca o P$. Na versão dos admins, a extensão entrega os valores por window.vortexRouteBoard.
+const board = { sort: "hora", open: {} };
+const boardShown = 6;
+const worldMapCard = () => document.querySelector("#map")?.closest(".map-card") ?? document.querySelector(".map-card");
+function adminRouteMoney() {
+  try { return window.vortexRouteBoard && typeof window.vortexRouteBoard.text === "function" ? window.vortexRouteBoard : null; } catch { return null; }
+}
+function showRouteOnMap(route) {
+  // Na versão dos admins em modo foco o mapa mundial fica escondido: a extensão leva a rota ao preenchimento.
+  try { if (adminRouteMoney()?.open?.(route)) return; } catch { /* segue para o mapa */ }
+  Object.assign(state, { origin: route.origin, plan: [], focus: route, tab: "routes" });
+  render(false);
+  frame(listedRoutes());
+  worldMapCard().scrollIntoView({ behavior: "smooth", block: "start" });
+}
+// Voos lidos por rota: quantos, o último e os modelos.
+function flightsByPair() {
+  const pairs = new Map();
+  for (const flight of flightLog) {
+    const key = flight.origin + "-" + flight.destination;
+    if (!pairs.has(key)) pairs.set(key, { count: 0, last: null, models: new Set() });
+    const item = pairs.get(key);
+    item.count += 1;
+    if (flight.date && (!item.last || flight.date > item.last)) item.last = flight.date;
+    if (flight.model) item.models.add(flight.model);
+  }
+  return pairs;
+}
+const boardCover = () => ({
+  pronta: [T("Avião livre na origem", "Free aircraft at origin"), "ok"],
+  reposicionar: [T("Precisa levar um avião", "Needs an aircraft moved"), "warn"],
+  indisponivel: [T("Avião indisponível", "Aircraft unavailable"), "warn"],
+  comprar: [T("Nenhum avião alcança", "No aircraft in range"), "bad"],
+});
+function boardRow(route, { rank = null, tag = null, lines = [], money = null, fresh = false, bar = null } = {}) {
+  const row = element("li", fresh ? "fresh" : "");
+  const head = element("div", "row-head");
+  const title = element("div", "board-title");
+  if (rank) title.append(element("span", "board-rank", T(rank + "º", "#" + rank)));
+  title.append(button(route.origin + " → " + route.destination, "item-heading", () => showRouteOnMap(route)));
+  head.append(title);
+  if (tag) head.append(element("span", "tag " + tag[1], tag[0]));
+  row.append(head);
+  if (bar !== null) {
+    const track = element("div", "bar");
+    const fill = element("i");
+    fill.style.width = Math.max(2, bar * 100) + "%";
+    track.append(fill);
+    row.append(track);
+  }
+  for (const line of lines.filter(Boolean)) row.append(element("span", "meta", line));
+  if (money) row.append(element("span", "board-money", money));
+  return row;
+}
+function boardColumn(key, className, title, count, rows, empty, extra = null) {
+  const column = element("div", "board-col " + className);
+  const heading = element("h3");
+  heading.append(element("span", "", title), element("small", "", String(count)));
+  column.append(heading);
+  if (extra) column.append(extra);
+  const list = element("ul", "list");
+  const open = board.open[key];
+  list.append(...(rows.length ? (open ? rows : rows.slice(0, boardShown)) : [element("li", "meta", empty)]));
+  column.append(list);
+  if (rows.length > boardShown) {
+    column.append(button(open ? T("Mostrar menos", "Show fewer") : T("Ver todas (", "See all (") + rows.length + ")", "secondary small board-more",
+      () => { board.open[key] = !open; renderRouteBoard(); }));
+  }
+  return column;
+}
+function renderRouteBoard() {
+  const grid = document.querySelector("#board");
+  if (!grid || !routes.length) return;
+  const money = adminRouteMoney();
+  const flown = flightsByPair();
+  const seen = new Set();
+  const registered = routes.filter(route => {
+    const key = route.origin + "-" + route.destination;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const modelsText = item => item && item.models.size ? [...item.models].sort().join(", ") : null;
+  const since = flightsSince ? T(" desde ", " since ") + dayText(flightsSince) : "";
+
+  // Ainda sem voo: as de avião livre na origem primeiro.
+  const order = { pronta: 0, reposicionar: 1, indisponivel: 2, comprar: 3 };
+  const fresh = registered.filter(route => !flown.has(route.origin + "-" + route.destination))
+    .map(route => ({ route, cover: coverage.get(route) ?? routeCoverage(route) }))
+    .sort((a, b) => order[a.cover.status] - order[b.cover.status] || (b.cover.miles ?? 0) - (a.cover.miles ?? 0));
+  const freshRows = fresh.map(({ route, cover }) => boardRow(route, { fresh: true, tag: boardCover()[cover.status],
+    lines: [route.code + " · " + nm(cover.miles) + " · " + scopeOf([route.origin, route.destination]).label,
+      cover.here.length ? T("Livre na origem: ", "Free at the origin: ") + cover.here.map(plane => plane.prefix).join(", ") : null],
+    money: money?.estimate?.(route) ?? null }));
+
+  // Mais rentáveis: a ordem da extensão dos admins (mesmo histórico, mais nova) ou a publicada.
+  let ranking = null;
+  try { ranking = money?.ranking?.() ?? null; } catch { ranking = null; }
+  if (!ranking?.routes?.length) ranking = profitRanking;
+  const place = board.sort === "voo" ? "byFlight" : "byHour";
+  const ranked = (ranking?.routes || []).map(item => ({ item, route: registered.find(route => route.origin === item.origin && route.destination === item.destination) }))
+    .filter(entry => entry.route && Number.isInteger(entry.item[place]))
+    .sort((a, b) => a.item[place] - b.item[place]);
+  const profitRows = ranked.map(({ item, route }, index) => boardRow(route, { rank: index + 1,
+    tag: [plural(item.count, T("voo pago", "paid flight"), T("voos pagos", "paid flights")), item.count < 3 ? "warn" : "neutral"],
+    lines: [[modelsText(flown.get(route.origin + "-" + route.destination)), item.lastDate ? T("último pago em ", "last paid on ") + dayText(item.lastDate) : null]
+      .filter(Boolean).join(" · ")],
+    money: money?.text(route) ?? null }));
+  const sorter = element("div", "chips board-sort");
+  sorter.setAttribute("role", "group");
+  sorter.setAttribute("aria-label", T("Ordem das rentáveis", "Profit order"));
+  for (const [value, label] of [["hora", T("Por hora de voo", "Per flight hour")], ["voo", T("Por voo", "Per flight")]]) {
+    const chip = button(label, "chip", () => { board.sort = value; renderRouteBoard(); });
+    chip.setAttribute("aria-pressed", String(board.sort === value));
+    sorter.append(chip);
+  }
+  const profitHead = element("div", "board-note");
+  profitHead.append(sorter, element("p", "meta", T("Pela mediana dos últimos 10 voos pagos de cada rota, com qualquer avião. O site mostra só a ordem, sem valores.",
+    "By the median of each route's last 10 paid flights, with any aircraft. The site shows only the order, no values.")));
+
+  // Mais voadas: voos lidos (pagos e traslados) em cada rota cadastrada.
+  const busy = registered.map(route => ({ route, item: flown.get(route.origin + "-" + route.destination) })).filter(entry => entry.item)
+    .sort((a, b) => b.item.count - a.item.count || String(b.item.last).localeCompare(String(a.item.last)) ||
+      (a.route.origin + a.route.destination).localeCompare(b.route.origin + b.route.destination));
+  const most = busy[0]?.item.count || 1;
+  const flownRows = busy.map(({ route, item }, index) => boardRow(route, { rank: index + 1,
+    tag: [plural(item.count, T("voo", "flight"), T("voos", "flights")), "neutral"], bar: item.count / most,
+    lines: [[modelsText(item), item.last ? T("último em ", "last on ") + dayText(item.last) : null].filter(Boolean).join(" · ")],
+    money: money?.text(route) ?? null }));
+
+  let clickHint = null;
+  try { clickHint = money?.clickHint?.() ?? null; } catch { clickHint = null; }
+  document.querySelector("#board-summary").textContent = T(
+    registered.length + " rotas cadastradas: " + (registered.length - fresh.length) + " já voadas e " + fresh.length + " ainda sem nenhum voo" + since +
+    ". " + (clickHint ?? "Clique numa rota para vê-la no mapa.") + (money ? " Valores em P$ só nesta versão dos admins." : ""),
+    registered.length + " registered routes: " + (registered.length - fresh.length) + " already flown and " + fresh.length + " with no flight yet" + since +
+    ". " + (clickHint ?? "Click a route to see it on the map.") + (money ? " P$ values only in this admin version." : ""));
+  grid.replaceChildren(
+    boardColumn("fresh", "fresh", T("Ainda sem voo", "Not flown yet"), fresh.length, freshRows,
+      T("Todas as rotas cadastradas já tiveram voo.", "Every registered route has been flown.")),
+    boardColumn("profit", "profit", T("Mais rentáveis", "Most profitable"), ranked.length, profitRows,
+      T("A ordem aparece depois da próxima sincronização de um admin com a chave da Vortex.",
+        "The order shows up after the next sync by an admin with the Vortex key."), profitHead),
+    boardColumn("flown", "flown", T("Mais voadas", "Most flown"), busy.length, flownRows,
+      T("Nenhum voo registrado" + since + ".", "No flight recorded" + since + ".")));
+}
+
 // ---------- Operação da semana e compartilhamento ----------
 
 async function refreshData() {
@@ -2805,6 +2959,7 @@ function applyData(data) {
   capturedAt = data.capturedAt; pilotsCapturedAt = data.pilotsCapturedAt || null;
   revenueMonitor = data.revenueMonitor || { readCount: 0, groups: [] };
   fuelStats = data.fuelStats || { routes: [], models: [] };
+  profitRanking = data.profitRanking || { readCount: 0, routes: [] };
   const currentRoute = old => routes.find(route => VortexOperation.pair(route) === VortexOperation.pair(old));
   const plan = [];
   for (const route of state.plan) {
@@ -2896,7 +3051,7 @@ function renderOperation() {
       Object.assign(state, { origin: route.origin, prefix: "", plan: [], focus: route, tab: "routes" });
       render(false);
       frame([available]);
-      document.querySelector(".map-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      worldMapCard().scrollIntoView({ behavior: "smooth", block: "start" });
     }), returnButton(route, selectedPlane()), button(T("Compartilhar meu voo", "Share my flight"), "secondary small", () => openShare([route], available.here[0])));
     card.append(actions);
     cards.append(card);

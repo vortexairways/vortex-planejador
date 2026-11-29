@@ -1,6 +1,6 @@
 // Somente este resultado pode ser enviado ao GitHub aberto. O histórico voo a voo fica local. A renda estimada
 // (medianas de P$) foi publicada só em 27/11/2026: desde então, por decisão do Rafael, ela sai daqui e fica só
-// na versão dos admins (cifrada, fora deste repositório). O público vê variações percentuais e consumo.
+// na versão dos admins (cifrada, fora deste repositório). O público vê variações percentuais, consumo e a ORDEM das rotas mais rentáveis (29/11).
 // As "lbs" do histórico do PilOps são o COMBUSTÍVEL UTILIZADO em cada voo (campo fuel), não a carga.
 const median = values => {
   const sorted = [...values].sort((a, b) => a - b), mid = Math.floor(sorted.length / 2);
@@ -69,6 +69,32 @@ export function publicFuel(stats) {
   };
 }
 
+// Rotas mais rentáveis (pedido do Rafael, 29/11/2026). Por par origem → destino, com qualquer modelo: a mediana dos
+// últimos 10 voos pagos, em P$ por hora de voo e por voo. Os valores ficam na versão dos admins (servico.js, finance);
+// o público recebe só a POSIÇÃO de cada rota nas duas ordens (1 = a que mais rende), sem P$.
+export const earningsFlights = 10;
+const pairOf = item => item.origin + "-" + item.destination;
+export function routeEarnings(flights) {
+  const paid = newestFirst(flights.filter(f => positive(f.revenue) && positive(f.minutes) && typeof f.date === "string" &&
+    typeof f.origin === "string" && typeof f.destination === "string"));
+  return grouped(paid, pairOf).map(all => {
+    const list = all.slice(0, earningsFlights), { origin, destination } = list[0];
+    return { origin, destination, count: list.length, lastDate: list[0].date,
+      perFlight: median(list.map(f => f.revenue)), perHour: median(list.map(f => f.revenue / f.minutes * 60)) };
+  });
+}
+export function profitRanking(flights) {
+  const earnings = routeEarnings(flights);
+  const placeBy = key => new Map([...earnings].sort((a, b) => b[key] - a[key] || pairOf(a).localeCompare(pairOf(b)))
+    .map((item, index) => [item, index + 1]));
+  const byHour = placeBy("perHour"), byFlight = placeBy("perFlight");
+  return {
+    readCount: earnings.reduce((sum, item) => sum + item.count, 0),
+    routes: [...earnings].sort((a, b) => byHour.get(a) - byHour.get(b)).map(item => ({ origin: item.origin,
+      destination: item.destination, count: item.count, lastDate: item.lastDate, byHour: byHour.get(item), byFlight: byFlight.get(item) })),
+  };
+}
+
 export function publicSnapshot(data) {
   return {
     capturedAt: data.capturedAt, reportedFleet: data.reportedFleet,
@@ -84,5 +110,6 @@ export function publicSnapshot(data) {
     flightsSince: data.flightsSince || null,
     revenueMonitor: percentageMonitor(data.flights || []),
     fuelStats: publicFuel(fuelStats(data.flights || [])),
+    profitRanking: profitRanking(data.flights || []),
   };
 }
