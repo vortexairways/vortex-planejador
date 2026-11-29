@@ -65,14 +65,19 @@ export function withPublished(previous, published) {
 const routeKey = r => [r.code, r.origin, r.destination].join("|");
 const validRoute = r => isRecord(r) && validCode(r.origin) && validCode(r.destination) && r.origin !== r.destination &&
   typeof r.code === "string" && /^VTX[0-9]{1,12}$/.test(r.code);
+// Quarta revisão do Codex: sem o total confirmado, nenhuma rota publicada sai só por não ter aparecido (antes, até
+// duas saíam); e uma malha vazia vale quando o total do painel confirmou a lista e a página mostrou as rotas inativas.
 export function routesKept(input, previous) {
   if (!Array.isArray(previous?.routes) || !previous.routes.length) return null;
-  if (Array.isArray(input?.routes) && !input.routes.length) return "a leitura não trouxe nenhuma rota ativa; ficaram as publicadas";
+  const inactiveShown = Array.isArray(input?.routesInactive) && input.routesInactive.length > 0;
+  if (Array.isArray(input?.routes) && !input.routes.length && !(input?.routesConfirmed === true && inactiveShown)) {
+    return "a leitura não trouxe nenhuma rota ativa; ficaram as publicadas";
+  }
   if (input?.routesConfirmed === true) return null;
   const read = new Set((Array.isArray(input?.routes) ? input.routes : []).map(routeKey));
   const off = new Set((Array.isArray(input?.routesInactive) ? input.routesInactive : []).map(routeKey));
   const missing = previous.routes.filter(r => !read.has(routeKey(r)) && !off.has(routeKey(r))).length;
-  return missing > 2 ? "a lista lida (sem o total da página) não tem " + missing + " das " + previous.routes.length +
+  return missing > 0 ? "a lista lida (sem o total da página) não tem " + missing + " das " + previous.routes.length +
     " rotas publicadas; elas ficaram publicadas" : null;
 }
 
@@ -128,11 +133,17 @@ export function buildSnapshot(input, previous, now = new Date()) {
     if (!finalRoutes.length) finalRoutes = previous.routes;
   }
   // Hangares parciais (basesConfirmed diferente de true): aeronave sem hangar na leitura fica com a base publicada.
+  // Quarta revisão do Codex: mesmo com a leitura completa, a base publicada só sai se o hangar dela foi lido (basesSeen);
+  // um hangar que não apareceu não prova que o avião saiu de lá.
   const oldBases = new Map((Array.isArray(previous?.fleet) ? previous.fleet : []).filter(p => isRecord(p) && p.base && validCode(p.base))
     .map(p => [p.prefix, p.base]));
+  const seenHangars = new Set(Array.isArray(data.basesSeen) ? data.basesSeen.filter(validCode) : []);
   let basesKept = 0;
   const fleetOut = fleet.map(({ prefix, model, airport, base, status }) => {
-    if (base === null && data.basesConfirmed !== true && oldBases.has(prefix)) { basesKept++; base = oldBases.get(prefix); }
+    if (base === null && oldBases.has(prefix) && (data.basesConfirmed !== true || !seenHangars.has(oldBases.get(prefix)))) {
+      basesKept++;
+      base = oldBases.get(prefix);
+    }
     return { prefix, model, airport, base, status };
   });
 

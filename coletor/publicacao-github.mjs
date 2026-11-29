@@ -74,8 +74,9 @@ export async function publishTogether({ repo, token, message, build, branch = "m
     if (response.status === 401) throw new PublishError("token", 401, refused);
     return response;
   };
-  const fail = async (response, what) => {
-    const { kind, detail } = await refusal(response);
+  // known: o motivo já lido (o corpo da resposta só pode ser lido uma vez).
+  const fail = async (response, what, known) => {
+    const { kind, detail } = known ?? await refusal(response);
     const why = detail ? " (" + detail + ")" : "";
     if (kind === "rate") {
       throw new PublishError("rate", response.status, "O GitHub limitou as consultas deste código por agora ao " + what +
@@ -89,10 +90,18 @@ export async function publishTogether({ repo, token, message, build, branch = "m
     }
     throw new PublishError("github", response.status, "O GitHub respondeu " + response.status + " ao " + what + why + ". Nada foi publicado.");
   };
+  // Corpo que não é o JSON esperado: erro com a etapa, antes de publicar qualquer coisa (quarta revisão do Codex).
+  const body = async (response, what) => {
+    try { return await response.json(); } catch {
+      throw new PublishError("github", response.status, "O GitHub mandou uma resposta ilegível ao " + what + ". Nada foi publicado; tente de novo.");
+    }
+  };
   const tipNow = async () => {
     const response = await api("git/ref/heads/" + branch);
     if (!response.ok) await fail(response, "consultar a versão do site");
-    return (await response.json()).object.sha;
+    const sha = (await body(response, "consultar a versão do site"))?.object?.sha;
+    if (typeof sha !== "string") throw new PublishError("github", response.status, "O GitHub não mostrou a versão do site. Nada foi publicado; tente de novo.");
+    return sha;
   };
   // A versão seen contém o commit sha? compare/{sha}...{seen}: "identical" ou "ahead" = sim; "behind" ou "diverged" =
   // não; null quando não deu para saber.
@@ -119,29 +128,34 @@ export async function publishTogether({ repo, token, message, build, branch = "m
     }
     return seen;
   };
-  const post = async (path, body, what) => {
-    const response = await api(path, { method: "POST", body: JSON.stringify(body) }, what);
+  const post = async (path, payload, what) => {
+    const response = await api(path, { method: "POST", body: JSON.stringify(payload) }, what);
     if (!response.ok) await fail(response, what);
-    return response.json();
+    const answer = await body(response, what);
+    if (typeof answer?.sha !== "string") throw new PublishError("github", response.status, "O GitHub não confirmou ao " + what + ". Nada foi publicado; tente de novo.");
+    return answer;
   };
   for (let attempt = 1; attempt <= 3; attempt++) {
     const tip = await tipNow();
     const head = await api("git/commits/" + tip);
     if (!head.ok) await fail(head, "consultar a versão do site");
-    const baseTree = (await head.json()).tree.sha;
+    const baseTree = (await body(head, "consultar a versão do site"))?.tree?.sha;
+    if (typeof baseTree !== "string") throw new PublishError("github", head.status, "O GitHub não mostrou a versão do site. Nada foi publicado; tente de novo.");
     const read = async path => {
       const response = await api("contents/" + path + "?ref=" + tip, {}, "consultar " + path);
       if (response.status === 404) return null;
       if (!response.ok) await fail(response, "consultar " + path);
-      const body = await response.json();
-      let content = body.content;
+      const found = await body(response, "consultar " + path);
+      let content = found?.content;
       // Acima de 1 MB a API de conteúdo não traz o arquivo: lê o blob.
-      if (!content && body.sha) {
-        const blob = await api("git/blobs/" + body.sha, {}, "consultar " + path);
+      if (!content && found?.sha) {
+        const blob = await api("git/blobs/" + found.sha, {}, "consultar " + path);
         if (!blob.ok) await fail(blob, "consultar " + path);
-        content = (await blob.json()).content;
+        content = (await body(blob, "consultar " + path))?.content;
       }
-      return JSON.parse(fromBase64(content));
+      try { return JSON.parse(fromBase64(content)); } catch {
+        throw new PublishError("github", 0, path + " no site não é um JSON legível (ao consultar " + path + "). Nada foi publicado.");
+      }
     };
     const files = await build(read);
     const paths = Object.keys(files);
@@ -171,10 +185,14 @@ export async function publishTogether({ repo, token, message, build, branch = "m
       if (inside === true) return { files, commit: commit.sha, attempts: attempt, late: true };
       if (inside === null) throw unsure(moved?.status ?? 0, commit.sha, "O GitHub não confirmou o envio e outra publicação entrou depois");
     } else if (moved.status === 409 || moved.status === 422) {
-      // Recusa compatível com outro autor. Main parada depois da espera: é erro de verdade, e repetir não adianta.
+      // Recusa inequívoca (branch protegida, limite, acesso): repetir não adianta, nem quando a main andou (quarta
+      // revisão do Codex). Só a recusa genérica é compatível com outro autor.
+      const why = await refusal(moved);
+      if (why.kind !== "github") await fail(moved, "publicar", why);
+      // Main parada depois da espera: é erro de verdade, e repetir não adianta.
       const seen = await tipAfter(tip);
       if (seen === commit.sha) return { files, commit: commit.sha, attempts: attempt, late: true };
-      if (seen === null || seen === tip) await fail(moved, "publicar");
+      if (seen === null || seen === tip) await fail(moved, "publicar", why);
     } else {
       await fail(moved, "publicar");
     }

@@ -115,10 +115,13 @@ test("total e códigos vêm do painel da aba Rotas: um total de fora não confir
   p = page([route("SBGR", "SBKP", { code: "VTX0009" })], null, undefined, { codes: listed, totals: "2 rotas" });
   assert.deepEqual(p.read().map(r => r.code), ["VTX0001", "VTX0002"]);
   assert.equal(p.total(), 2);
-  // Painel sem total: vale o total da página, como antes.
-  p = page([], "2 rotas", undefined, { codes: listed });
+  // Quarta revisão do Codex: painel sem total e um contador de fora dele ("2 / 60 rotas" de outro quadro) NÃO confirma a
+  // lista: ela fica pendente (seis leituras iguais) e sai sem total, então quem monta os dados não tira rota nenhuma.
+  p = page([], "2 / 60 rotas", undefined, { codes: listed });
+  for (let i = 0; i < 5; i++) assert.equal(p.read(), null);
+  assert.match(p.window.__vortexRecusado, /não mostra o total/);
   assert.equal(p.read().length, 2);
-  assert.equal(p.total(), 2);
+  assert.equal(p.total(), null);
 });
 
 test("a chave liga/desliga vale só dentro da linha, e atributos em desacordo valem como nenhum", () => {

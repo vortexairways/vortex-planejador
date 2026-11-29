@@ -80,7 +80,8 @@ function readCompany(section, openTab) {
     // aeronaves que ficaram sem hangar. Nenhuma matrícula sem a contagem é a lista ainda carregando (segunda revisão).
     const complete = counted === cards.length;
     if (!bases.length && !complete) return refuse("nenhuma matrícula nos hangares (a lista ainda pode estar carregando)");
-    return { bases: Object.fromEntries(bases), complete };
+    // seen: os hangares lidos. Quarta revisão do Codex: um avião só perde a base publicada se o hangar dela foi lido.
+    return { bases: Object.fromEntries(bases), complete, seen: cards.map(card => card.getAttribute("aria-label")) };
   }
   if (section === "Hubs") {
     const expected = Number(body.match(/(?:^|\n)HUBS\s*\n\s*(\d+)/i)?.[1]);
@@ -115,8 +116,10 @@ function readCompany(section, openTab) {
     // "3 rotas", por exemplo) é o mesmo que nenhum. O total do painel tem preferência sobre o resto da página.
     const totalsIn = text => [...new Set(text.split("\n").map(t => /^(\d+)(?:\s*(?:\/|de)\s*\d+)?\s+rotas?$/i.exec(t.trim())?.[1])
       .filter(Boolean))];
-    const panelTotals = inPanel.length ? totalsIn(panel.innerText || "") : [];
-    const totals = panelTotals.length ? panelTotals : totalsIn(body);
+    // Quarta revisão do Codex: com o painel da aba Rotas, só o total do PRÓPRIO painel confirma a lista; um contador de
+    // fora dele (outra aba, "2/60 rotas") vale como sem total: a lista fica pendente (seis leituras iguais) e quem monta
+    // os dados não tira da malha rota que só não apareceu. Sem painel nenhum, a página inteira é a aba (como antes).
+    const totals = inPanel.length ? totalsIn(panel.innerText || "") : totalsIn(body);
     const total = totals.length === 1 ? Number(totals[0]) : null;
     if (!codes.length) return refuseRoutes("nenhum código VTX visível");
     if (total !== null && codes.length < total) return refuseRoutes(codes.length + " códigos visíveis, a página diz " + total + " rotas");
@@ -352,7 +355,8 @@ async function readVortex(tabId) {
   }
   const flights = await optional("Voos");
   return { fleet: fleet.map(p => ({ ...p, base: hangars.bases[p.prefix] ?? null })), reportedFleet, hubs, routes,
-    routesConfirmed: Number.isInteger(routesTotal), routesInactive, basesConfirmed: hangars.complete === true, pilots, flights, notes };
+    routesConfirmed: Number.isInteger(routesTotal), routesInactive, basesConfirmed: hangars.complete === true,
+    basesSeen: Array.isArray(hangars.seen) ? hangars.seen : [], pilots, flights, notes };
 }
 
 globalThis.VortexReader = { company, readCompany, section, readVortex };

@@ -159,7 +159,7 @@ const server = createServer(async (req, res) => {
       }
       return;
     }
-    const { fleet, routes, routesConfirmed, routesInactive, basesConfirmed, hubs, reportedFleet, pilots, flights, notes } = input;
+    const { fleet, routes, routesConfirmed, routesInactive, basesConfirmed, basesSeen, hubs, reportedFleet, pilots, flights, notes } = input;
     if (Array.isArray(notes)) {
       for (const note of notes.slice(0, 5)) if (typeof note === "string") console.log("Extensão: " + note.slice(0, 300));
     }
@@ -170,7 +170,7 @@ const server = createServer(async (req, res) => {
     // Voos que o dono publicou desde a última coleta entram no histórico (sem receita, até serem relidos).
     previous = withPublished(previous, published);
     if (privateHook) previous = await privateHook.historico(previous, repo);
-    const built = buildSnapshot({ fleet, routes, routesConfirmed, routesInactive, basesConfirmed, hubs, reportedFleet, pilots, flights }, previous);
+    const built = buildSnapshot({ fleet, routes, routesConfirmed, routesInactive, basesConfirmed, basesSeen, hubs, reportedFleet, pilots, flights }, previous);
     if (!built) {
       json(res, 422, { error: "Leitura incompleta." });
       return finish(1, "A leitura veio incompleta ou inválida. Os dados publicados foram mantidos.");

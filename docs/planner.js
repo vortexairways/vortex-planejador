@@ -1456,10 +1456,12 @@ for (const tabButton of document.querySelectorAll("#idea-tabs button")) {
 
 // comprar: nenhum modelo da frota tem alcance · indisponivel: só aeronaves em uso/manutenção alcançam ·
 // reposicionar: há aeronave capaz livre, mas não na origem · pronta: há aeronave capaz livre na origem.
+// Quarta revisão do Codex: capaz = alcance E aeroportos liberados para o modelo (a mesma regra do canFly); avião
+// reservado não conta como livre.
 function routeCoverage(route) {
   const miles = distance(route.origin, route.destination);
-  const capable = fleet.filter(plane => ["ok", "limite"].includes(reach(plane, miles)));
-  const free = capable.filter(plane => !unavailable(plane));
+  const capable = fleet.filter(plane => ["ok", "limite"].includes(reach(plane, miles)) && airportAllows(plane, route));
+  const free = capable.filter(plane => !unavailable(plane) && !reservationOf(plane.prefix));
   const here = free.filter(plane => plane.airport === route.origin);
   const status = !capable.length ? "comprar" : !free.length ? "indisponivel" : !here.length ? "reposicionar" : "pronta";
   // Modelos que alcançam a rota, ordenados pelo alcance e pelo nome.
@@ -1761,11 +1763,18 @@ function renderLoadFleet() {
 
 // ---- Reservas de avião (publicadas pelos admins da Vortex) ----
 // Devolve true quando as reservas em vigor mudaram (chegou, saiu ou venceu uma), para redesenhar.
+// Logo depois de uma reserva feita na página dos admins, o site ainda pode servir a versão de antes: por até 5 minutos
+// ela não apaga a mais nova (quarta revisão do Codex).
+let reservationsPin = null;
+const reservationsPinned = data => Boolean(reservationsPin) && Date.now() < reservationsPin.until &&
+  !(Date.parse(data?.updatedAt) >= Date.parse(reservationsPin.updatedAt));
 async function loadReservations() {
   try {
     const response = await fetch(dataUrl("reservas.json"), { cache: "no-store" });
-    if (response.ok) reservations = VortexReservations.read(await response.json());
-    else if (response.status === 404) reservations = [];
+    if (response.ok) {
+      const data = await response.json();
+      if (!reservationsPinned(data)) { reservations = VortexReservations.read(data); reservationsPin = null; }
+    } else if (response.status === 404 && !reservationsPinned(null)) reservations = [];
   } catch { /* Mantém as reservas que já estavam na página. */ }
   return reservationsChanged();
 }
@@ -1776,8 +1785,9 @@ function reservationsChanged() {
   return true;
 }
 // A versão dos admins publica uma reserva e já mostra na página, sem esperar o site.
-function applyReservations(items) {
+function applyReservations(items, updatedAt) {
   reservations = VortexReservations.read({ version: 1, items });
+  if (typeof updatedAt === "string" && Number.isFinite(Date.parse(updatedAt))) reservationsPin = { updatedAt, until: Date.now() + 5 * 60000 };
   reservationsChanged();
   paintAll();
 }
@@ -2774,11 +2784,15 @@ async function refreshData() {
   refreshingData = true;
   try {
     if (await loadStands()) { renderStandsStatus(); renderLoadReference(); }
+    // As reservas valem mesmo quando o dados.json falha (quarta revisão do Codex).
     const booked = await loadReservations();
-    const response = await fetch(dataUrl("dados.json"), { cache: "no-store" });
-    if (!response.ok) { if (booked) paintAll(); return; }
-    if (!applyData(await response.json()) && booked) paintAll();
-  } catch { /* Mantém a coleta anterior, seu horário e o aviso de dados antigos. */ }
+    let applied = false;
+    try {
+      const response = await fetch(dataUrl("dados.json"), { cache: "no-store" });
+      if (response.ok) applied = applyData(await response.json());
+    } catch { /* Mantém a coleta anterior, seu horário e o aviso de dados antigos. */ }
+    if (!applied && booked) paintAll();
+  } catch { /* Idem. */ }
   finally { refreshingData = false; }
 }
 

@@ -143,13 +143,18 @@ test("rotas: lista sem o total da página não apaga a malha publicada; lista co
   out = buildSnapshot({ ...base, routes: routes(39, 100) }, published);
   assert.equal(out.snapshot.routes[0].code, "VTX1", "mesmo tamanho com outras rotas também não substitui");
   assert.equal(out.snapshot.routes.length, 78, "as ativas novas que a página mostrou entram junto com as publicadas");
+  // Quarta revisão do Codex: sem o total, nem duas a menos saem (antes saíam): só a inativa mostrada pela página sai.
   out = buildSnapshot({ ...base, routes: routes(37) }, published);
-  assert.equal(out.snapshot.routes.length, 37, "até duas rotas a menos sem o total: desativadas de verdade");
-  assert.equal(out.report.routesKept, null);
+  assert.equal(out.snapshot.routes.length, 39, "sem o total, rota que só não apareceu fica publicada");
+  assert.match(out.report.routesKept, /não tem 2 das 39 rotas publicadas/);
   out = buildSnapshot({ ...base, routes: routes(20), routesConfirmed: true }, published);
   assert.equal(out.snapshot.routes.length, 20, "confirmada pelo total da página, vale mesmo com muitas a menos");
   out = buildSnapshot({ ...base, routes: [], routesConfirmed: true }, published);
-  assert.equal(out.snapshot.routes.length, 39, "nenhuma rota ativa nunca substitui a malha");
+  assert.equal(out.snapshot.routes.length, 39, "nenhuma rota ativa, sem as inativas mostradas, não substitui a malha");
+  // Quarta revisão do Codex: total do painel confirmado e todas mostradas inativas: a malha vazia vale.
+  out = buildSnapshot({ ...base, routes: [], routesConfirmed: true, routesInactive: routes(39) }, published);
+  assert.equal(out.snapshot.routes.length, 0, "a última rota desativada sai de verdade");
+  assert.equal(out.report.routesKept, null);
   assert.match(routesKept({ routes: [] }, published), /nenhuma rota ativa/);
   assert.equal(buildSnapshot({ ...base, routes: routes(1) }, null).report.routesKept, null, "primeira coleta não tem com o que comparar");
 });
@@ -179,9 +184,13 @@ test("hangares parciais: aeronave sem hangar na leitura fica com a base publicad
   assert.equal(out.snapshot.fleet[0].base, "LEMD");
   assert.equal(out.report.basesKept, 1);
   assert.match(routesNote(out.report), /^Hangares: a leitura veio parcial; 1 aeronave ficou com a base publicada\.$/);
-  out = buildSnapshot({ ...noBase, basesConfirmed: true }, published);
-  assert.equal(out.snapshot.fleet[0].base, null, "hangares completos: saiu do hangar de verdade");
+  out = buildSnapshot({ ...noBase, basesConfirmed: true, basesSeen: ["LEMD"] }, published);
+  assert.equal(out.snapshot.fleet[0].base, null, "hangares completos e o hangar dela lido: saiu do hangar de verdade");
   assert.equal(out.report.basesKept, 0);
+  // Quarta revisão do Codex: completo, mas o hangar da base publicada não apareceu na leitura: fica a base publicada.
+  out = buildSnapshot({ ...noBase, basesConfirmed: true, basesSeen: ["SBGR"] }, published);
+  assert.equal(out.snapshot.fleet[0].base, "LEMD");
+  assert.equal(out.report.basesKept, 1);
 });
 
 test("rotas incertas (\"Vaga lotada\" na visão do dono) só ficam se já estavam publicadas como ativas", () => {
