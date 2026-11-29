@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-11-29T21:59:55.123Z",
+ "capturedAt": "2026-11-29T22:23:10.452Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -460,7 +460,7 @@
    "name": "waponttes",
    "role": null,
    "level": null,
-   "totalMinutes": 188,
+   "totalMinutes": 209,
    "companyMinutes": 0,
    "joined": "2026-11-11"
   },
@@ -497,7 +497,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-11-29T21:59:55.123Z",
+ "pilotsCapturedAt": "2026-11-29T22:23:10.452Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -2346,6 +2346,291 @@
     "count": 8,
     "perHour": 2350,
     "perNm": 8
+   }
+  ]
+ },
+ "profitRanking": {
+  "readCount": 102,
+  "routes": [
+   {
+    "origin": "OTBD",
+    "destination": "OTHH",
+    "count": 1,
+    "lastDate": "2026-11-25",
+    "byHour": 1,
+    "byFlight": 13
+   },
+   {
+    "origin": "HLLM",
+    "destination": "GCTS",
+    "count": 2,
+    "lastDate": "2026-11-29",
+    "byHour": 2,
+    "byFlight": 8
+   },
+   {
+    "origin": "SBKP",
+    "destination": "SBGL",
+    "count": 1,
+    "lastDate": "2026-11-22",
+    "byHour": 3,
+    "byFlight": 23
+   },
+   {
+    "origin": "SBGL",
+    "destination": "SBKP",
+    "count": 1,
+    "lastDate": "2026-11-21",
+    "byHour": 4,
+    "byFlight": 29
+   },
+   {
+    "origin": "OTHH",
+    "destination": "RJTT",
+    "count": 2,
+    "lastDate": "2026-11-25",
+    "byHour": 5,
+    "byFlight": 1
+   },
+   {
+    "origin": "GCTS",
+    "destination": "ENTC",
+    "count": 2,
+    "lastDate": "2026-11-29",
+    "byHour": 6,
+    "byFlight": 10
+   },
+   {
+    "origin": "LEMD",
+    "destination": "EFHK",
+    "count": 10,
+    "lastDate": "2026-11-26",
+    "byHour": 7,
+    "byFlight": 20
+   },
+   {
+    "origin": "RJTT",
+    "destination": "OMDM",
+    "count": 1,
+    "lastDate": "2026-11-11",
+    "byHour": 8,
+    "byFlight": 3
+   },
+   {
+    "origin": "EFHK",
+    "destination": "OTHH",
+    "count": 10,
+    "lastDate": "2026-11-28",
+    "byHour": 9,
+    "byFlight": 18
+   },
+   {
+    "origin": "OTHH",
+    "destination": "LEMD",
+    "count": 10,
+    "lastDate": "2026-11-29",
+    "byHour": 10,
+    "byFlight": 17
+   },
+   {
+    "origin": "SUMU",
+    "destination": "SBCG",
+    "count": 4,
+    "lastDate": "2026-11-27",
+    "byHour": 11,
+    "byFlight": 26
+   },
+   {
+    "origin": "EFHK",
+    "destination": "RJTT",
+    "count": 1,
+    "lastDate": "2026-11-28",
+    "byHour": 12,
+    "byFlight": 4
+   },
+   {
+    "origin": "UUWW",
+    "destination": "HLLM",
+    "count": 2,
+    "lastDate": "2026-11-28",
+    "byHour": 13,
+    "byFlight": 21
+   },
+   {
+    "origin": "LEMD",
+    "destination": "SBGL",
+    "count": 4,
+    "lastDate": "2026-11-28",
+    "byHour": 14,
+    "byFlight": 9
+   },
+   {
+    "origin": "SBMA",
+    "destination": "SBRF",
+    "count": 2,
+    "lastDate": "2026-11-19",
+    "byHour": 15,
+    "byFlight": 24
+   },
+   {
+    "origin": "SBCG",
+    "destination": "SBMA",
+    "count": 2,
+    "lastDate": "2026-11-19",
+    "byHour": 16,
+    "byFlight": 22
+   },
+   {
+    "origin": "RJTT",
+    "destination": "EFHK",
+    "count": 1,
+    "lastDate": "2026-11-28",
+    "byHour": 17,
+    "byFlight": 5
+   },
+   {
+    "origin": "KRDU",
+    "destination": "SBKP",
+    "count": 3,
+    "lastDate": "2026-11-22",
+    "byHour": 18,
+    "byFlight": 12
+   },
+   {
+    "origin": "LEMD",
+    "destination": "KRDU",
+    "count": 3,
+    "lastDate": "2026-11-20",
+    "byHour": 19,
+    "byFlight": 14
+   },
+   {
+    "origin": "SBGL",
+    "destination": "LEMD",
+    "count": 7,
+    "lastDate": "2026-11-27",
+    "byHour": 20,
+    "byFlight": 11
+   },
+   {
+    "origin": "RJTT",
+    "destination": "LEMD",
+    "count": 7,
+    "lastDate": "2026-11-29",
+    "byHour": 21,
+    "byFlight": 6
+   },
+   {
+    "origin": "SBRF",
+    "destination": "SBGL",
+    "count": 3,
+    "lastDate": "2026-11-20",
+    "byHour": 22,
+    "byFlight": 25
+   },
+   {
+    "origin": "SBKP",
+    "destination": "KRDU",
+    "count": 2,
+    "lastDate": "2026-11-29",
+    "byHour": 23,
+    "byFlight": 15
+   },
+   {
+    "origin": "LEMD",
+    "destination": "RJTT",
+    "count": 5,
+    "lastDate": "2026-11-28",
+    "byHour": 24,
+    "byFlight": 7
+   },
+   {
+    "origin": "SBGL",
+    "destination": "SUMU",
+    "count": 2,
+    "lastDate": "2026-11-20",
+    "byHour": 25,
+    "byFlight": 27
+   },
+   {
+    "origin": "OMDM",
+    "destination": "SBCP",
+    "count": 1,
+    "lastDate": "2026-11-24",
+    "byHour": 26,
+    "byFlight": 2
+   },
+   {
+    "origin": "LEMD",
+    "destination": "OTHH",
+    "count": 1,
+    "lastDate": "2026-11-26",
+    "byHour": 27,
+    "byFlight": 19
+   },
+   {
+    "origin": "ENTC",
+    "destination": "UUWW",
+    "count": 2,
+    "lastDate": "2026-11-28",
+    "byHour": 28,
+    "byFlight": 28
+   },
+   {
+    "origin": "KRDU",
+    "destination": "SBGL",
+    "count": 4,
+    "lastDate": "2026-11-21",
+    "byHour": 29,
+    "byFlight": 16
+   },
+   {
+    "origin": "LTAI",
+    "destination": "OTHH",
+    "count": 1,
+    "lastDate": "2026-11-18",
+    "byHour": 30,
+    "byFlight": 30
+   },
+   {
+    "origin": "LEXJ",
+    "destination": "EHAM",
+    "count": 1,
+    "lastDate": "2026-11-15",
+    "byHour": 31,
+    "byFlight": 32
+   },
+   {
+    "origin": "EHAM",
+    "destination": "EDDM",
+    "count": 1,
+    "lastDate": "2026-11-16",
+    "byHour": 32,
+    "byFlight": 34
+   },
+   {
+    "origin": "LYBE",
+    "destination": "LTAC",
+    "count": 1,
+    "lastDate": "2026-11-17",
+    "byHour": 33,
+    "byFlight": 31
+   },
+   {
+    "origin": "EDDM",
+    "destination": "LYBE",
+    "count": 1,
+    "lastDate": "2026-11-16",
+    "byHour": 34,
+    "byFlight": 33
+   },
+   {
+    "origin": "LEMD",
+    "destination": "LEXJ",
+    "count": 1,
+    "lastDate": "2026-11-10",
+    "byHour": 35,
+    "byFlight": 35
    }
   ]
  }
