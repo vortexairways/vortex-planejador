@@ -437,6 +437,8 @@ div.stat:hover { background: white; }
 #fleet-map { height: clamp(320px, min(42vw, 70vh), 640px); background: #0e1116; display: grid; place-items: center; color: #9fb3cf; }
 #fleet-map.leaflet-container { display: block; }
 .fleet-map-note { margin: 0; padding: .6rem 1rem 0; color: #9fb3cf; }
+.fleet-reservations { margin: 0; padding: .4rem 1rem 0; color: #ffd28a; }
+.fleet-reservations strong { color: #ffe2ad; }
 .leaflet-control-layers { background: #111c2e; color: #d7e3f5; border: 1px solid #2a3d5a !important; border-radius: 6px; }
 .leaflet-control-layers-toggle { filter: invert(1) hue-rotate(180deg); }
 .leaflet-control-layers label { color: #d7e3f5; }

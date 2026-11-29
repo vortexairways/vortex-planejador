@@ -77,6 +77,8 @@ let pilotsCapturedAt = null;
 let revenueMonitor = { readCount: 0, groups: [] };
 let fuelStats = { routes: [], models: [] };
 let standsData = null;
+// Reservas de avião publicadas pelos admins (reservas.json); vencidas somem sozinhas.
+let reservations = [], reservationsKey = "";
 let refreshingData = false;
 let operationConfig = null;
 let shareLegs = [];
@@ -550,7 +552,9 @@ function parkPopup(group) {
   const list = element("ul");
   for (const plane of group.planes) {
     const line = element("li", VortexFleetMap.inUse(plane) ? "busy" : "");
-    line.append(element("b", "", plane.prefix), " · " + plane.model + (plane.status && plane.status !== "Sem alerta no cartão" ? " · " + statusLabel(plane.status) : ""));
+    const booked = reservationOf(plane.prefix);
+    line.append(element("b", "", plane.prefix), " · " + plane.model + (plane.status && plane.status !== "Sem alerta no cartão" ? " · " + statusLabel(plane.status) : "") +
+      (booked ? " · " + reservationText(booked) : ""));
     list.append(line);
   }
   box.append(list);
@@ -934,6 +938,8 @@ function fleetRow(plane) {
     (performance ? T(" · alcance ≈ ", " · range ≈ ") + number.format(performance.range) + " nm" : "")));
   row.append(element("span", "tag " + (unavailable(plane) ? "bad" : /atenção|fora/i.test(plane.status) ? "warn" : "neutral"),
     statusLabel(plane.status)));
+  const booked = reservationOf(plane.prefix);
+  if (booked) row.append(element("span", "tag warn", reservationText(booked)));
   return row;
 }
 
@@ -1725,6 +1731,8 @@ function renderLoadFleet() {
     full?.fleetTags(row, index, tags);
     tags.append(element("span", "tag " + (row.here ? "ok" : "neutral"), row.here ? T("Na origem", "At departure")
       : T("Em ", "At ") + row.plane.airport + T(" · precisa de traslado", " · needs a ferry")));
+    const booked = reservationOf(row.plane.prefix);
+    if (booked) tags.append(element("span", "tag warn", reservationText(booked)));
     for (const problem of row.problems) tags.append(element("span", "tag bad", problem));
     const metrics = element("div", "load-fleet-metrics");
     const metric = (value, label, note) => {
@@ -1749,6 +1757,48 @@ function renderLoadFleet() {
     list.append(item);
   });
   box.append(list);
+}
+
+// ---- Reservas de avião (publicadas pelos admins da Vortex) ----
+// Devolve true quando as reservas em vigor mudaram (chegou, saiu ou venceu uma), para redesenhar.
+async function loadReservations() {
+  try {
+    const response = await fetch(dataUrl("reservas.json"), { cache: "no-store" });
+    if (response.ok) reservations = VortexReservations.read(await response.json());
+    else if (response.status === 404) reservations = [];
+  } catch { /* Mantém as reservas que já estavam na página. */ }
+  return reservationsChanged();
+}
+function reservationsChanged() {
+  const key = JSON.stringify(VortexReservations.active(reservations));
+  if (key === reservationsKey) return false;
+  reservationsKey = key;
+  return true;
+}
+// A versão dos admins publica uma reserva e já mostra na página, sem esperar o site.
+function applyReservations(items) {
+  reservations = VortexReservations.read({ version: 1, items });
+  reservationsChanged();
+  paintAll();
+}
+const reservationOf = prefix => VortexReservations.of(reservations, prefix);
+function reservationText(item) {
+  const until = new Date(item.until);
+  const sameDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(until) ===
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const when = new Intl.DateTimeFormat(locale(), { ...(sameDay ? {} : { day: "2-digit", month: "2-digit" }), hour: "2-digit", minute: "2-digit",
+    timeZone: "America/Sao_Paulo" }).format(until);
+  return T("Reservado para @", "Reserved for @") + item.pilot + T(" até ", " until ") + when + (item.note ? " · " + item.note : "");
+}
+function renderReservations() {
+  const box = document.querySelector("#fleet-reservations");
+  if (!box) return;
+  const active = VortexReservations.active(reservations);
+  box.hidden = !active.length;
+  box.replaceChildren();
+  if (!active.length) return;
+  box.append(element("strong", "", T("Reservas: ", "Reservations: ")),
+    active.map(item => item.prefix + " · " + reservationText(item)).join(" | "));
 }
 
 // ---- Vagas (carga e passageiros), sincronizadas pelo dono da Vortex ----
@@ -2238,6 +2288,7 @@ async function start() {
     if (response.ok) activityConfig = VortexActivity.read(await response.json());
   } catch { /* Sem configuração válida, não se atribui alerta de inatividade. */ }
   await loadStands();
+  await loadReservations();
   coverage = new Map(routes.map(route => [route, routeCoverage(route)]));
   // Só entram no filtro e no mapa os aeroportos que a Vortex usa: posição da frota, rotas e hubs.
   airportCodes = [...new Set([
@@ -2302,6 +2353,7 @@ function paintAll() {
   if (!fleet.length) return;
   renderSnapshotStatus();
   renderFleetMap();
+  renderReservations();
 
   airportSelect.replaceChildren(new Option(T("Todos os aeroportos", "All airports"), ""));
   const simulationAirports = document.querySelector("#simulation-airports");
@@ -2722,9 +2774,10 @@ async function refreshData() {
   refreshingData = true;
   try {
     if (await loadStands()) { renderStandsStatus(); renderLoadReference(); }
+    const booked = await loadReservations();
     const response = await fetch(dataUrl("dados.json"), { cache: "no-store" });
-    if (!response.ok) return;
-    applyData(await response.json());
+    if (!response.ok) { if (booked) paintAll(); return; }
+    if (!applyData(await response.json()) && booked) paintAll();
   } catch { /* Mantém a coleta anterior, seu horário e o aviso de dados antigos. */ }
   finally { refreshingData = false; }
 }

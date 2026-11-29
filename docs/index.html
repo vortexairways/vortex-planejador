@@ -18,7 +18,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="./style.css?v=25">
+  <link rel="stylesheet" href="./style.css?v=26">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./aeroportos.js?v=3"></script>
   <script defer src="./aeronaves.js?v=3"></script>
@@ -31,7 +31,8 @@
   <script defer src="./combustivel.js?v=3"></script>
   <script defer src="./vagas.js?v=1"></script>
   <script defer src="./frota-mapa.js?v=2"></script>
-  <script defer src="./planner.js?v=38"></script>
+  <script defer src="./reservas.js?v=1"></script>
+  <script defer src="./planner.js?v=39"></script>
 </head>
 <body>
   <header class="top">
@@ -78,6 +79,7 @@
       </div>
       <div id="fleet-map" aria-label="Mapa da frota da Vortex" data-en-label="Vortex fleet map"></div>
       <p id="fleet-map-note" class="meta fleet-map-note" role="status"></p>
+      <p id="fleet-reservations" class="meta fleet-reservations" hidden></p>
       <div id="fleet-map-legend" class="legend efb-legend"></div>
     </section>
     <aside class="notice" aria-label="Situação dos dados" data-en-label="Data status">
