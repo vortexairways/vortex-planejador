@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-11-29T22:48:43.293Z",
+ "capturedAt": "2026-11-29T23:05:53.887Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -96,7 +96,7 @@
   {
    "prefix": "NK4I2I",
    "model": "Douglas MD-11",
-   "airport": "LEMD",
+   "airport": "EFHK",
    "base": "SBGL",
    "status": "EM USO"
   },
@@ -380,8 +380,8 @@
    "name": "astronauta",
    "role": "ADMIN",
    "level": null,
-   "totalMinutes": 140478,
-   "companyMinutes": 130177,
+   "totalMinutes": 140683,
+   "companyMinutes": 130383,
    "joined": "2026-05-23"
   },
   {
@@ -497,7 +497,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-11-29T22:48:43.293Z",
+ "pilotsCapturedAt": "2026-11-29T23:05:53.887Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -552,6 +552,17 @@
    "date": "2026-11-29",
    "minutes": 533,
    "nm": 3963.33,
+   "paid": true
+  },
+  {
+   "pilot": "astronauta",
+   "prefix": "NK4I2I",
+   "model": "Douglas MD-11",
+   "origin": "LEMD",
+   "destination": "EFHK",
+   "date": "2026-11-29",
+   "minutes": 205,
+   "nm": 1590.35,
    "paid": true
   },
   {
@@ -1811,16 +1822,16 @@
  ],
  "flightsSince": "2026-11-02",
  "revenueMonitor": {
-  "readCount": 116,
+  "readCount": 117,
   "groups": [
    {
     "origin": "LEMD",
     "destination": "EFHK",
     "model": "Douglas MD-11",
-    "count": 12,
-    "lastDate": "2026-11-26",
-    "change": 0.09263,
-    "state": "recuperada"
+    "count": 13,
+    "lastDate": "2026-11-29",
+    "change": 0.166509,
+    "state": "alta"
    },
    {
     "origin": "SUMU",
@@ -2247,6 +2258,13 @@
    },
    {
     "origin": "LEMD",
+    "destination": "EFHK",
+    "model": "Douglas MD-11",
+    "count": 10,
+    "fuel": 41400
+   },
+   {
+    "origin": "LEMD",
     "destination": "RJTT",
     "model": "Douglas MD-11",
     "count": 5,
@@ -2279,13 +2297,6 @@
     "model": "Douglas MD-11",
     "count": 6,
     "fuel": 119400
-   },
-   {
-    "origin": "LEMD",
-    "destination": "EFHK",
-    "model": "Douglas MD-11",
-    "count": 10,
-    "fuel": 40600
    },
    {
     "origin": "EFHK",
@@ -2326,8 +2337,8 @@
    {
     "model": "Douglas MD-11",
     "count": 30,
-    "perHour": 12750,
-    "perNm": 27.5
+    "perHour": 12700,
+    "perNm": 27
    },
    {
     "model": "Boeing 787-10 Dreamliner",
