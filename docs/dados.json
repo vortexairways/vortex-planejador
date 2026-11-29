@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-11-29T14:01:56.742Z",
+ "capturedAt": "2026-11-29T15:30:51.626Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -40,7 +40,7 @@
   {
    "prefix": "N6KZLB",
    "model": "Douglas MD-11",
-   "airport": "RJTT",
+   "airport": "LEMD",
    "base": "KJFK",
    "status": "EM USO"
   },
@@ -119,7 +119,7 @@
    "model": "Airbus A380",
    "airport": "ENTC",
    "base": "LEMD",
-   "status": "Sem alerta no cartão"
+   "status": "EM USO"
   }
  ],
  "routes": [
@@ -127,6 +127,11 @@
    "origin": "LEMD",
    "destination": "EFHK",
    "code": "VTX0090"
+  },
+  {
+   "origin": "GCTS",
+   "destination": "CYYT",
+   "code": "VTX2222"
   },
   {
    "origin": "LEMD",
@@ -154,16 +159,6 @@
    "code": "VTX0000"
   },
   {
-   "origin": "OTHH",
-   "destination": "RJTT",
-   "code": "VTX0007"
-  },
-  {
-   "origin": "GCTS",
-   "destination": "CYYT",
-   "code": "VTX2222"
-  },
-  {
    "origin": "UUWW",
    "destination": "ENTC",
    "code": "VTX0000"
@@ -177,11 +172,6 @@
    "origin": "EFHK",
    "destination": "OTHH",
    "code": "VTX0091"
-  },
-  {
-   "origin": "RJTT",
-   "destination": "KRDU",
-   "code": "VTX0001"
   },
   {
    "origin": "SUMU",
@@ -204,39 +194,24 @@
    "code": "VTX0002"
   },
   {
-   "origin": "LEMD",
-   "destination": "OTHH",
-   "code": "VTX0001"
+   "origin": "SBCT",
+   "destination": "SBCF",
+   "code": "VTX0087"
   },
   {
-   "origin": "KMKE",
-   "destination": "SBSP",
-   "code": "VTX2222"
+   "origin": "KRDU",
+   "destination": "SBKP",
+   "code": "VTX4444"
   },
   {
-   "origin": "SBCG",
-   "destination": "SBMA",
-   "code": "VTX0099"
+   "origin": "OTHH",
+   "destination": "RJTT",
+   "code": "VTX0007"
   },
   {
    "origin": "ENTC",
    "destination": "GCTS",
    "code": "VTX0000"
-  },
-  {
-   "origin": "CYYT",
-   "destination": "KMKE",
-   "code": "VTX2222"
-  },
-  {
-   "origin": "LEMD",
-   "destination": "KRDU",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "OTHH",
-   "destination": "LEMD",
-   "code": "VTX0092"
   },
   {
    "origin": "KRDU",
@@ -249,14 +224,14 @@
    "code": "VTX0001"
   },
   {
-   "origin": "LEMD",
-   "destination": "SBGL",
-   "code": "VTX0009"
+   "origin": "RJTT",
+   "destination": "LEMD",
+   "code": "VTX0002"
   },
   {
-   "origin": "SABE",
-   "destination": "SBCT",
-   "code": "VTX0082"
+   "origin": "SBEG",
+   "destination": "SBRF",
+   "code": "VTX0093"
   },
   {
    "origin": "ENTC",
@@ -279,6 +254,51 @@
    "code": "VTX2222"
   },
   {
+   "origin": "LTAI",
+   "destination": "OTHH",
+   "code": "VTX5555"
+  },
+  {
+   "origin": "LPPT",
+   "destination": "LPMT",
+   "code": "VTX0005"
+  },
+  {
+   "origin": "SBSP",
+   "destination": "LTAI",
+   "code": "VTX2222"
+  },
+  {
+   "origin": "EFHK",
+   "destination": "SBSP",
+   "code": "VTX0002"
+  },
+  {
+   "origin": "LEMD",
+   "destination": "KRDU",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "RJTT",
+   "destination": "KRDU",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "KMKE",
+   "destination": "SBSP",
+   "code": "VTX2222"
+  },
+  {
+   "origin": "RJTT",
+   "destination": "OMDM",
+   "code": "VTX4444"
+  },
+  {
+   "origin": "SABE",
+   "destination": "SBCT",
+   "code": "VTX0082"
+  },
+  {
    "origin": "SBMA",
    "destination": "SBRF",
    "code": "VTX0003"
@@ -289,18 +309,33 @@
    "code": "VTX0001"
   },
   {
-   "origin": "LTAI",
+   "origin": "CYYT",
+   "destination": "KMKE",
+   "code": "VTX2222"
+  },
+  {
+   "origin": "LEMD",
    "destination": "OTHH",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "GCTS",
+   "destination": "ENTC",
+   "code": "VTX0000"
+  },
+  {
+   "origin": "OMDM",
+   "destination": "RJTT",
    "code": "VTX5555"
   },
   {
-   "origin": "EFHK",
-   "destination": "SBSP",
-   "code": "VTX0002"
+   "origin": "SBCG",
+   "destination": "SBMA",
+   "code": "VTX0099"
   },
   {
-   "origin": "RJTT",
-   "destination": "OMDM",
+   "origin": "OMDM",
+   "destination": "SBCP",
    "code": "VTX4444"
   },
   {
@@ -309,59 +344,24 @@
    "code": "VTX3331"
   },
   {
-   "origin": "OMDM",
-   "destination": "RJTT",
-   "code": "VTX5555"
-  },
-  {
-   "origin": "SBSP",
-   "destination": "LTAI",
-   "code": "VTX2222"
-  },
-  {
-   "origin": "LPPT",
-   "destination": "LPMT",
-   "code": "VTX0005"
-  },
-  {
-   "origin": "OMDM",
-   "destination": "SBCP",
-   "code": "VTX4444"
-  },
-  {
-   "origin": "SBCT",
-   "destination": "SBCF",
-   "code": "VTX0087"
-  },
-  {
-   "origin": "SBEG",
-   "destination": "SBRF",
-   "code": "VTX0093"
-  },
-  {
-   "origin": "KRDU",
-   "destination": "SBKP",
-   "code": "VTX4444"
-  },
-  {
-   "origin": "RJTT",
-   "destination": "LEMD",
-   "code": "VTX0002"
-  },
-  {
-   "origin": "GCTS",
-   "destination": "ENTC",
-   "code": "VTX0000"
-  },
-  {
    "origin": "SBKP",
    "destination": "KRDU",
    "code": "VTX3333"
   },
   {
+   "origin": "OTHH",
+   "destination": "LEMD",
+   "code": "VTX0092"
+  },
+  {
    "origin": "SBKP",
    "destination": "SBGL",
    "code": "VTX0006"
+  },
+  {
+   "origin": "LEMD",
+   "destination": "SBGL",
+   "code": "VTX0009"
   }
  ],
  "hubs": [
@@ -396,8 +396,8 @@
    "name": "FabianoEgidio",
    "role": null,
    "level": null,
-   "totalMinutes": 168517,
-   "companyMinutes": 4410,
+   "totalMinutes": 169250,
+   "companyMinutes": 5143,
    "joined": "2026-11-24"
   },
   {
@@ -497,7 +497,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-11-29T14:01:56.742Z",
+ "pilotsCapturedAt": "2026-11-29T15:30:51.626Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -519,6 +519,17 @@
    "date": "2026-11-29",
    "minutes": 376,
    "nm": 2780.13,
+   "paid": true
+  },
+  {
+   "pilot": "FabianoEgidio",
+   "prefix": "N6KZLB",
+   "model": "Douglas MD-11",
+   "origin": "RJTT",
+   "destination": "LEMD",
+   "date": "2026-11-29",
+   "minutes": 733,
+   "nm": 5810.2,
    "paid": true
   },
   {
@@ -1778,7 +1789,7 @@
  ],
  "flightsSince": "2026-11-02",
  "revenueMonitor": {
-  "readCount": 113,
+  "readCount": 114,
   "groups": [
    {
     "origin": "LEMD",
@@ -1802,9 +1813,9 @@
     "origin": "RJTT",
     "destination": "LEMD",
     "model": "Douglas MD-11",
-    "count": 5,
-    "lastDate": "2026-11-27",
-    "change": -0.024454,
+    "count": 6,
+    "lastDate": "2026-11-29",
+    "change": 0.086913,
     "state": "estavel"
    },
    {
@@ -2190,6 +2201,13 @@
  "fuelStats": {
   "routes": [
    {
+    "origin": "RJTT",
+    "destination": "LEMD",
+    "model": "Douglas MD-11",
+    "count": 6,
+    "fuel": 145800
+   },
+   {
     "origin": "LEMD",
     "destination": "RJTT",
     "model": "Douglas MD-11",
@@ -2230,13 +2248,6 @@
     "model": "Douglas MD-11",
     "count": 6,
     "fuel": 119400
-   },
-   {
-    "origin": "RJTT",
-    "destination": "LEMD",
-    "model": "Douglas MD-11",
-    "count": 5,
-    "fuel": 145700
    },
    {
     "origin": "LEMD",
@@ -2284,7 +2295,7 @@
    {
     "model": "Douglas MD-11",
     "count": 30,
-    "perHour": 12650,
+    "perHour": 12750,
     "perNm": 28
    },
    {
