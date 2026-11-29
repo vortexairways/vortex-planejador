@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-11-29T16:52:33.869Z",
+ "capturedAt": "2026-11-29T17:23:05.806Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -130,6 +130,31 @@
   },
   {
    "origin": "LEMD",
+   "destination": "OTHH",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "SBCG",
+   "destination": "SBMA",
+   "code": "VTX0099"
+  },
+  {
+   "origin": "SABE",
+   "destination": "SBCT",
+   "code": "VTX0082"
+  },
+  {
+   "origin": "LPPT",
+   "destination": "LPMT",
+   "code": "VTX0005"
+  },
+  {
+   "origin": "SBSP",
+   "destination": "EFHK",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "LEMD",
    "destination": "RJTT",
    "code": "VTX0001"
   },
@@ -149,14 +174,24 @@
    "code": "VTX0002"
   },
   {
+   "origin": "KMKE",
+   "destination": "SBSP",
+   "code": "VTX2222"
+  },
+  {
    "origin": "ENTC",
    "destination": "HLLM",
    "code": "VTX0000"
   },
   {
-   "origin": "KRDU",
-   "destination": "SBKP",
-   "code": "VTX4444"
+   "origin": "HLLM",
+   "destination": "ENTC",
+   "code": "VTX0000"
+  },
+  {
+   "origin": "OTHH",
+   "destination": "RJTT",
+   "code": "VTX0007"
   },
   {
    "origin": "EFHK",
@@ -184,6 +219,11 @@
    "code": "VTX0099"
   },
   {
+   "origin": "CYYT",
+   "destination": "KMKE",
+   "code": "VTX2222"
+  },
+  {
    "origin": "HLLM",
    "destination": "GCTS",
    "code": "VTX0000"
@@ -194,19 +234,9 @@
    "code": "VTX0000"
   },
   {
-   "origin": "SABE",
-   "destination": "SBCT",
-   "code": "VTX0082"
-  },
-  {
    "origin": "SBGL",
    "destination": "SUMU",
    "code": "VTX0002"
-  },
-  {
-   "origin": "KMKE",
-   "destination": "SBSP",
-   "code": "VTX2222"
   },
   {
    "origin": "ENTC",
@@ -215,13 +245,13 @@
   },
   {
    "origin": "LTAI",
-   "destination": "OTHH",
-   "code": "VTX5555"
+   "destination": "GCTS",
+   "code": "VTX2222"
   },
   {
-   "origin": "LPPT",
-   "destination": "LPMT",
-   "code": "VTX0005"
+   "origin": "OMDM",
+   "destination": "SBCP",
+   "code": "VTX4444"
   },
   {
    "origin": "KRDU",
@@ -229,18 +259,13 @@
    "code": "VTX0002"
   },
   {
-   "origin": "SBSP",
-   "destination": "LTAI",
-   "code": "VTX2222"
+   "origin": "LTAI",
+   "destination": "OTHH",
+   "code": "VTX5555"
   },
   {
    "origin": "EFHK",
    "destination": "RJTT",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "SBRF",
-   "destination": "SBGL",
    "code": "VTX0001"
   },
   {
@@ -249,54 +274,9 @@
    "code": "VTX0002"
   },
   {
-   "origin": "SBCT",
-   "destination": "SBCF",
-   "code": "VTX0087"
-  },
-  {
-   "origin": "SBEG",
-   "destination": "SBRF",
-   "code": "VTX0093"
-  },
-  {
    "origin": "ENTC",
    "destination": "UUWW",
    "code": "VTX0000"
-  },
-  {
-   "origin": "HLLM",
-   "destination": "ENTC",
-   "code": "VTX0000"
-  },
-  {
-   "origin": "LTAI",
-   "destination": "GCTS",
-   "code": "VTX2222"
-  },
-  {
-   "origin": "GCTS",
-   "destination": "CYYT",
-   "code": "VTX2222"
-  },
-  {
-   "origin": "LEMD",
-   "destination": "OTHH",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "GCTS",
-   "destination": "ENTC",
-   "code": "VTX0000"
-  },
-  {
-   "origin": "RJTT",
-   "destination": "OMDM",
-   "code": "VTX4444"
-  },
-  {
-   "origin": "RJTT",
-   "destination": "KRDU",
-   "code": "VTX0001"
   },
   {
    "origin": "SBMA",
@@ -304,9 +284,19 @@
    "code": "VTX0003"
   },
   {
-   "origin": "CYYT",
-   "destination": "KMKE",
-   "code": "VTX2222"
+   "origin": "SBEG",
+   "destination": "SBRF",
+   "code": "VTX0093"
+  },
+  {
+   "origin": "KRDU",
+   "destination": "SBKP",
+   "code": "VTX4444"
+  },
+  {
+   "origin": "GCTS",
+   "destination": "ENTC",
+   "code": "VTX0000"
   },
   {
    "origin": "OMDM",
@@ -314,14 +304,19 @@
    "code": "VTX5555"
   },
   {
-   "origin": "OTHH",
-   "destination": "RJTT",
-   "code": "VTX0007"
+   "origin": "RJTT",
+   "destination": "OMDM",
+   "code": "VTX4444"
   },
   {
-   "origin": "SBCG",
-   "destination": "SBMA",
-   "code": "VTX0099"
+   "origin": "RJTT",
+   "destination": "KRDU",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "SBCT",
+   "destination": "SBCF",
+   "code": "VTX0087"
   },
   {
    "origin": "SBCP",
@@ -329,9 +324,14 @@
    "code": "VTX3331"
   },
   {
+   "origin": "GCTS",
+   "destination": "CYYT",
+   "code": "VTX2222"
+  },
+  {
    "origin": "SBSP",
-   "destination": "EFHK",
-   "code": "VTX0001"
+   "destination": "LTAI",
+   "code": "VTX2222"
   },
   {
    "origin": "LEMD",
@@ -339,9 +339,9 @@
    "code": "VTX0001"
   },
   {
-   "origin": "OMDM",
-   "destination": "SBCP",
-   "code": "VTX4444"
+   "origin": "SBRF",
+   "destination": "SBGL",
+   "code": "VTX0001"
   },
   {
    "origin": "OTHH",
@@ -497,7 +497,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-11-29T16:52:33.869Z",
+ "pilotsCapturedAt": "2026-11-29T17:23:05.806Z",
  "flights": [
   {
    "pilot": "astronauta",
