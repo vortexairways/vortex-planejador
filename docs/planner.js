@@ -1265,6 +1265,12 @@ function pilotBadge(name, kind) {
   const warning = kind === "outside", approved = kind === "return";
   const badge = element("strong", warning ? "pilot-alert" : approved ? "pilot-approved" : "",
     (warning ? "⚠ " : approved ? "✓ " : "") + "@" + name);
+  badge.classList.add("pilot-badge-link");
+  badge.tabIndex = 0;
+  badge.setAttribute("role", "button");
+  const open = event => { event.stopPropagation(); openPilot(name); };
+  badge.addEventListener("click", open);
+  badge.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(event); } });
   badge.title = warning ? T("Voo deixou a aeronave fora da malha", "Flight left the aircraft outside the network")
     : approved ? T("Retorno à malha: aeronave trazida de volta para um aeroporto com rotas da Vortex",
       "Network return: aircraft brought back to an airport with Vortex routes")
@@ -2398,6 +2404,7 @@ function renderRanking() {
     }
     return tr;
   });
+  rankingShown = { rows: rows.filter(row => row.member), sortTitle: columns.find(([key]) => key === ranking.key)?.[1].replace("*", "") ?? "" };
   const sortTitle = columns.find(([key]) => key === ranking.key)?.[1].replace("*", "") ?? "";
   document.querySelector("#ranking-order").textContent = T("Ordem: " + sortTitle + (ranking.key === "name" ? "" : ranking.desc ? ", do maior para o menor" : ", do menor para o maior") +
     ". Toque no título de uma coluna para mudar.", "Order: " + sortTitle + (ranking.key === "name" ? "" : ranking.desc ? ", highest first" : ", lowest first") +
@@ -3073,7 +3080,11 @@ function boardRow(route, { rank = null, tag = null, lines = [], money = null, fr
     track.append(fill);
     row.append(track);
   }
-  for (const line of lines.filter(Boolean)) row.append(element("span", "meta", line));
+  for (const line of lines.filter(Boolean)) {
+    const span = element("span", "meta");
+    if (Array.isArray(line)) span.append(...line); else span.textContent = line;
+    row.append(span);
+  }
   if (money) row.append(element("span", "board-money", money));
   return row;
 }
@@ -3156,7 +3167,7 @@ function renderRouteBoard() {
   const flownRows = busy.map(({ route, item }, index) => boardRow(route, { rank: index + 1,
     tag: [plural(item.count, T("voo", "flight"), T("voos", "flights")), "neutral"], bar: item.count / most,
     lines: [[modelsText(item), item.last ? T("último em ", "last on ") + dayText(item.last) : null].filter(Boolean).join(" · "),
-      item.pilots.size ? T("Pilotos: ", "Pilots: ") + [...item.pilots].sort((a, b) => a.localeCompare(b)).map(name => "@" + name).join(", ") : null],
+      item.pilots.size ? [T("Pilotos: ", "Pilots: "), ...pilotLinks([...item.pilots].sort((a, b) => a.localeCompare(b)))] : null],
     money: money?.text(route) ?? null }));
 
   let clickHint = null;
@@ -3323,9 +3334,9 @@ function renderOperation() {
       "Ended on " + dayText(operation.end) + " · " + completed.length + " of " + operation.goal +
       " target flights. No active challenge now: the administration picks the next one.");
     const finishers = VortexCommunity.challengeFinishers(operation, flightLog);
-    period.textContent += " " + (finishers.length
-      ? T("Completaram todas as pernas: ", "Completed every leg: ") + finishers.map(name => "@" + name).join(", ") + "."
-      : T("Ninguém completou todas as pernas.", "Nobody completed every leg."));
+    period.append(" ", ...(finishers.length
+      ? [T("Completaram todas as pernas: ", "Completed every leg: "), ...pilotLinks(finishers), "."]
+      : [T("Ninguém completou todas as pernas.", "Nobody completed every leg.")]));
   }
 }
 
@@ -3333,6 +3344,9 @@ function renderWeeklyRanking(today = VortexActivity.today()) {
   const period = VortexOperation.weekWindow(today);
   weeklyPeriod = period;
   const { ranking } = VortexOperation.weekly(period, flightLog, routes);
+  weeklyShown = { period, ranking };
+  const weeklyImage = document.querySelector("#weekly-image");
+  if (weeklyImage) weeklyImage.hidden = !ranking.length;
   document.querySelector("#weekly-period").textContent = dayText(period.start) + " → " + dayText(period.end) +
     T(" · datas de Brasília", " · Brasília dates");
   const standings = document.querySelector("#operation-ranking");
@@ -3350,7 +3364,9 @@ function renderWeeklyRanking(today = VortexActivity.today()) {
     const tbody = element("tbody");
     for (const pilot of ranking) {
       const row = element("tr");
-      row.append(element("td", "", String(pilot.rank)), element("td", "", "@" + pilot.name),
+      const nameCell = element("td");
+      nameCell.append(pilotLink(pilot.name));
+      row.append(element("td", "", String(pilot.rank)), nameCell,
         element("td", "", String(pilot.flights)), element("td", "", String(pilot.routes)));
       tbody.append(row);
     }
@@ -3362,7 +3378,9 @@ function renderWeeklyRanking(today = VortexActivity.today()) {
   winners.hidden = !weekWinners.length;
   document.querySelector("#weekly-winners-list").replaceChildren(...weekWinners.map(week => {
     const item = element("li");
-    item.append(badgeIcon("campeao"), element("strong", "", week.winners.map(name => "@" + name).join(", ")),
+    const names = element("strong");
+    names.append(...pilotLinks(week.winners));
+    item.append(badgeIcon("campeao"), names,
       element("span", "meta", dayText(week.start) + " → " + dayText(week.end) + " · " + plural(week.flights, T("voo", "flight"), T("voos", "flights")) +
         " · " + plural(week.routes, T("rota diferente", "different route"), T("rotas diferentes", "different routes")) +
         (week.winners.length > 1 ? T(" · empate", " · tie") : "")));
@@ -3529,6 +3547,16 @@ function badgeChips(name, most = 3) {
 
 // Cartão do piloto (ideia 22): patente, números desde o início do histórico, selos, mapa das rotas e últimos voos.
 let pilotMap = null, pilotLayer = null;
+// Nome de piloto clicável em qualquer lista (ranking semanal, campeões, mais voadas, desafio, voo em grupo...).
+function pilotLink(name) {
+  const link = button("@" + name, "pilot-link inline", event => { event?.stopPropagation?.(); openPilot(name); });
+  link.setAttribute("aria-haspopup", "dialog");
+  link.title = T("Ver o cartão do piloto", "Open the pilot card");
+  return link;
+}
+function pilotLinks(names, separator = ", ") {
+  return names.flatMap((name, index) => index ? [separator, pilotLink(name)] : [pilotLink(name)]);
+}
 function openPilot(name) {
   const dialog = document.querySelector("#pilot-dialog");
   const row = pilotStats().find(item => item.name === name);
@@ -3714,9 +3742,13 @@ function renderWeeklySuggestion(show) {
   box.append(cards);
   // Só aparece quem já voou alguma perna nesta semana (pesquisa do Codex: sem expor quem não participou).
   const progress = VortexCommunity.suggestionProgress(suggestion, flightLog, week);
-  box.append(element("p", "meta", progress.length
-    ? T("Nesta semana: ", "This week: ") + progress.map(item => "@" + item.name + " " + item.legs + "/" + suggestion.legs.length + (item.complete ? " ✓" : "")).join(" · ")
-    : T("Ninguém voou estas pernas nesta semana ainda.", "Nobody has flown these legs this week yet.")));
+  const progressLine = element("p", "meta");
+  if (progress.length) {
+    progressLine.append(T("Nesta semana: ", "This week: "));
+    progress.forEach((item, index) => progressLine.append(...(index ? [" · "] : []), pilotLink(item.name),
+      " " + item.legs + "/" + suggestion.legs.length + (item.complete ? " ✓" : "")));
+  } else progressLine.textContent = T("Ninguém voou estas pernas nesta semana ainda.", "Nobody has flown these legs this week yet.");
+  box.append(progressLine);
 }
 
 // Retrospectiva do mês (ideia 27): totais, rota do mês e piloto do mês, com texto para o Discord e imagem.
@@ -3884,6 +3916,126 @@ document.querySelector("#recap-image")?.addEventListener("click", async () => {
   }
 });
 
+// Ranking como imagem (pedido do Rafael, 30/11): mesmo visual da retrospectiva, para postar no Discord.
+let rankingShown = null, weeklyShown = null;
+function canvasLogo() {
+  return new Promise(resolve => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = "./img/logo-192.webp";
+  });
+}
+async function saveCanvas(canvas, fileName) {
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("png");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = fileName;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+// columns: [{ title, width, align }]; rows: [{ cells: [texto...], tag?: texto da patente }]
+async function tableImage({ eyebrow, title, subtitle, columns, rows, footer, fileName }) {
+  const rowHeight = 46, top = 228;
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = Math.max(630, top + 52 + rows.length * rowHeight + 90);
+  const ctx = canvas.getContext("2d");
+  const sky = ctx.createLinearGradient(0, 0, 1200, canvas.height);
+  sky.addColorStop(0, "#050b24");
+  sky.addColorStop(1, "#0f2350");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 1200, canvas.height);
+  const font = (weight, size) => weight + " " + size + "px system-ui, 'Segoe UI', Roboto, sans-serif";
+  const logo = await canvasLogo();
+  if (logo) ctx.drawImage(logo, 64, 48, 96, 96);
+  ctx.fillStyle = "#8fb3e8";
+  ctx.font = font(600, 22);
+  ctx.fillText("VORTEX AIRWAYS · " + eyebrow, 184, 84);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = font(700, 50);
+  ctx.fillText(title, 184, 136);
+  ctx.fillStyle = "#c7d5ea";
+  ctx.font = font(500, 22);
+  ctx.fillText(subtitle, 184, 172);
+  // Cabeçalho da tabela.
+  let x = 64;
+  const starts = columns.map(column => { const start = x; x += column.width; return start; });
+  ctx.font = font(700, 18);
+  ctx.fillStyle = "#fbbf24";
+  columns.forEach((column, index) => {
+    ctx.textAlign = column.align === "right" ? "right" : "left";
+    ctx.fillText(column.title.toUpperCase(), column.align === "right" ? starts[index] + column.width - 12 : starts[index], top + 20);
+  });
+  rows.forEach((row, rowIndex) => {
+    const y = top + 52 + rowIndex * rowHeight;
+    if (rowIndex % 2 === 0) { ctx.fillStyle = "#ffffff0d"; ctx.fillRect(48, y - 31, 1104, rowHeight); }
+    row.cells.forEach((cell, index) => {
+      const column = columns[index];
+      ctx.textAlign = column.align === "right" ? "right" : "left";
+      ctx.fillStyle = index === 0 ? (rowIndex < 3 ? "#fbbf24" : "#8fb3e8") : index === 1 ? "#ffffff" : "#dce7f7";
+      ctx.font = font(index <= 1 ? 700 : 500, index === 1 ? 24 : 22);
+      const left = column.align === "right" ? starts[index] + column.width - 12 : starts[index];
+      ctx.fillText(String(cell), left, y);
+      if (index === 1 && row.tag) {
+        const width = ctx.measureText(String(cell)).width;
+        ctx.font = font(600, 16);
+        ctx.fillStyle = "#fbbf24";
+        ctx.textAlign = "left";
+        ctx.fillText(row.tag, left + width + 14, y - 2);
+      }
+    });
+  });
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#6f86a8";
+  ctx.font = font(500, 20);
+  ctx.fillText(footer, 64, canvas.height - 40);
+  await saveCanvas(canvas, fileName);
+}
+async function rankingImage() {
+  const shown = rankingShown;
+  if (!shown?.rows.length) throw new Error("vazio");
+  const rows = shown.rows.slice(0, 15).map((row, index) => ({
+    cells: [index + 1 + "º", "@" + row.name, row.companyMinutes === null ? "—" : hoursText(row.companyMinutes), number.format(row.flights),
+      row.flights ? String(row.vtxCount) : "—"],
+    tag: VortexCommunity.rankOf(row.companyMinutes)?.[lang === "en" ? "en" : "pt"] ?? "" }));
+  const today = VortexActivity.today();
+  await tableImage({ eyebrow: T("RANKING DOS PILOTOS", "PILOT RANKING"), title: T("Ranking da Vortex", "Vortex ranking"),
+    subtitle: dayText(today) + " · " + T("ordem: ", "order: ") + shown.sortTitle + (shown.rows.length > 15 ? T(" · 15 primeiros", " · top 15") : ""),
+    columns: [{ title: "#", width: 70 }, { title: T("Piloto", "Pilot"), width: 560 }, { title: T("Horas na Vortex", "Hours at Vortex"), width: 200, align: "right" },
+      { title: T("Voos lidos", "Flights read"), width: 160, align: "right" }, { title: T("Rotas VTX", "VTX routes"), width: 82 + 30, align: "right" }],
+    rows, footer: siteUrl.replace("https://", "") + T(" · voos lidos desde ", " · flights read since ") + dayText(flightsSince || today),
+    fileName: "vortex-ranking-" + today + ".png" });
+}
+async function weeklyImage() {
+  const shown = weeklyShown;
+  if (!shown?.ranking.length) throw new Error("vazio");
+  const rows = shown.ranking.slice(0, 15).map(pilot => {
+    const stats = pilotStats().find(item => item.name === pilot.name);
+    return { cells: [pilot.rank + "º", "@" + pilot.name, String(pilot.flights), String(pilot.routes)],
+      tag: VortexCommunity.rankOf(stats?.companyMinutes ?? null)?.[lang === "en" ? "en" : "pt"] ?? "" };
+  });
+  await tableImage({ eyebrow: T("RANKING SEMANAL", "WEEKLY RANKING"), title: T("Ranking da semana", "Weekly ranking"),
+    subtitle: dayText(shown.period.start) + " → " + dayText(shown.period.end) + T(" · voos pagos nas rotas da Vortex", " · paid flights on Vortex routes"),
+    columns: [{ title: "#", width: 70 }, { title: T("Piloto", "Pilot"), width: 640 }, { title: T("Voos", "Flights"), width: 180, align: "right" },
+      { title: T("Rotas diferentes", "Different routes"), width: 182, align: "right" }],
+    rows, footer: siteUrl.replace("https://", ""), fileName: "vortex-ranking-semanal-" + shown.period.start + ".png" });
+}
+for (const [buttonId, feedbackId, make] of [["#ranking-image", "#ranking-feedback", rankingImage], ["#weekly-image", "#weekly-feedback", weeklyImage]]) {
+  document.querySelector(buttonId)?.addEventListener("click", async () => {
+    const feedback = document.querySelector(feedbackId);
+    try {
+      await make();
+      feedback.textContent = T("Imagem salva nos downloads. Dá para postar no Discord.", "Image saved to your downloads. You can post it on Discord.");
+    } catch {
+      feedback.textContent = T("O navegador não deixou gerar a imagem.", "The browser did not allow the image.");
+    }
+  });
+}
+
 // Voo em grupo (ideia 28): docs/evento.json, publicado pela versão dos admins. Cada piloto faz o próprio voo na mesma janela.
 function eventText(event) {
   const start = new Date(event.start);
@@ -3945,8 +4097,10 @@ function renderGroupEvent() {
     T("Cada piloto faz o próprio voo, com um avião livre na origem ou levado antes.", "Each pilot flies their own flight, with an aircraft free at the origin or moved there beforehand.")));
   if (event.past) {
     const who = VortexCommunity.eventPilots(event, flightLog);
-    body.append(element("p", "meta", who.length ? T("Voaram a rota no dia: ", "Flew the route that day: ") + who.map(name => "@" + name).join(", ") +
-      T(" (selo Na mesma rota).", " (Same route badge).") : T("Nenhum voo dessa rota lido no dia do evento.", "No flight on this route read on the event day.")));
+    const whoLine = element("p", "meta");
+    if (who.length) whoLine.append(T("Voaram a rota no dia: ", "Flew the route that day: "), ...pilotLinks(who), T(" (selo Na mesma rota).", " (Same route badge)."));
+    else whoLine.textContent = T("Nenhum voo dessa rota lido no dia do evento.", "No flight on this route read on the event day.");
+    body.append(whoLine);
   }
   const feedback = element("p", "meta");
   feedback.setAttribute("role", "status");

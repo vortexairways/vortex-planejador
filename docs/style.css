@@ -589,6 +589,10 @@ main.shell > section, main.shell > aside, .card { scroll-margin-top: 3.6rem; }
    retrospectiva do mês e voo em grupo. */
 .pilot-link { border: 0; background: none; padding: 0; color: var(--navy); font: inherit; font-weight: 700; cursor: pointer;
   text-decoration: underline dotted #8aa0c4; text-underline-offset: .2em; }
+.ranking-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .2rem 0 .6rem; }
+.ranking-actions .meta { margin: 0; }
+.ranking-actions .meta:empty { display: none; }
+.pilot-badge-link { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
 .pilot-link:hover, .pilot-link:focus-visible { color: var(--blue); text-decoration-style: solid; }
 .patente { display: inline-flex; align-items: center; gap: .35rem; margin: 0 0 0 .4rem; padding: .12rem .5rem .12rem .4rem; border-radius: 999px;
   background: #0b1220; color: #f5d27a; font-size: .72rem; font-weight: 650; white-space: nowrap; vertical-align: middle; }
@@ -658,7 +662,7 @@ a.secondary.simbrief-link { text-decoration: none; display: inline-flex; align-i
   .daily-side { align-items: stretch; max-width: none; }
   .daily-side .tag { text-align: left; }
   .daily-side .plan-actions { justify-content: flex-start; }
-  .pilot-link { min-height: 40px; }
+  .pilot-link:not(.inline) { min-height: 40px; }
   .pilot-map { height: 220px; }
   #pilot-dialog .stat-row, .recap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #pilot-dialog { padding: 1rem .85rem; }
