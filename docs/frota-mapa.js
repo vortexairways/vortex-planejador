@@ -86,8 +86,8 @@ const VortexFleetMap = (() => {
         id, lat, lon, placed, origin, destination,
         pilot: text(item.pilot, 40), aircraft: text(item.aircraft, 60), registration: text(item.registration, 12),
         state: states.has(state) ? state : "", heading: heading === null ? null : ((heading % 360) + 360) % 360,
-        altitude: finite(item.altitude), speed: positive(item.speed), cargo: positive(item.cargo), pax: positive(item.pax),
-        minutes: positive(item.minutes),
+        altitude: finite(item.altitude), speed: positive(item.speed), groundSpeed: positive(item.groundSpeed),
+        cargo: positive(item.cargo), pax: positive(item.pax), minutes: positive(item.minutes),
       });
     }
     return out;
@@ -166,6 +166,57 @@ const VortexFleetMap = (() => {
     return points;
   }
 
+  // ---- Painel do voo escolhido (versão dos admins, 30/11/2026; ideia do Astro inspirada no SimBitWorld) ----
+
+  // Progresso pela distância: total entre os aeroportos, quanto falta da posição atual e a porcentagem feita (0 a 100).
+  // Sem um dos aeroportos, null. Pousado = 100%; sem posição ainda (embarque na origem), 0%. No solo antes de decolar, o
+  // que falta nunca passa do total (o portão fica a algumas centenas de metros do ponto do aeroporto).
+  function progress(flight, airports) {
+    const known = place => place && Number.isFinite(place.lat) && Number.isFinite(place.lon);
+    const start = airports?.[flight?.origin], end = airports?.[flight?.destination];
+    if (!known(start) || !known(end) || flight.origin === flight.destination) return null;
+    const total = miles([start.lat, start.lon], [end.lat, end.lon]);
+    if (!(total > 1)) return null;
+    if (flight.state === "LANDED") return { total, remaining: 0, percent: 100 };
+    const far = flight.placed ? miles([flight.lat, flight.lon], [end.lat, end.lon]) : total;
+    const remaining = flight.state === "IN_FLIGHT" ? far : Math.min(far, total);
+    return { total, remaining, percent: Math.max(0, Math.min(100, (1 - remaining / total) * 100)) };
+  }
+
+  // Duas leituras seguidas do mesmo voo ({ altitude, lat, lon, placed, at em ms }): razão de subida ou descida em pés por
+  // minuto (de 50 em 50) e velocidade sobre o solo em nós, pela distância andada. O PilOps não manda nenhuma das duas.
+  // Só com leituras entre 20 s e 10 min de distância; o que não der para medir fica null. Acima de 800 nós sobre o solo é
+  // salto de posição (o PilOps reposicionou o voo), não velocidade.
+  function motion(before, now) {
+    if (!before || !now) return null;
+    const seconds = (now.at - before.at) / 1000;
+    if (!(seconds >= 20 && seconds <= 600)) return null;
+    const from = finite(before.altitude), to = finite(now.altitude);
+    const rate = from !== null && to !== null ? Math.round((to - from) / seconds * 60 / 50) * 50 || 0 : null;
+    const moved = before.placed && now.placed ? miles([before.lat, before.lon], [now.lat, now.lon]) / seconds * 3600 : null;
+    return { rate, ground: moved !== null && moved < 800 ? Math.round(moved) : null };
+  }
+
+  // Fase do voo: as do PilOps no solo; no ar, pela razão medida (acima de +300 ft/min sobe, abaixo de -300 desce, e a
+  // menos de 40 nm do destino a descida vira aproximação). Nivelado a 10.000 pés ou mais é cruzeiro.
+  function phase(flight, rate, remaining) {
+    const state = flight?.state;
+    if (state === "BOARDING") return "embarque";
+    if (state === "TAXING") return "taxi";
+    if (state === "LANDED") return "pousou";
+    if (state !== "IN_FLIGHT") return "aberto";
+    if (!Number.isFinite(rate)) return "voo";
+    if (rate > 300) return "subida";
+    if (rate < -300) return Number.isFinite(remaining) && remaining < 40 ? "aproximacao" : "descida";
+    return (finite(flight.altitude) ?? 0) >= 10000 ? "cruzeiro" : "nivelado";
+  }
+
+  // Chegada estimada (em ms): o que falta na velocidade sobre o solo, acima de 60 nós. Sem as duas, null.
+  function eta(remaining, speed, now) {
+    if (!Number.isFinite(remaining) || remaining < 0 || !Number.isFinite(speed) || speed <= 60 || !Number.isFinite(now)) return null;
+    return now + remaining / speed * 3600000;
+  }
+
   // Distância em milhas náuticas entre dois pontos [lat, lon].
   function miles(from, to) {
     const rad = Math.PI / 180;
@@ -174,5 +225,5 @@ const VortexFleetMap = (() => {
     return 3440.065 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
   }
 
-  return { groups, pairs, flights, track, altitudeRuns, altitudeColor, bounds, greatCircle, miles, inUse };
+  return { groups, pairs, flights, track, altitudeRuns, altitudeColor, bounds, greatCircle, miles, inUse, progress, motion, phase, eta };
 })();

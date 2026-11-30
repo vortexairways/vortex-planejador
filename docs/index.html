@@ -40,7 +40,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="./style.css?v=31">
+  <link rel="stylesheet" href="./style.css?v=32">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./aeroportos-rede.js?v=1"></script>
   <script defer src="./aeronaves.js?v=3"></script>
@@ -53,9 +53,9 @@
   <script defer src="./cargas.js?v=6"></script>
   <script defer src="./combustivel.js?v=4"></script>
   <script defer src="./vagas.js?v=2"></script>
-  <script defer src="./frota-mapa.js?v=3"></script>
+  <script defer src="./frota-mapa.js?v=4"></script>
   <script defer src="./reservas.js?v=3"></script>
-  <script defer src="./planner.js?v=45"></script>
+  <script defer src="./planner.js?v=46"></script>
 </head>
 <body>
   <header class="top">
@@ -82,6 +82,9 @@
         <div><strong id="total-fleet">–</strong><span data-en="Aircraft">Aeronaves</span></div>
         <div><strong id="total-routes">–</strong><span data-en="Routes">Rotas</span></div>
         <div><strong id="total-hubs">–</strong><span data-en="Active hubs">Hubs ativos</span></div>
+        <div><strong id="total-pilots">–</strong><span data-en="Pilots">Pilotos</span></div>
+        <div><strong id="total-flights">–</strong><span id="total-flights-label">Voos lidos</span></div>
+        <div><strong id="total-hours">–</strong><span data-en="Hours at Vortex">Horas na Vortex</span></div>
       </div>
     </section>
     <nav class="section-nav" aria-label="Seções do planejador" data-en-label="Planner sections">
@@ -113,6 +116,7 @@
       <div id="fleet-map" aria-label="Mapa da frota da Vortex" data-en-label="Vortex fleet map"></div>
       <p id="fleet-map-note" class="meta fleet-map-note" role="status"></p>
       <p id="fleet-reservations" class="meta fleet-reservations" hidden></p>
+      <div id="fleet-events" class="fleet-events" hidden></div>
       <div id="fleet-map-legend" class="legend efb-legend"></div>
     </section>
     <section id="board-card" class="card wide board-card" aria-labelledby="board-title">

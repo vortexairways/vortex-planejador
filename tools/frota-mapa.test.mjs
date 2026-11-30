@@ -60,7 +60,7 @@ test("a malha vira um par por ligação, sem rota sem aeroporto no mapa", () => 
 test("voos ao vivo: campos conferidos, sem posição vai para a origem, lixo fica de fora", () => {
   const list = plain(fleetMap.flights([
     { id: "f1", lat: 62.5, lon: 4.2, origin: "lemd", destination: "EFHK", pilot: "astronauta", aircraft: "Airbus A380",
-      registration: "N6D7I2", state: "IN_FLIGHT", heading: -30, altitude: 37000, speed: 480, cargo: 121106, pax: 0, minutes: 95 },
+      registration: "N6D7I2", state: "IN_FLIGHT", heading: -30, altitude: 37000, speed: 480, groundSpeed: 512, cargo: 121106, pax: 0, minutes: 95 },
     { id: "f2", lat: 0, lon: 0, origin: "SBGL", destination: "LEMD", state: "BOARDING", heading: "x", cargo: -5 },
     { id: "f3", lat: null, lon: null, origin: "ABCD", destination: "LEMD" },
     { id: "<script>", lat: 10, lon: 10 },
@@ -72,6 +72,8 @@ test("voos ao vivo: campos conferidos, sem posição vai para a origem, lixo fic
   assert.equal(list[0].origin, "LEMD");
   assert.equal(list[0].placed, true);
   assert.equal(list[0].cargo, 121106);
+  assert.equal(list[0].groundSpeed, 512);
+  assert.equal(list[1].groundSpeed, null);
   assert.deepEqual([list[1].lat, list[1].lon, list[1].placed], [-22.81, -43.25, false]);
   assert.equal(list[1].heading, null);
   assert.equal(list[1].cargo, null);
@@ -126,4 +128,60 @@ test("trilha colorida pela altitude: solo = começo do voo, topo = maior altitud
   assert.equal(fleetMap.altitudeColor(0), "hsl(4, 80%, 52%)");
   assert.equal(fleetMap.altitudeColor(12), "hsl(122, 80%, 48%)");
   assert.equal(fleetMap.altitudeColor(-1), "#c9d4e0");
+});
+
+test("painel do voo: progresso pela distância, com pouso em 100% e embarque em 0%", () => {
+  const air = { origin: "LEMD", destination: "EFHK", state: "IN_FLIGHT", placed: true, lat: 50.4, lon: 10.7 };
+  const done = fleetMap.progress(air, airports);
+  assert.ok(Math.abs(done.total - fleetMap.miles([40.47, -3.56], [60.32, 24.96])) < 1e-9);
+  assert.ok(Math.abs(done.remaining - fleetMap.miles([50.4, 10.7], [60.32, 24.96])) < 1e-9);
+  assert.ok(done.percent > 30 && done.percent < 70, String(done.percent));
+  assert.deepEqual(plain(fleetMap.progress({ ...air, state: "LANDED" }, airports)), { total: done.total, remaining: 0, percent: 100 });
+  assert.equal(fleetMap.progress({ ...air, state: "BOARDING", placed: false, lat: 40.47, lon: -3.56 }, airports).percent, 0);
+  // Mais longe do destino que a própria origem (desvio logo na saída): 0%, nunca negativo.
+  assert.equal(fleetMap.progress({ ...air, lat: 30, lon: -15 }, airports).percent, 0);
+  assert.equal(fleetMap.progress({ ...air, destination: "ZZZZ" }, airports), null);
+  // Táxi no portão, um pouco mais longe do destino que o ponto do aeroporto: falta o total, não mais que ele.
+  const taxi = fleetMap.progress({ ...air, state: "TAXING", lat: 40.3, lon: -3.9 }, airports);
+  assert.equal(taxi.remaining, taxi.total);
+  assert.equal(taxi.percent, 0);
+  assert.equal(fleetMap.progress({ ...air, destination: "LEMD" }, airports), null);
+});
+
+test("painel do voo: razão de subida e velocidade sobre o solo medidas por duas leituras", () => {
+  const before = { altitude: 10000, lat: -22.81, lon: -43.25, placed: true, at: 0 };
+  const now = { altitude: 11800, lat: -22.81, lon: -43.15, placed: true, at: 60000 };
+  const measured = fleetMap.motion(before, now);
+  assert.equal(measured.rate, 1800);
+  assert.equal(measured.ground, Math.round(fleetMap.miles([-22.81, -43.25], [-22.81, -43.15]) * 60));
+  assert.equal(fleetMap.motion(before, { ...now, altitude: 9990 }).rate, 0);
+  assert.equal(fleetMap.motion(before, { ...now, altitude: 8200, at: 120000 }).rate, -900);
+  assert.equal(fleetMap.motion(before, { ...now, at: 10000 }), null);
+  assert.equal(fleetMap.motion(before, { ...now, at: 900000 }), null);
+  assert.equal(fleetMap.motion(null, now), null);
+  assert.deepEqual(plain(fleetMap.motion({ ...before, altitude: null, placed: false }, now)), { rate: null, ground: null });
+  // Salto de posição impossível (o PilOps trocou o voo de lugar): sem velocidade.
+  assert.equal(fleetMap.motion(before, { ...now, lon: -30 }).ground, null);
+  assert.equal(fleetMap.motion(before, { ...now, lon: -43.25 + 15 / 60 / Math.cos(22.81 * Math.PI / 180) }).ground, null);
+});
+
+test("painel do voo: fase pelo estado do PilOps e pela razão medida", () => {
+  const air = { state: "IN_FLIGHT", altitude: 35000 };
+  assert.equal(fleetMap.phase({ state: "BOARDING" }, null, null), "embarque");
+  assert.equal(fleetMap.phase({ state: "TAXING" }, null, null), "taxi");
+  assert.equal(fleetMap.phase({ state: "LANDED" }, null, null), "pousou");
+  assert.equal(fleetMap.phase({ state: "" }, null, null), "aberto");
+  assert.equal(fleetMap.phase(air, null, 500), "voo");
+  assert.equal(fleetMap.phase(air, 1500, 500), "subida");
+  assert.equal(fleetMap.phase(air, 0, 500), "cruzeiro");
+  assert.equal(fleetMap.phase({ ...air, altitude: 4000 }, 100, 30), "nivelado");
+  assert.equal(fleetMap.phase(air, -1800, 120), "descida");
+  assert.equal(fleetMap.phase(air, -800, 25), "aproximacao");
+});
+
+test("painel do voo: chegada estimada pela velocidade sobre o solo", () => {
+  assert.equal(fleetMap.eta(450, 450, 1000), 1000 + 3600000);
+  assert.equal(fleetMap.eta(100, 40, 0), null);
+  assert.equal(fleetMap.eta(null, 450, 0), null);
+  assert.equal(fleetMap.eta(0, 300, 5), 5);
 });

@@ -436,7 +436,8 @@ div.stat:hover { background: white; }
 .hero-action { display: inline-block; color: #081945; background: #eaf3ff; border-radius: .5rem; font-weight: 750; font-size: .85rem;
   margin-top: .75rem; padding: .48rem .8rem; text-decoration: none; }
 .hero-action:hover { background: white; text-decoration: underline; }
-.hero .summary { flex: 0 0 auto; margin-left: auto; }
+/* Seis números (30/11/2026: pilotos, voos e horas ao lado de aeronaves, rotas e hubs) em duas linhas de três. */
+.hero .summary { flex: 0 0 auto; margin-left: auto; display: grid; grid-template-columns: repeat(3, minmax(0, auto)); gap: .5rem; align-items: stretch; }
 .hero .summary div { border: 1px solid #385392; border-radius: .6rem; padding: .5rem .7rem; background: #0c1d4d; }
 .hero .summary strong { color: #ffffff; font-size: 1.9rem; }
 .hero .summary span { color: #b1c6eb; }
@@ -487,6 +488,11 @@ div.stat:hover { background: white; }
   filter: drop-shadow(0 0 2px #05080e) drop-shadow(0 0 3px #05080e); transform-origin: 50% 50%; }
 .live-plane i svg { display: block; }
 .live-plane.selected i { filter: drop-shadow(0 0 2px #05080e) drop-shadow(0 0 6px #ffffffcc); }
+/* Voo escolhido em vermelho; com ele, os outros ficam cinza (30/11/2026). */
+.live-plane.selected { color: #ef4444; }
+#fleet-map.has-pick .live-plane:not(.selected) { color: #8b95a5; }
+#fleet-map.has-pick .live-plane:not(.selected) b { color: #c9d4e0; }
+.live-plane.selected b { background: #b91c1c; color: #fff; }
 .live-plane b { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); white-space: nowrap; padding: 0 4px; border-radius: 3px;
   font: 700 10.5px/1.4 system-ui, sans-serif; color: #e8f4ff; background: #0b1220cc; pointer-events: none; }
 
@@ -507,6 +513,7 @@ div.stat:hover { background: white; }
   clip-path: polygon(50% 0, 62% 38%, 100% 58%, 100% 68%, 60% 60%, 58% 85%, 70% 95%, 30% 95%, 42% 85%, 40% 60%, 0 68%, 0 58%, 38% 38%); }
 .efb-legend .live-dot.ground { background: #fbbf24; }
 .efb-legend .live-dot.landed { background: #4ade80; }
+.efb-legend .live-dot.picked { background: #ef4444; }
 /* Trilha do voo escolhido: cor pela altitude e o restante tracejado. */
 .efb-legend .ln.alt-scale { width: 2.2rem; background: linear-gradient(90deg, hsl(4, 80%, 52%), hsl(33, 80%, 51%), hsl(63, 80%, 50%), hsl(122, 80%, 48%)); }
 .efb-legend .ln.rest { width: 1.6rem; background: repeating-linear-gradient(90deg, #e8f4ff 0 5px, transparent 5px 9px); }
@@ -514,8 +521,71 @@ div.stat:hover { background: white; }
   border: 1px solid #2a3d5a; color: #9fb3cf; font: 500 11px system-ui, sans-serif; }
 .fleet-alt-scale[hidden] { display: none; }
 .fleet-alt-scale i { display: block; width: 70px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, hsl(4, 80%, 52%), hsl(33, 80%, 51%), hsl(63, 80%, 50%), hsl(122, 80%, 48%)); }
+/* Painel do voo escolhido (versão dos admins, 30/11/2026): ao lado do mapa; embaixo dele no celular. */
+.fleet-live-layout { display: grid; grid-template-columns: minmax(0, 1fr) 19.5rem; background: #0b1220; }
+.fleet-live-panel { height: clamp(320px, min(42vw, 70vh), 640px); overflow: auto; box-sizing: border-box; padding: .75rem .8rem;
+  background: #0b1220; color: #e8f4ff; border-left: 1px solid #22344f; font-size: .82rem; line-height: 1.4; }
+.fleet-live-panel h3 { margin: 0 0 .45rem; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: #9fb3cf; }
+.fleet-live-panel .meta { margin: .3rem 0; color: #9fb3cf; }
+.flp-list ul { list-style: none; margin: 0 0 .7rem; padding: 0; display: grid; gap: .3rem; max-height: 12.5rem; overflow: auto; }
+.flp-item { display: grid; grid-template-columns: .7rem minmax(0, 1fr) auto; column-gap: .5rem; align-items: center; width: 100%;
+  padding: .35rem .55rem; border: 1px solid #22344f; border-radius: .45rem; background: #111c2e; color: #e8f4ff; text-align: left; }
+.flp-item:hover { border-color: #3b5a85; }
+.flp-item.selected { border-color: #ef4444; background: #2a1216; }
+.flp-item .flp-dot { grid-column: 1; grid-row: 1 / span 2; width: .6rem; height: .6rem; border-radius: 50%; background: #22d3ee; }
+.flp-item .flp-dot.ground { background: #fbbf24; }
+.flp-item .flp-dot.landed { background: #4ade80; }
+.flp-item.selected .flp-dot { background: #ef4444; }
+.flp-item b { grid-column: 2; grid-row: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flp-item span { grid-column: 2; grid-row: 2; color: #9fb3cf; font: 600 .76rem/1.3 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.flp-item small { grid-column: 3; grid-row: 1 / span 2; color: #c9d6f0; font-size: .74rem; font-weight: 600; white-space: nowrap; }
+.flp-detail { border-top: 1px solid #22344f; padding-top: .65rem; }
+.flp-detail:empty { display: none; }
+.flp-who { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem; font-size: 1rem; }
+.flp-who strong, .flp-who .pilot-link, .flp-who .pilot-link:hover { color: #fff; font-weight: 800; }
+.flp-who .patente { margin-left: .15rem; border: 1px solid #3a4b66; }
+.flp-plane { margin: .15rem 0 .6rem; color: #c9d6f0; }
+.flp-route { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .5rem; }
+.flp-end b { display: block; color: #fff; font: 800 1.3rem/1.1 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.flp-end span { display: block; overflow: hidden; color: #9fb3cf; font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
+.flp-end.to { text-align: right; }
+.flp-arrow { color: #ef4444; font-style: normal; font-size: 1.1rem; }
+.flp-bar { position: relative; height: .45rem; margin: .55rem 0 .25rem; overflow: hidden; border-radius: .25rem; background: #1b2a40; }
+.flp-bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: linear-gradient(90deg, #f97316, #ef4444); }
+.flp-bar-text { margin: 0 0 .6rem; color: #c9d6f0; font-size: .78rem; }
+.flp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; margin: 0 0 .65rem; }
+.flp-stats div { min-width: 0; padding: .3rem .45rem; border-radius: .4rem; background: #111c2e; }
+.flp-stats dt { color: #9fb3cf; font-size: .66rem; letter-spacing: .04em; text-transform: uppercase; }
+.flp-stats dd { margin: 0; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* Seguir, Copiar e Fechar sempre à vista, mesmo com o painel rolado. */
+.flp-actions { position: sticky; bottom: -.75rem; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem;
+  margin: 0 -.8rem -.75rem; padding: .5rem .8rem .75rem; background: #0b1220; border-top: 1px solid #22344f; }
+.flp-actions[hidden] { display: none; }
+.flp-follow { display: inline-flex; align-items: center; gap: .35rem; margin-right: auto; color: #e8f4ff; font-weight: 650; cursor: pointer; }
+.flp-feedback { white-space: pre-wrap; }
+.flp-feedback:empty { display: none; }
+
+/* Próximos eventos embaixo do mapa da frota (30/11/2026): voo em grupo e desafio, com atalho para cada quadro. */
+.fleet-events { display: flex; flex-wrap: wrap; gap: .5rem; padding: .75rem 1rem 0; }
+.fleet-events[hidden] { display: none; }
+.fleet-events h3 { flex: 1 0 100%; margin: 0; color: #9fb3cf; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; }
+.fleet-event { flex: 1 1 16rem; display: flex; align-items: flex-start; gap: .6rem; min-width: 0; padding: .55rem .75rem;
+  border: 1px solid #22344f; border-radius: .6rem; background: #111c2e; color: #e8f4ff; text-decoration: none; }
+.fleet-event:hover { border-color: #3b5a85; background: #18273f; }
+.fleet-event > i { font-style: normal; font-size: 1.25rem; line-height: 1.2; }
+.fleet-event span { min-width: 0; }
+.fleet-event small { display: block; color: #4fd1f5; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.fleet-event b { display: block; color: #fff; }
+.fleet-event em { display: block; color: #c9d6f0; font-size: .8rem; font-style: normal; }
+.fleet-events-note { flex: 1 0 100%; margin: 0; color: #9fb3cf; }
+.fleet-events-note a { color: #7cc4ff; }
 @media (max-width: 760px) {
   #fleet-map { height: 340px; }
+  .fleet-live-layout { grid-template-columns: minmax(0, 1fr); }
+  .fleet-live-panel { height: auto; border-left: 0; border-top: 1px solid #22344f; }
+  .flp-list ul { max-height: 9.5rem; }
+  /* A escala da trilha sobe um pouco para não encostar nos créditos do mapa, que no celular ocupam a largura toda. */
+  .leaflet-bottom.leaflet-left .fleet-alt-scale { margin-bottom: 26px; }
 }
 
 /* Rotas em destaque (29/11/2026): sem voo (verde), mais rentáveis (ordem, sem P$) e mais voadas. */
