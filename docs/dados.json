@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-11-30T22:28:54.168Z",
+ "capturedAt": "2026-11-30T22:41:36.666Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -96,9 +96,9 @@
   {
    "prefix": "NK4I2I",
    "model": "Douglas MD-11",
-   "airport": "OTHH",
+   "airport": "RJTT",
    "base": "SBGL",
-   "status": "EM USO"
+   "status": "Sem alerta no cartão"
   },
   {
    "prefix": "NE2XUQ",
@@ -376,8 +376,8 @@
    "name": "astronauta",
    "role": "ADMIN",
    "level": null,
-   "totalMinutes": 140962,
-   "companyMinutes": 130662,
+   "totalMinutes": 141415,
+   "companyMinutes": 131115,
    "joined": "2026-05-23"
   },
   {
@@ -493,7 +493,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-11-30T22:28:54.168Z",
+ "pilotsCapturedAt": "2026-11-30T22:41:36.666Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -548,6 +548,17 @@
    "date": "2026-11-30",
    "minutes": 207,
    "nm": 1590.35,
+   "paid": true
+  },
+  {
+   "pilot": "astronauta",
+   "prefix": "NK4I2I",
+   "model": "Douglas MD-11",
+   "origin": "OTHH",
+   "destination": "RJTT",
+   "date": "2026-11-30",
+   "minutes": 453,
+   "nm": 4453.88,
    "paid": true
   },
   {
@@ -1884,7 +1895,7 @@
  ],
  "flightsSince": "2026-11-02",
  "revenueMonitor": {
-  "readCount": 123,
+  "readCount": 124,
   "groups": [
    {
     "origin": "LEMD",
@@ -2097,10 +2108,10 @@
     "origin": "OTHH",
     "destination": "RJTT",
     "model": "Douglas MD-11",
-    "count": 1,
-    "lastDate": "2026-11-16",
-    "change": null,
-    "state": "unico"
+    "count": 2,
+    "lastDate": "2026-11-30",
+    "change": 0.078011,
+    "state": "estavel"
    },
    {
     "origin": "KRDU",
@@ -2432,7 +2443,7 @@
   ]
  },
  "profitRanking": {
-  "readCount": 105,
+  "readCount": 106,
   "routes": [
    {
     "origin": "OTBD",
@@ -2469,8 +2480,8 @@
    {
     "origin": "OTHH",
     "destination": "RJTT",
-    "count": 2,
-    "lastDate": "2026-11-25",
+    "count": 3,
+    "lastDate": "2026-11-30",
     "byHour": 5,
     "byFlight": 1
    },
