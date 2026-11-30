@@ -35,15 +35,15 @@
 .activity-zero .meta { color: #951c2b; }
 .activity-panel .activity-summary-zero, .activity-panel .activity-summary-zero:hover { border-color: #d4939c; background: #fff0f2; color: #951c2b; }
 .share-action { margin-top: .45rem; }
-#share-dialog, #return-dialog { width: min(760px, 94vw); max-height: 90vh; overflow: auto; border: 1px solid #bcc9de; border-radius: 1rem; color: #17243b; padding: 1.2rem; box-sizing: border-box; }
-#share-dialog::backdrop, #return-dialog::backdrop { background: #050b24b3; }
+#share-dialog, #return-dialog, #pilot-dialog { width: min(760px, 94vw); max-height: 90vh; overflow: auto; border: 1px solid #bcc9de; border-radius: 1rem; color: #17243b; padding: 1.2rem; box-sizing: border-box; }
+#share-dialog::backdrop, #return-dialog::backdrop, #pilot-dialog::backdrop { background: #050b24b3; }
 #return-options { margin-top: .7rem; }
 .return-option { background: #f4f7ff; border: 1px solid var(--border); border-radius: .6rem; padding: .65rem; margin-top: .55rem; }
 .return-option strong { display: block; overflow-wrap: anywhere; }
 .return-option button { margin-top: .4rem; }
 .airport-review { display: block; width: fit-content; margin-top: .35rem; overflow-wrap: anywhere; }
 .airport-review a { color: inherit; white-space: nowrap; }
-.simulation-link { justify-self: start; text-decoration: none; }
+.simulation-link { text-decoration: none; text-align: center; font-weight: 650; }
 .simulation-form { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; margin: .65rem 0; }
 .simulation-form label { font-size: .82rem; }
 .simulation-form input { display: block; width: 9em; margin-top: .2rem; padding: .45rem; border: 1px solid #bcc9de; border-radius: .45rem; font: inherit; text-transform: uppercase; }
@@ -82,6 +82,7 @@
 .owner-sync { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; margin-top: .45rem; }
 .owner-sync #owner-feedback { flex: 1 1 18rem; margin: 0; }
 .owner-sync #owner-feedback:empty { display: none; }
+.owner-sync[hidden] { display: none; }
 .stands-line { color: #163a93; font-weight: 600; }
 .load-fleet-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin: .65rem 0 0; padding: 0; list-style: none; }
 .load-fleet-row { min-width: 0; padding: .65rem .7rem; border: 1px solid var(--border); border-radius: .6rem; background: white; }
@@ -156,7 +157,7 @@ button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visib
 .card { border: 1px solid var(--border); background: white; border-radius: 1rem; box-shadow: 0 7px 28px #17243b0a; min-width: 0; }
 .card:target { outline: 2px solid #4774e7; outline-offset: 3px; }
 section[id] { scroll-margin-top: 1rem; }
-.filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto; align-items: end; gap: .7rem .9rem; padding: 1rem; margin-bottom: 1rem; }
+.filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: .7rem .9rem; padding: 1rem; margin-bottom: 1rem; }
 .filter-intro, .planning-guide { grid-column: 1 / -1; }
 .explain.planning-guide { margin-bottom: 0; }
 .guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: .65rem; }
@@ -506,6 +507,8 @@ div.stat:hover { background: white; }
 .board-col .list li { border-bottom: 1px solid #e4eaf3; padding: .55rem .1rem; }
 .board-col .list li:last-child { border-bottom: 0; }
 .board-col .list li.fresh .item-heading { color: #145c32; }
+.board-col .list li.review { opacity: .72; }
+.board-col .list li.review .item-heading { color: var(--muted); }
 .board-col .row-head { align-items: flex-start; }
 .board-col .row-head .tag { margin-top: .1rem; flex-shrink: 0; }
 .board-col .meta { display: block; overflow-wrap: anywhere; }
@@ -519,3 +522,146 @@ div.stat:hover { background: white; }
 .board-col .bar { margin-top: .3rem; }
 @media (max-width: 1100px) { .board-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .board-grid { grid-template-columns: 1fr; padding: 0 .75rem .9rem; } }
+
+/* Ranking: valor da coluna da ordem embaixo do nome, só em tela estreita (pente fino de 29/11). */
+.rank-key { display: none; }
+.ranking-order { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .rank-key { display: block; margin: .15rem 0 0 1.9rem; font-size: .78rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+}
+.operation-card.finished .stat-row { display: none; }
+.operation-card.finished #operation-title { font-size: 1rem; color: var(--muted); }
+
+/* Pente fino de 29/11: rótulos do mapa da frota que se encostam (o de menos aviões some até o zoom separar) e rótulo
+   que sairia pela direita (vai para a esquerda do ponto). */
+.fleet-park.quiet b { display: none; }
+.fleet-park.flip b { left: auto; right: 10px; top: -2px; }
+.efb-legend .ln.dashed { background: repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 6px); box-shadow: none; height: .14rem; }
+
+/* Celular: mapa mundial recolhido sem nada escolhido (a rede já está no mapa da frota) e aviso dos dois dedos. */
+.map-actions { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: flex-end; }
+.map-actions [hidden] { display: none; }
+.map-card.map-closed #map, .map-card.map-closed .legend, .map-card.map-closed #world { display: none; }
+.map-hint { position: absolute; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 1rem; text-align: center;
+  background: #05080ea6; color: #e8f4ff; font-weight: 700; font-size: .95rem; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.map-hint.show { opacity: 1; }
+
+/* Pente fino de 29/11, item 20: "Limpar seleção" e "Simular nova rota" do mesmo tamanho, lado a lado. */
+.filter-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: stretch; }
+.filter-actions > * { display: inline-flex; align-items: center; justify-content: center; }
+
+/* Item 19: menu de seções fixo no topo, numa linha que rola de lado, com a seção atual marcada. */
+.section-nav { position: sticky; top: 0; z-index: 1200; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+  margin: 0 -.5rem; padding: .45rem .5rem; background: #eef2f8f0; backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2.2rem), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2.2rem), transparent); }
+.section-nav::-webkit-scrollbar { display: none; }
+.section-nav a { flex: 0 0 auto; white-space: nowrap; }
+.section-nav a[aria-current="location"] { background: var(--navy); color: white; text-decoration: none; }
+.section-nav .nav-top { color: var(--muted); }
+main.shell > section, main.shell > aside, .card { scroll-margin-top: 3.6rem; }
+
+/* Item 18 (a): o título de cada cartão na mesma faixa escura dos mapas, para a página não alternar claro e escuro aos
+   saltos. Os cartões da versão dos admins (admin-*) mantêm o estilo deles. */
+.card:not(.map-card):not([class*="admin-"]) > .section-heading { background: #0b1220; color: #d7e3f5;
+  border-radius: calc(1rem - 1px) calc(1rem - 1px) 0 0; margin-bottom: .2rem; }
+.card:not(.map-card):not([class*="admin-"]) > .section-heading h2 { color: #f2f7ff; }
+.card:not(.map-card):not([class*="admin-"]) > .section-heading .eyebrow { color: #4fd1f5; }
+.card:not(.map-card):not([class*="admin-"]) > .section-heading .secondary { background: #111c2e; color: #d7e3f5; border-color: #2a3d5a; }
+.card:not(.map-card):not([class*="admin-"]) > .section-heading .meta { color: #9fb3cf; }
+
+/* Item 19: alvos de toque de 40 a 44 px no celular (WCAG 2.2) e nada de texto abaixo de 11,5 px. */
+@media (max-width: 760px) {
+  .section-nav { margin: 0 -3vw; padding: .4rem 3vw; }
+  .section-nav a { min-height: 40px; display: inline-flex; align-items: center; padding: 0 .75rem; font-size: .85rem; }
+  .lang button { min-width: 44px; min-height: 40px; }
+  .top a { display: inline-block; padding: .6rem 0; }
+  .hero-action { min-height: 44px; display: inline-flex; align-items: center; }
+  .secondary, .secondary.small, .chip, .board-more { min-height: 42px; padding-top: .45rem; padding-bottom: .45rem; font-size: .84rem; }
+  .item-heading { min-height: 40px; padding: .35rem 0; font-size: 1rem; }
+  .explain summary { padding: .55rem 0; }
+  .sort { min-height: 40px; padding: 0 .15rem; font-size: .85rem; }
+  .brand small { font-size: .75rem; }
+  .filter-actions > * { flex: 1 1 9rem; }
+}
+
+/* Ideias 22 a 29 (pente fino de 29/11): patentes, selos, cartão do piloto, rota do dia, sugestão da semana, campeões,
+   retrospectiva do mês e voo em grupo. */
+.pilot-link { border: 0; background: none; padding: 0; color: var(--navy); font: inherit; font-weight: 700; cursor: pointer;
+  text-decoration: underline dotted #8aa0c4; text-underline-offset: .2em; }
+.pilot-link:hover, .pilot-link:focus-visible { color: var(--blue); text-decoration-style: solid; }
+.patente { display: inline-flex; align-items: center; gap: .35rem; margin: 0 0 0 .4rem; padding: .12rem .5rem .12rem .4rem; border-radius: 999px;
+  background: #0b1220; color: #f5d27a; font-size: .72rem; font-weight: 650; white-space: nowrap; vertical-align: middle; }
+.patente .listras { display: inline-grid; gap: 2px; }
+.patente .listras i { display: block; width: 12px; height: 2px; border-radius: 1px; background: #f5c542; }
+.ranks-legend { line-height: 2; }
+.ranks-legend .patente { margin: 0 .1rem; }
+.selos { display: inline-flex; gap: .2rem; margin-left: .35rem; vertical-align: middle; }
+.selo { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; padding: 0 .2rem; box-sizing: border-box; border-radius: 999px;
+  font-size: .72rem; font-weight: 800; line-height: 1; color: #0b1220; background: #e5ebf5; border: 1px solid #c7d3e6; }
+.selo-campeao { background: #fde68a; border-color: #f2c94c; color: #5b3a00; }
+.selo-desafio { background: #bbf7d0; border-color: #6fd69b; color: #0f4d2a; }
+.selo-grupo { background: #e9d5ff; border-color: #c4a1f0; color: #4a1d7a; }
+.selo-desbravador { background: #a5f3fc; border-color: #5fd3e6; color: #0b4a57; }
+.selo-explorador { background: #bfdbfe; border-color: #84b4f2; color: #173a7a; }
+.selo-mais { background: white; color: var(--muted); }
+#pilot-dialog { width: min(820px, 94vw); }
+.pilot-head h2 { margin: 0 0 .2rem; color: var(--navy); }
+.pilot-head .tags .patente { margin-left: 0; }
+.pilot-head .rank-bar { max-width: 26rem; }
+.pilot-head .rank-bar i { background: linear-gradient(90deg, #f5c542, #f59e0b); }
+#pilot-dialog h3 { margin: 1.1rem 0 .5rem; font-size: .95rem; color: var(--navy); }
+#pilot-dialog .stat { border: 1px solid var(--border); border-radius: .6rem; padding: .5rem .65rem; background: #f7f9ff; }
+.badge-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .5rem; }
+.badge-list li { display: flex; gap: .6rem; align-items: flex-start; padding: .55rem .65rem; border: 1px solid var(--border); border-radius: .6rem; }
+.badge-list li .selo { flex: 0 0 auto; min-width: 1.9rem; height: 1.9rem; font-size: .9rem; }
+.badge-list li strong { display: block; color: var(--navy); font-size: .88rem; }
+.badge-list li .meta { display: block; font-size: .8rem; overflow-wrap: anywhere; }
+.badge-list li.locked { background: #f7f9fc; }
+.badge-list li.locked .selo { filter: grayscale(1); opacity: .45; }
+.badge-list li.locked strong { color: var(--muted); }
+.pilot-map { height: 260px; border-radius: .7rem; overflow: hidden; background: #0e1116; position: relative; }
+.pilot-flights { list-style: none; margin: 0; padding: 0; }
+.pilot-flights li { display: flex; flex-wrap: wrap; gap: .2rem .6rem; align-items: baseline; padding: .4rem 0; border-bottom: 1px solid #e6ecf5; }
+.pilot-flights li strong { color: var(--navy); font-variant-numeric: tabular-nums; }
+.daily-route { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1.2rem; align-items: center; margin: 1rem 1rem .3rem;
+  padding: .9rem 1.1rem; border-radius: .8rem; border-left: 4px solid #22d3ee; background: linear-gradient(100deg, #e3f8fd, #f4f7fd 70%); }
+.daily-route .eyebrow { margin: 0; color: #0e7490; }
+.daily-title { margin: .1rem 0 0; }
+.daily-title .item-heading { font-size: 1.35rem; font-weight: 800; color: var(--navy); }
+.daily-route .meta { margin: .15rem 0 0; }
+.daily-side { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; max-width: 24rem; }
+.daily-side .tag { margin: 0; text-align: right; }
+.daily-side .plan-actions { justify-content: flex-end; margin: 0; }
+a.secondary.simbrief-link { text-decoration: none; display: inline-flex; align-items: center; }
+.weekly-suggestion { margin-top: 1rem; padding-top: .9rem; border-top: 1px dashed #c7d3e6; }
+.suggestion-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.suggestion-head h3 { margin: 0; }
+.suggestion-head .tag { margin: 0; }
+.winners { list-style: none; margin: .4rem 0 0; padding: 0; }
+.winners li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; padding: .4rem 0; border-bottom: 1px solid #e6ecf5; }
+.winners li strong { color: var(--navy); }
+.recap-stats { margin: .8rem 0; }
+.recap-stats .stat { border: 1px solid var(--border); border-radius: .6rem; padding: .55rem .7rem; background: #f7f9ff; }
+.recap-highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .6rem; margin-bottom: .8rem; }
+.recap-highlight { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; padding: .75rem .95rem; border-radius: .7rem;
+  background: #0b1220; color: #d7e3f5; }
+.recap-highlight .eyebrow { margin: 0; color: #fbbf24; }
+.recap-highlight .item-heading, .recap-highlight .pilot-link { color: #ffffff; font-size: 1.2rem; font-weight: 800; }
+.recap-highlight .meta { color: #9fb3cf; }
+.recap-highlight .patente { margin: .2rem 0 0; }
+.group-card .group-when { margin: .2rem 0; font-weight: 700; color: var(--navy); }
+.group-card .group-route { margin: .3rem 0 0; }
+.group-card .group-route .item-heading, .group-card .group-route strong { font-size: 1.3rem; font-weight: 800; color: var(--navy); }
+@media (max-width: 760px) {
+  .daily-route { grid-template-columns: 1fr; margin: .8rem .6rem .3rem; }
+  .daily-side { align-items: stretch; max-width: none; }
+  .daily-side .tag { text-align: left; }
+  .daily-side .plan-actions { justify-content: flex-start; }
+  .pilot-link { min-height: 40px; }
+  .pilot-map { height: 220px; }
+  #pilot-dialog .stat-row, .recap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #pilot-dialog { padding: 1rem .85rem; }
+  #ranking .patente { margin: .2rem 0 0 1.9rem; }
+  #ranking .selos { margin-left: .3rem; }
+}

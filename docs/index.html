@@ -18,21 +18,22 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="./style.css?v=27">
+  <link rel="stylesheet" href="./style.css?v=28">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script defer src="./aeroportos.js?v=3"></script>
+  <script defer src="./aeroportos-rede.js?v=1"></script>
   <script defer src="./aeronaves.js?v=3"></script>
   <script defer src="./operacao.js?v=8"></script>
+  <script defer src="./comunidade.js?v=1"></script>
   <script defer src="./atividade.js?v=3"></script>
   <script defer src="./movimentacoes.js?v=2"></script>
   <script defer src="./tempos.js?v=2"></script>
-  <script defer src="./malha.js?v=1"></script>
+  <script defer src="./malha.js?v=2"></script>
   <script defer src="./cargas.js?v=5"></script>
   <script defer src="./combustivel.js?v=3"></script>
   <script defer src="./vagas.js?v=1"></script>
   <script defer src="./frota-mapa.js?v=2"></script>
   <script defer src="./reservas.js?v=2"></script>
-  <script defer src="./planner.js?v=41"></script>
+  <script defer src="./planner.js?v=42"></script>
 </head>
 <body>
   <header class="top">
@@ -58,17 +59,26 @@
       <div class="summary" aria-label="Totais da coleta" data-en-label="Sync totals">
         <div><strong id="total-fleet">–</strong><span data-en="Aircraft">Aeronaves</span></div>
         <div><strong id="total-routes">–</strong><span data-en="Routes">Rotas</span></div>
-        <div><strong id="total-hubs">–</strong><span>Hubs</span></div>
+        <div><strong id="total-hubs">–</strong><span data-en="Active hubs">Hubs ativos</span></div>
       </div>
     </section>
     <nav class="section-nav" aria-label="Seções do planejador" data-en-label="Planner sections">
-      <a href="#board-card" data-en="Routes in the spotlight">Rotas em destaque</a>
+      <a class="nav-top" href="#page-heading" aria-label="Voltar ao topo" data-en-label="Back to top">↑</a>
+      <a href="#fleet-map-card" data-en="Fleet">Frota</a>
+      <a href="#board-card" data-en="Spotlight">Destaques</a>
+      <a id="nav-group" href="#group-card" data-en="Group flight" hidden>Voo em grupo</a>
       <a href="#operation-card" data-en="Challenge">Desafio</a>
-      <a href="#weekly-ranking-card" data-en="Weekly ranking">Ranking semanal</a>
-      <a href="#load-card" data-en="Compare routes and loads">Comparar rotas e cargas</a>
-      <a href="#alerts-card" data-en="Fleet movements">Movimentações da frota</a>
+      <a href="#weekly-ranking-card" data-en="This week">Semana</a>
+      <a href="#planejar" data-en="Find a departure">Buscar partida</a>
+      <a href="#load-card" data-en="Loads">Cargas</a>
+      <a href="#alerts-card" data-en="Movements">Movimentações</a>
       <a href="#realloc-card" data-en="Relocation">Realocação</a>
-      <a href="#ranking-card" data-en="Pilot activity">Atividade dos pilotos</a>
+      <a href="#revenue-card" data-en="Revenue">Receita</a>
+      <a href="#ideas-card" data-en="Suggestions">Sugestões</a>
+      <a href="#route-simulator" data-en="Simulate">Simular rota</a>
+      <a href="#coverage-card" data-en="Coverage">Cobertura</a>
+      <a href="#recap-card" data-en="Recap">Retrospectiva</a>
+      <a href="#ranking-card" data-en="Pilots">Pilotos</a>
     </nav>
     <section id="fleet-map-card" class="card wide map-card fleet-map-card" aria-labelledby="fleet-map-title">
       <div class="section-heading">
@@ -87,6 +97,7 @@
       <div class="section-heading">
         <div><p class="eyebrow" data-en="VORTEX ROUTES">ROTAS DA VORTEX</p><h2 id="board-title" data-en="Routes in the spotlight">Rotas em destaque</h2></div>
       </div>
+      <div id="daily-route" class="daily-route" hidden></div>
       <div class="pad"><p id="board-summary" class="detail"></p></div>
       <div id="board" class="board-grid"></div>
     </section>
@@ -96,13 +107,20 @@
         <span id="snapshot-age" class="tag neutral" hidden></span>
       </div>
       <p id="snapshot-note">A frota e as rotas vêm da última coleta no PilOps.</p>
-      <div class="owner-sync">
+      <div class="owner-sync" hidden>
         <button id="owner-sync" type="button" class="secondary small" data-en="Sync Vortex (owner)">Sincronizar Vortex (dono)</button>
         <p id="owner-feedback" class="meta" role="status"></p>
       </div>
       <p id="fleet-alert" class="fleet-alert" hidden></p>
       <p id="revenue-alert" class="fleet-alert" hidden></p>
     </aside>
+    <section id="group-card" class="card wide group-card" aria-labelledby="group-title" hidden>
+      <div class="section-heading">
+        <div><p class="eyebrow" data-en="EVERYONE ON THE SAME ROUTE">TODOS NA MESMA ROTA</p><h2 id="group-title" data-en="Group flight">Voo em grupo</h2></div>
+        <span id="group-phase" class="tag neutral"></span>
+      </div>
+      <div id="group-body" class="pad"></div>
+    </section>
     <div class="briefing-grid">
       <section id="operation-card" class="card operation-card" aria-labelledby="operation-heading">
         <div class="section-heading">
@@ -118,6 +136,7 @@
             <summary data-en="View challenge legs">Ver trechos do desafio</summary>
             <div id="operation-routes" class="operation-routes"></div>
           </details>
+          <div id="weekly-suggestion" class="weekly-suggestion" hidden></div>
         </div>
       </section>
       <section id="weekly-ranking-card" class="card" aria-labelledby="weekly-heading">
@@ -128,6 +147,10 @@
           <p id="weekly-period" class="meta"></p>
           <div id="operation-ranking" class="table-wrap"></div>
           <p id="weekly-note" class="meta"></p>
+          <details id="weekly-winners" class="explain" hidden>
+            <summary data-en="Champions of past weeks">Campeões das semanas anteriores</summary>
+            <ul id="weekly-winners-list" class="winners"></ul>
+          </details>
         </div>
       </section>
     </div>
@@ -138,8 +161,10 @@
       </div>
       <label><span data-en="Departure airport">Aeroporto de partida</span> <select id="airport"><option value="">Todos os aeroportos</option></select></label>
       <label><span data-en="Aircraft by registration">Aeronave por prefixo</span> <select id="aircraft"><option value="">Toda a frota</option></select></label>
-      <button id="reset" class="secondary" type="button" data-en="Clear selection">Limpar seleção</button>
-      <a class="secondary small simulation-link" href="#route-simulator" data-en="Simulate a new route">Simular nova rota</a>
+      <div class="filter-actions">
+        <button id="reset" class="secondary" type="button" data-en="Clear selection">Limpar seleção</button>
+        <a class="secondary simulation-link" href="#route-simulator" data-en="Simulate a new route">Simular nova rota</a>
+      </div>
       <details class="explain planning-guide">
         <summary data-en="How to read route information">Como interpretar as rotas</summary>
         <div class="guide-grid">
@@ -153,7 +178,10 @@
       <section class="card map-card" aria-labelledby="map-title">
         <div class="section-heading">
           <div><p class="eyebrow" data-en="VTX NETWORK">REDE VTX</p><h2 id="map-title" data-en="World map">Mapa mundial</h2></div>
-          <button id="world" class="secondary" type="button" data-en="World view">Visão mundial</button>
+          <div class="map-actions">
+            <button id="map-toggle" class="secondary" type="button" aria-controls="map" hidden>Mostrar mapa</button>
+            <button id="world" class="secondary" type="button" data-en="Network view">Ver toda a rede</button>
+          </div>
         </div>
         <div id="map" aria-label="Mapa interativo de aeroportos e rotas" data-en-label="Interactive map of airports and routes"></div>
         <div class="legend efb-legend">
@@ -244,7 +272,7 @@
         <div><p class="eyebrow" data-en="FLEET ON THE MOVE">FROTA EM MOVIMENTO</p><h2 id="realloc-title" data-en="Aircraft relocation">Realocação de aeronaves</h2></div>
       </div>
       <div class="pad">
-        <details class="explain" open>
+        <details class="explain">
           <summary data-en="New to Vortex? The basics in 30 seconds">Novo na Vortex? Entenda em 30 segundos</summary>
           <div class="explain-body"
             data-en="&lt;p&gt;&lt;strong&gt;On PilOps, an aircraft stays where it landed.&lt;/strong&gt; To fly a Vortex route, you need a &lt;em&gt;free&lt;/em&gt; aircraft at that route's departure airport.&lt;/p&gt;
@@ -303,7 +331,7 @@
       </div>
       <ul id="revenue" class="list pad"></ul>
     </section>
-    <section class="card wide" aria-labelledby="ideas-title">
+    <section id="ideas-card" class="card wide" aria-labelledby="ideas-title">
       <div class="section-heading">
         <div><p class="eyebrow" data-en="SUGGESTIONS">SUGESTÕES</p><h2 id="ideas-title" data-en="Route suggestions">Sugestões de rotas</h2></div>
       </div>
@@ -332,12 +360,28 @@
         <div id="simulation-result"></div>
       </div>
     </section>
-    <section class="card wide" aria-labelledby="coverage-title">
+    <section id="coverage-card" class="card wide" aria-labelledby="coverage-title">
       <div class="section-heading">
         <div><p class="eyebrow" data-en="FLEET × ROUTES">FROTA × ROTAS</p><h2 id="coverage-title" data-en="Route coverage">Cobertura das rotas</h2></div>
       </div>
       <p id="coverage-summary" class="detail pad"></p>
       <ul id="coverage" class="list pad"></ul>
+    </section>
+    <section id="recap-card" class="card wide recap-card" aria-labelledby="recap-title">
+      <div class="section-heading">
+        <div><p class="eyebrow" data-en="MONTH IN REVIEW">RETROSPECTIVA</p><h2 id="recap-title" data-en="Month in review">Retrospectiva do mês</h2></div>
+      </div>
+      <div class="pad">
+        <div id="recap-months" class="chips" role="group" aria-label="Mês" data-en-label="Month"></div>
+        <p id="recap-period" class="meta"></p>
+        <div id="recap-stats" class="stat-row recap-stats"></div>
+        <div id="recap-highlights" class="recap-highlights"></div>
+        <div class="plan-actions">
+          <button id="recap-copy" class="primary" type="button" data-en="Copy for Discord (PT + EN)">Copiar para o Discord (PT + EN)</button>
+          <button id="recap-image" class="secondary" type="button" data-en="Save as image">Salvar como imagem</button>
+        </div>
+        <p id="recap-feedback" class="meta" role="status" aria-live="polite"></p>
+      </div>
     </section>
     <section id="ranking-card" class="card wide" aria-labelledby="ranking-title">
       <div class="section-heading">
@@ -350,11 +394,9 @@
         <p id="activity-note" class="meta"></p>
       </div>
       <p id="ranking-note" class="detail pad"></p>
+      <p id="ranks-legend" class="meta pad ranks-legend"></p>
+      <p id="ranking-order" class="meta pad ranking-order"></p>
       <div class="table-wrap pad"><table id="ranking"></table></div>
-      <div class="pad">
-        <h3 data-en="Most flown routes">Rotas mais voadas</h3>
-        <ol id="top-routes" class="list"></ol>
-      </div>
     </section>
     <footer data-en="Lines and distances follow the great circle between airports. Range uses approximate catalogue values. Times use completed PilOps flight history for the same route and model when available; otherwise they are catalogue estimates without wind. Historical duration is a reference, not a guarantee. Confirm aircraft availability, load and flight feasibility on PilOps before dispatching. Coordinates from &lt;a href=&quot;https://ourairports.com/data/&quot;&gt;OurAirports&lt;/a&gt;.">Linhas e distâncias seguem o grande círculo entre os aeroportos. O alcance usa valores aproximados de catálogo. Os tempos usam o histórico de voos concluídos no PilOps na mesma rota e modelo, quando disponível; nos demais casos, são estimativas de catálogo sem vento. A duração histórica é uma referência, não uma garantia. Confirme a disponibilidade da aeronave, a carga e a viabilidade do voo no PilOps antes de despachar. Coordenadas de <a href="https://ourairports.com/data/">OurAirports</a>.</footer>
   </main>
@@ -363,6 +405,18 @@
     <h2 id="return-title"></h2>
     <label><span data-en="Aircraft for the round trip">Aeronave para a ida e volta</span><select id="return-aircraft"></select></label>
     <div id="return-options"></div>
+  </dialog>
+  <dialog id="pilot-dialog" aria-labelledby="pilot-title">
+    <form method="dialog" class="share-close"><button class="secondary small" data-en="Close">Fechar</button></form>
+    <div id="pilot-head" class="pilot-head"></div>
+    <div id="pilot-stats" class="stat-row"></div>
+    <h3 data-en="Badges">Selos</h3>
+    <ul id="pilot-badges" class="badge-list"></ul>
+    <h3 data-en="Routes flown">Rotas voadas</h3>
+    <div id="pilot-map" class="pilot-map" aria-label="Mapa das rotas voadas pelo piloto" data-en-label="Map of the routes flown by the pilot"></div>
+    <h3 data-en="Latest flights">Últimos voos</h3>
+    <ul id="pilot-flights" class="pilot-flights"></ul>
+    <p id="pilot-note" class="meta"></p>
   </dialog>
   <dialog id="share-dialog" aria-labelledby="share-title">
     <form method="dialog" class="share-close"><button class="secondary small" data-en="Close">Fechar</button></form>

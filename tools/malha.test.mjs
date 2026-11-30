@@ -50,6 +50,33 @@ test("Congonhas destaca o código dos modelos revisados na chegada e na partida"
   assert.equal(network.airportReview(outward, "Airbus A330"), null);
 });
 
+test("aeroportos restritos: base militar barra tudo e o que os pilotos de referência já voaram fica liberado", () => {
+  network.setFlown([]);
+  assert.equal(network.airportReview(route("LPMT", "LPPT"), "Airbus A321").code, "C");
+  assert.equal(network.airportRule("LPMT").limit, "X");
+  assert.equal(network.airportReview(route("GCTS", "ENTC"), "Airbus A380").code, "F");
+  assert.equal(network.airportReview(route("GCTS", "ENTC"), "Boeing 777").code, null);
+  assert.equal(network.airportReview(route("SBCP", "OMDM"), "Douglas MD-11").airport, "SBCP");
+  network.setFlown([
+    { pilot: "astronauta", model: "Airbus A380", origin: "GCTS", destination: "ENTC" },
+    { pilot: "Titanocs", model: "Airbus A321", origin: "DAAG", destination: "LPMT" },
+    { pilot: "FabianoEgidio", model: "Airbus A330", origin: "SBCG", destination: "SBMA" },
+    { pilot: "outroPiloto", model: "Douglas MD-11", origin: "OMDM", destination: "SBCP" },
+  ]);
+  assert.equal(network.airportReview(route("UUWW", "ENTC"), "Airbus A380").code, null);
+  // Mitiga também é restrito e não teve A380 nesta lista: a outra ponta continua barrando.
+  assert.equal(network.airportReview(route("HLLM", "ENTC"), "Airbus A380").airport, "HLLM");
+  assert.equal(network.airportRule("ENTC").proven, "F");
+  assert.equal(network.airportReview(route("LPMT", "LPPT"), "Airbus A321").code, null);
+  assert.equal(network.airportReview(route("LPMT", "LPPT"), "Douglas MD-11").code, "D");
+  assert.equal(network.airportReview(route("SBMA", "SBRF"), "Douglas MD-11").code, null);
+  assert.equal(network.airportReview(route("SBMA", "SBRF"), "Airbus A380").code, "F");
+  // Voo de quem não é piloto de referência não libera nada.
+  assert.equal(network.airportReview(route("OMDM", "SBCP"), "Douglas MD-11").code, "D");
+  assert.equal(network.airportReview(route("SBSP", "LTAI"), "Douglas MD-11").code, "D");
+  network.setFlown([]);
+});
+
 test("link compartilhado preserva o traslado e rejeita trechos inválidos ou desconexos", () => {
   const known = code => ["LTAI", "OTHH", "LEMD"].includes(code);
   const parse = (value, from = "LTAI", to = "OTHH") =>

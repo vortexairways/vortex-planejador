@@ -79,17 +79,59 @@ const VortexNetwork = (() => {
     return [...found.values()].sort((a, b) => a.length - b.length);
   }
 
-  // C/D/E/F se referem à envergadura. Este cadastro só sinaliza os modelos revisados.
+  // C/D/E/F se referem à envergadura (código de referência do aeródromo). Modelo fora desta lista conta como
+  // 1 corredor ou menor (até C).
   const modelCodes = [
-    [/\b(?:A300|A310)\b/i, "D"], [/\bA330(?:neo)?\b/i, "E"], [/\bA350\b/i, "E"],
-    [/\bA380\b/i, "F"], [/\b(?:707|757|767)\b/i, "D"], [/\b(?:777|787)\b/i, "E"],
+    [/\b(?:A300|A310|A400M)\b/i, "D"], [/\bA330(?:neo)?\b/i, "E"], [/\bA3[45]0\b/i, "E"],
+    [/\bA380\b/i, "F"], [/\b747-8\b/i, "F"], [/\b747\b/i, "E"], [/\b(?:707|757|767)\b/i, "D"], [/\b(?:777|787)\b/i, "E"],
     [/\b(?:MD[ -]?11|DC[ -]?10)\b/i, "D"],
   ];
-  const congonhas = "https://aisweb.decea.mil.br/?codigo=SBSP&i=aerodromos";
+  const codeRank = { A: 1, B: 2, C: 3, D: 4, E: 5, F: 6 };
+  const codeOf = rank => Object.keys(codeRank).find(code => codeRank[code] === rank) || "X";
+  const modelCode = model => modelCodes.find(([pattern]) => pattern.test(model || ""))?.[1] || "C";
+  const aisweb = code => "https://aisweb.decea.mil.br/?codigo=" + code + "&i=aerodromos";
+  const ourAirports = code => "https://ourairports.com/airports/" + code + "/";
+  // Aeroportos restritos (pente fino de 29/11/2026): max é o maior código aceito; "X" é base militar, sem voo civil.
+  // A regra é o mínimo: o que os pilotos de referência já voaram num aeroporto fica liberado ali (pedido do Rafael,
+  // 29/11: "há aeroportos, como os que o Astro voa com o A380, em que é possível pousar na vida virtual").
+  const restrictedAirports = {
+    SBSP: { max: "C", name: "Congonhas", why: ["pista de 1.940 m, só voo nacional de 1 corredor", "1,940 m runway, domestic narrow-body flights only"], source: aisweb("SBSP") },
+    SBRJ: { max: "C", name: "Santos Dumont", why: ["pista de 1.323 m, só voo nacional de 1 corredor", "1,323 m runway, domestic narrow-body flights only"], source: aisweb("SBRJ") },
+    SBCP: { max: "C", name: "Campos dos Goytacazes", why: ["aeroporto regional", "regional airport"], source: aisweb("SBCP") },
+    SBMA: { max: "C", name: "Marabá", why: ["aeroporto regional", "regional airport"], source: aisweb("SBMA") },
+    LPMT: { max: "X", name: "Montijo", why: ["base aérea militar", "military air base"], source: ourAirports("LPMT") },
+    OMDM: { max: "X", name: "Al Minhad", why: ["base aérea militar", "military air base"], source: ourAirports("OMDM") },
+    ENTC: { max: "E", name: "Tromsø", why: ["não recebe A380", "no A380 operations"], source: ourAirports("ENTC") },
+    HLLM: { max: "E", name: "Mitiga", why: ["não recebe A380", "no A380 operations"], source: ourAirports("HLLM") },
+  };
+  const referencePilots = ["astronauta", "fabianoegidio", "titanocs"];
+  let flownCodes = new Map();
+  // Maior código já voado por um piloto de referência em cada aeroporto restrito (chegada ou partida).
+  function setFlown(flights = []) {
+    flownCodes = new Map();
+    for (const flight of flights || []) {
+      if (!referencePilots.includes(String(flight?.pilot || "").toLowerCase())) continue;
+      const rank = codeRank[modelCode(flight.model)];
+      for (const airport of [flight.origin, flight.destination]) {
+        if (restrictedAirports[airport] && rank > (flownCodes.get(airport) || 0)) flownCodes.set(airport, rank);
+      }
+    }
+  }
+  function airportRule(airport) {
+    const rule = restrictedAirports[airport];
+    if (!rule) return null;
+    const base = codeRank[rule.max] || 0;
+    const flown = flownCodes.get(airport) || 0;
+    return { airport, ...rule, limit: codeOf(Math.max(base, flown)), proven: flown > base ? codeOf(flown) : null };
+  }
+  // null: a rota não toca aeroporto restrito. code: o código do modelo quando ele passa do limite (avião barrado).
   function airportReview(route, model = "") {
-    if (route.origin !== "SBSP" && route.destination !== "SBSP") return null;
-    const code = modelCodes.find(([pattern]) => pattern.test(model))?.[1] || null;
-    return { code, source: congonhas };
+    const checks = [route.origin, route.destination].map(airportRule).filter(Boolean).map(rule => {
+      const code = model ? modelCode(model) : null;
+      return { ...rule, model: model || null, code: code && codeRank[code] > (codeRank[rule.limit] || 0) ? code : null };
+    });
+    // Sem avião barrado, devolve a ponta mais restrita (base militar primeiro).
+    return checks.find(check => check.code) || checks.sort((x, y) => (codeRank[x.limit] || 0) - (codeRank[y.limit] || 0))[0] || null;
   }
 
   function readSharedPlan(value, routes, from, to, knownAirport) {
@@ -111,5 +153,5 @@ const VortexNetwork = (() => {
     return legs;
   }
 
-  return { pathLabel, direct, ferried, returnOptions, newCircuits, airportReview, readSharedPlan };
+  return { pathLabel, direct, ferried, returnOptions, newCircuits, airportReview, airportRule, modelCode, setFlown, readSharedPlan };
 })();

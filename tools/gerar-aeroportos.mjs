@@ -52,9 +52,10 @@ const body = [...airports].sort(([a], [b]) => a.localeCompare(b))
   .map(([code, a]) => [code, a.lat, a.lon, a.name, a.city, a.country, a.continent].join("|")).join("\n");
 writeFileSync(new URL("../docs/aeroportos.js", import.meta.url),
   "// Coordenadas de OurAirports (ourairports.com/data, domínio público). Gerado por tools/gerar-aeroportos.mjs.\n" +
+  "// Completa o objeto airports de aeroportos-rede.js (a página carrega este arquivo só quando precisa).\n" +
   "// Código | Latitude | Longitude | Nome | Cidade | País (ISO) | Continente (SA, NA, EU, AS, AF, OC, AN)\n" +
-  "const airports = Object.fromEntries(" + JSON.stringify(body) + String.raw`.split("\n").map(line => {` + "\n" +
+  "Object.assign(airports, Object.fromEntries(" + JSON.stringify(body) + String.raw`.split("\n").map(line => {` + "\n" +
   '  const [code, lat, lon, name, city, country, continent] = line.split("|");\n' +
   "  return [code, { lat: Number(lat), lon: Number(lon), name, city, country, continent }];\n" +
-  "}));\n");
-console.log(airports.size + " aeroportos gravados.");
+  "})));\n");
+console.log(airports.size + " aeroportos gravados. Rode também tools/gerar-aeroportos-rede.mjs (arquivo pequeno da malha).");

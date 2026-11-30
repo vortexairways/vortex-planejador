@@ -19,7 +19,7 @@ const dataUrl = name => (full?.dataBase || "./") + name + "?t=" + Date.now();
 // só esta página, que sai sempre do site, consegue avisar. A versão vem na resposta que a ponte da própria extensão
 // devolve à página (window.postMessage, pedido "status"). Suba o número quando publicar uma versão que todos os
 // admins precisam ter (vortex-privado/DISTRIBUICAO.md); o teste da parte privada não deixa passar da publicada.
-const adminMinimum = "2.0.12";
+const adminMinimum = "2.0.21";
 let adminVersion = null;
 const olderThan = (version, minimum) => {
   const a = version.split(".").map(Number), b = minimum.split(".").map(Number);
@@ -133,6 +133,8 @@ function applyStaticTexts() {
 
 const airportName = code => airports[code]?.name || T("Coordenadas pendentes", "Coordinates pending");
 const placeName = code => airports[code]?.city || airportName(code);
+// "EFHK · Helsinki (Vantaa)" quando a cidade já tem parênteses; senão "LEMD (Madrid)" (pente fino de 29/11).
+const placeLabel = code => { const place = placeName(code); return place.includes("(") ? code + " · " + place : code + " (" + place + ")"; };
 
 // Distância ortodrômica (grande círculo) em milhas náuticas.
 function distance(from, to) {
@@ -193,10 +195,44 @@ const currentOrigin = () => state.plan.length ? state.plan.at(-1).destination : 
 // ---------- Mapa ----------
 
 const mapContainer = document.querySelector("#map");
-const map = window.L ? L.map(mapContainer, { minZoom: 1, maxZoom: 11, worldCopyJump: true }) : null;
+const map = window.L ? L.map(mapContainer, { minZoom: 1, maxZoom: 11, worldCopyJump: true, zoomSnap: 0.25 }) : null;
 const connections = map && L.layerGroup().addTo(map);
 const markers = map && L.layerGroup().addTo(map);
-const worldView = () => map?.fitBounds([[-55, -177], [69, 177]], { padding: [8, 8] });
+// Visão da rede (pente fino de 29/11): enquadra os aeroportos da malha, sem a faixa cinza do topo nem o oceano do sul.
+// Sem malha carregada (ou malha que dá a volta ao mundo), a visão mundial de antes.
+function worldView() {
+  if (!map) return;
+  worldMinZoom();
+  const points = routes.flatMap(route => [airports[route.origin], airports[route.destination]]).filter(Boolean)
+    .map(airport => [airport.lat, airport.lon]);
+  const box = points.length ? VortexFleetMap.bounds(points) : null;
+  if (!box || box[1][1] - box[0][1] > 300) return map.fitBounds([[-55, -177], [69, 177]], { padding: [8, 8] });
+  map.fitBounds(box, { padding: [26, 26], maxZoom: 6 });
+}
+// O mesmo cuidado do mapa da frota: afastar até o mundo repetir lado a lado não mostra nada a mais.
+function worldMinZoom() {
+  const width = map?.getSize().x;
+  if (!width) return;
+  map.options.minZoom = Math.max(1, Math.ceil(Math.log2(width / 256) * 4) / 4);
+  map.fire("zoomlevelschange");
+}
+
+// Celular (pente fino de 29/11, pesquisa do Codex): um dedo rola a página; dois dedos movem e aproximam o mapa.
+function cooperativeTouch(target, box) {
+  if (!target || !box || !L.Browser.mobile) return;
+  target.dragging.disable();
+  const hint = element("div", "map-hint");
+  hint.setAttribute("aria-hidden", "true");
+  box.append(hint);
+  let timer = null;
+  box.addEventListener("touchmove", event => {
+    if (event.touches.length !== 1) { hint.classList.remove("show"); return; }
+    hint.textContent = T("Use dois dedos para mover o mapa", "Use two fingers to move the map");
+    hint.classList.add("show");
+    clearTimeout(timer);
+    timer = setTimeout(() => hint.classList.remove("show"), 1300);
+  }, { passive: true });
+}
 
 if (map) {
   // Mapa do OpenStreetMap escurecido por filtro (classe efb-tiles), no estilo das telas de navegação de um EFB.
@@ -212,6 +248,8 @@ if (map) {
     mapContainer.classList.toggle("efb-very-far", map.getZoom() < 2);
   };
   map.on("zoomend", zoomClass);
+  map.on("resize", worldMinZoom);
+  cooperativeTouch(map, mapContainer);
   worldView();
   zoomClass();
 } else {
@@ -281,7 +319,7 @@ function routeColor(route, plane) {
     return status === "ok" ? efb.ok : status === "limite" ? efb.warn : status === "fora" ? efb.bad : efb.network;
   }
   const status = coverage.get(route)?.status;
-  return status === "pronta" ? efb.ok : status === "comprar" ? efb.bad : status ? efb.warn : efb.network;
+  return status === "pronta" ? efb.ok : status === "comprar" || status === "aeroporto" ? efb.bad : status ? efb.warn : efb.network;
 }
 
 function drawMap(listed) {
@@ -361,6 +399,7 @@ function drawMap(listed) {
 function frame(listed) {
   if (!map) return;
   const origin = currentOrigin();
+  if (!origin && !state.focus && !state.plan.length) return worldView();
   const shown = state.focus ? [state.focus] : state.plan.length ? state.plan : listed.map(item => item.route);
   const points = shown.filter(route => airports[route.origin] && airports[route.destination])
     .flatMap(route => arc(route.origin, route.destination));
@@ -395,6 +434,7 @@ if (fleetMap) {
   fleetMinZoom();
   fleetMap.fitBounds([[-55, -177], [69, 177]], { padding: [8, 8] });
   fleetMap.on("click", () => selectFlight(null));
+  fleetMap.on("zoomend moveend resize", () => requestAnimationFrame(declutterFleetLabels));
   // Mapa que muda de tamanho (página aberta numa janela pequena e depois maximizada, celular girado): o zoom mínimo
   // acompanha a largura, e o mapa se enquadra de novo na frota enquanto a pessoa não mexeu nele.
   fleetMap.on("resize", () => {
@@ -402,7 +442,11 @@ if (fleetMap) {
     if (fleet.length && (!fleetFramed || !fleetTouched)) { fleetFramed = true; fleetMapFit(); }
   });
   // Tocou, arrastou, deu zoom ou usou o teclado no mapa: daí em diante o enquadramento é da pessoa (até "Toda a frota").
-  for (const type of ["pointerdown", "touchstart", "keydown"]) fleetMapBox.addEventListener(type, () => { fleetTouched = true; }, { passive: true });
+  // No celular, um dedo só rola a página (cooperativeTouch): não conta como mexer no mapa.
+  fleetMapBox.addEventListener("pointerdown", event => { if (event.pointerType !== "touch" || !L.Browser.mobile) fleetTouched = true; }, { passive: true });
+  fleetMapBox.addEventListener("touchstart", event => { if (event.touches.length > 1 || !L.Browser.mobile) fleetTouched = true; }, { passive: true });
+  fleetMapBox.addEventListener("keydown", () => { fleetTouched = true; });
+  cooperativeTouch(fleetMap, fleetMapBox);
   // O Leaflet só percebe quando a janela muda de tamanho; a caixa do mapa também muda sem isso (a página termina de
   // montar, a versão dos admins move o mapa de lugar). Quem vigia é a própria caixa.
   if (typeof ResizeObserver === "function") new ResizeObserver(() => fleetMap.invalidateSize()).observe(fleetMapBox);
@@ -536,7 +580,8 @@ function paintFleetLegend() {
     item("sym hub", "Hub"),
     item("park-dot", T("Aviões no aeroporto (quantidade)", "Aircraft at the airport (count)")),
     item("park-dot busy", T("Em uso na sincronização", "In use at the sync")),
-    item("ln", T("Malha da Vortex", "Vortex network"), "--c:#5b8db8"),
+    item("ln", T("Malha: linha mais grossa, mais voos", "Network: thicker line, more flights"), "--c:#5b8db8;height:.32rem"),
+    item("ln dashed", T("Rota sem voo", "Route with no flights") + (flightsSince ? T(" desde ", " since ") + dayText(flightsSince) : ""), "--c:#5b8db8"),
     ...(liveState.enabled ? [
       item("live-dot air", T("Em voo", "In flight")),
       item("live-dot ground", T("Embarque ou táxi", "Boarding or taxi")),
@@ -574,10 +619,17 @@ function drawFleetMap() {
   }
   fleetLayers.routes.clearLayers();
   fleetLayers.parked.clearLayers();
+  // Pente fino de 29/11: a linha engrossa com os voos lidos no par (ida e volta somadas) e fica tracejada sem voo nenhum.
+  const flown = pairFlights();
   for (const pair of VortexFleetMap.pairs(routes, airports)) {
     const points = arc(pair.origin, pair.destination);
+    const count = flown.get([pair.origin, pair.destination].sort().join("-")) || 0;
+    const style = fleetLineStyle(count);
+    const info = pair.origin + " ⇄ " + pair.destination + " · " + (count ? plural(count, T("voo", "flight"), T("voos", "flights")) : T("sem voo", "no flights")) +
+      (flightsSince ? T(" desde ", " since ") + dayText(flightsSince) : "");
     for (const offset of offsets) {
-      L.polyline(shifted(points, offset), { color: efb.network, weight: 1.3, opacity: .5, interactive: false }).addTo(fleetLayers.routes);
+      L.polyline(shifted(points, offset), { color: efb.network, ...style, lineCap: "round" })
+        .bindTooltip(info, { className: "efb-tip", sticky: true }).addTo(fleetLayers.routes);
     }
   }
   const { groups } = VortexFleetMap.groups(fleet, airports);
@@ -585,6 +637,7 @@ function drawFleetMap() {
     const busy = group.inUse === group.planes.length ? " busy" : group.inUse ? " some-busy" : "";
     for (const offset of offsets) {
       const icon = element("div", "fleet-park" + (hubs.has(group.code) ? " hub" : "") + busy);
+      icon.dataset.count = String(group.planes.length);
       icon.append(element("i"), element("b", "", group.code), element("em", "", String(group.planes.length)));
       L.marker([group.lat, group.lon + offset], {
         icon: L.divIcon({ className: "fleet-park-icon", html: icon, iconSize: [0, 0] }), keyboard: false, zIndexOffset: 500,
@@ -593,6 +646,55 @@ function drawFleetMap() {
   }
   drawLive();
   if (!fleetFramed && groups.length) { fleetFramed = true; fleetMapFit(); }
+  requestAnimationFrame(declutterFleetLabels);
+}
+
+// Voos lidos por par de aeroportos, ida e volta somadas.
+function pairFlights() {
+  const counts = new Map();
+  for (const flight of flightLog) {
+    const key = [flight.origin, flight.destination].sort().join("-");
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return counts;
+}
+// Três espessuras (a pesquisa do Codex de 29/11 pede poucas, para nenhuma rota dominar) e tracejado fino sem voo.
+const fleetLineStyle = count => !count ? { weight: 1.1, opacity: .45, dashArray: "3 5" }
+  : count < 3 ? { weight: 1.6, opacity: .6 } : count < 10 ? { weight: 2.6, opacity: .72 } : { weight: 3.8, opacity: .85 };
+
+// Rótulos que se encostam (LPMT e LEMD, por exemplo): fica o do aeroporto com mais aviões; o outro some até o zoom
+// separar os dois. O rótulo que sairia pela direita do mapa (RJTT no celular) passa para o lado esquerdo do ponto.
+function declutterFleetLabels() {
+  if (!fleetMap || !fleetMapBox) return;
+  const box = fleetMapBox.getBoundingClientRect();
+  if (!box.width) return;
+  const parks = [...fleetMapBox.querySelectorAll(".fleet-park")];
+  const taken = [];
+  for (const park of parks) {
+    park.classList.remove("quiet", "flip");
+    const dot = park.querySelector("i")?.getBoundingClientRect();
+    if (!dot || dot.right < box.left || dot.left > box.right || dot.bottom < box.top || dot.top > box.bottom) continue;
+    taken.push({ park, rect: dot });
+    const count = park.querySelector("em")?.getBoundingClientRect();
+    if (count) taken.push({ park, rect: count });
+  }
+  const visible = new Set(taken.map(item => item.park));
+  const order = parks.filter(park => visible.has(park))
+    .sort((a, b) => Number(b.dataset.count) - Number(a.dataset.count) || b.classList.contains("hub") - a.classList.contains("hub"));
+  const clash = (rect, park) => rect.right > box.right - 2 || rect.left < box.left + 2 ||
+    taken.some(item => item.park !== park && rect.left < item.rect.right && rect.right > item.rect.left &&
+      rect.top < item.rect.bottom && rect.bottom > item.rect.top);
+  for (const park of order) {
+    const label = park.querySelector("b");
+    if (!label) continue;
+    let rect = label.getBoundingClientRect();
+    if (clash(rect, park)) {
+      park.classList.add("flip");
+      rect = label.getBoundingClientRect();
+      if (clash(rect, park)) { park.classList.remove("flip"); park.classList.add("quiet"); continue; }
+    }
+    taken.push({ park, rect });
+  }
 }
 
 function liveIcon(flight) {
@@ -778,15 +880,22 @@ function reachTag(plane, miles) {
     (performance && status !== "ok" ? T(" · máx. ≈ ", " · max ≈ ") + number.format(performance.range) + " nm" : ""));
 }
 
+// Aviso de aeroporto restrito (malha.js). Com avião escolhido, só aparece quando ele passa do limite do aeroporto.
+const airportPlace = review => review.name + " (" + review.airport + ")";
+function airportLimitText(review) {
+  const why = T(review.why[0], review.why[1]);
+  if (review.limit === "X") return T(why + ", sem voo civil", why + ", no civil flights");
+  if (review.proven) return T(why + "; liberado até código " + review.limit + " pelos voos já feitos", why + "; cleared up to code " + review.limit + " by flights already flown");
+  return T("aceita até código " + review.limit + " (" + why + ")", "takes up to code " + review.limit + " (" + why + ")");
+}
 function airportWarning(route, model) {
   const review = VortexNetwork.airportReview(route, model);
-  if (!review) return null;
-  const warning = element("span", "tag warn airport-review", review.code
-    ? T("⚠ Congonhas (SBSP): " + model + " tem código " + review.code + ", acima do 4C para operação regular. ",
-      "⚠ Congonhas (SBSP): " + model + " has code " + review.code + ", above 4C for regular operations. ")
-    : T("⚠ Congonhas (SBSP): verificar pista e compatibilidade. ",
-      "⚠ Congonhas (SBSP): check runway and compatibility. "));
-  const source = element("a", "", "DECEA");
+  // Sem avião escolhido, aeroporto já liberado até o código F (o maior) não tem o que avisar.
+  if (!review || (model && !review.code) || (!model && review.limit === "F")) return null;
+  const warning = element("span", "tag warn airport-review", "⚠ " + airportPlace(review) + ": " + (review.code
+    ? T(model + " (código " + review.code + ") não opera aqui; ", model + " (code " + review.code + ") does not operate here; ")
+    : "") + airportLimitText(review) + ". ");
+  const source = element("a", "", review.source.includes("aisweb") ? "DECEA" : "OurAirports");
   source.href = review.source;
   source.target = "_blank";
   source.rel = "noopener noreferrer";
@@ -924,10 +1033,12 @@ function routeRow({ route, miles }) {
   }
   const status = coverage.get(route)?.status;
   if (!plane && status === "comprar") tags.append(element("span", "tag bad", T("Frota sem alcance para este trecho", "Leg beyond fleet range")));
+  if (!plane && status === "aeroporto") tags.append(element("span", "tag bad", T("Aeroporto não comporta os aviões com alcance", "Airport can't take the aircraft in range")));
   appendAirportWarning(row, route, plane?.model);
   const actions = element("div", "plan-actions share-action");
-  actions.append(returnButton(route, plane), button(T("Comparar carga", "Compare load"), "secondary small", () => openLoad(route, plane)),
-    button(T("Compartilhar voo", "Share flight"), "secondary small", () => openShare([route], plane)));
+  actions.append(...[returnButton(route, plane), simbriefAnchor(route, plane || coverage.get(route)?.here[0] || null),
+    button(T("Comparar carga", "Compare load"), "secondary small", () => openLoad(route, plane)),
+    button(T("Compartilhar voo", "Share flight"), "secondary small", () => openShare([route], plane))].filter(Boolean));
   row.append(actions);
   return row;
 }
@@ -1025,10 +1136,35 @@ function render(moveMap = true) {
       : T("Nenhuma aeronave da Vortex está em " + origin + " neste levantamento.", "No Vortex aircraft is at " + origin + " in this sync.")));
   }
   renderPlan();
+  const opened = paintWorldToggle();
   drawMap(listed);
-  if (moveMap) frame(listed);
+  if (moveMap || opened) frame(listed);
   renderSuggestions();
 }
+
+// Celular (pente fino de 29/11, item 17): a rede inteira já aparece no mapa da frota, no topo. O mapa mundial fica
+// recolhido até a pessoa escolher uma origem, um avião, uma rota ("Ver no mapa") ou tocar em "Mostrar mapa".
+const narrowScreen = window.matchMedia?.("(max-width: 760px)");
+let worldOpen = false, worldWasClosed = false;
+function paintWorldToggle() {
+  const card = worldMapCard();
+  const toggle = document.querySelector("#map-toggle");
+  if (!card || !toggle) return false;
+  const chosen = Boolean(state.origin || state.prefix || state.plan.length || state.focus);
+  const compact = Boolean(narrowScreen?.matches) && !chosen;
+  const closed = compact && !worldOpen;
+  card.classList.toggle("map-closed", closed);
+  toggle.hidden = !compact;
+  toggle.textContent = closed ? T("Mostrar mapa", "Show map") : T("Esconder mapa", "Hide map");
+  toggle.setAttribute("aria-expanded", String(!closed));
+  const opened = worldWasClosed && !closed;
+  worldWasClosed = closed;
+  // O mapa estava sem tamanho enquanto recolhido: o Leaflet precisa medir de novo antes de enquadrar.
+  if (opened) map?.invalidateSize();
+  return opened;
+}
+document.querySelector("#map-toggle")?.addEventListener("click", () => { worldOpen = !worldOpen; render(false); });
+narrowScreen?.addEventListener?.("change", () => render(false));
 
 // ---------- Ações ----------
 
@@ -1069,6 +1205,32 @@ routeTab.addEventListener("click", () => { state.tab = "routes"; render(false); 
 fleetTab.addEventListener("click", () => { state.tab = "fleet"; render(false); });
 document.querySelector("#world").addEventListener("click", worldView);
 document.querySelector("#reset").addEventListener("click", reset);
+
+// Menu de seções fixo no topo, numa linha (pente fino de 29/11, item 19): marca a seção que está na tela e rola o
+// menu de lado para o item dela aparecer.
+(() => {
+  const nav = document.querySelector(".section-nav");
+  if (!nav || typeof IntersectionObserver !== "function") return;
+  const links = [...nav.querySelectorAll("a[href^='#']:not(.nav-top)")];
+  const targets = links.map(link => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+  const visible = new Map();
+  const mark = () => {
+    const current = targets.filter(target => visible.get(target) && !target.closest("[hidden]"))
+      .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
+    for (const link of links) {
+      const on = Boolean(current) && link.getAttribute("href") === "#" + current.id;
+      if (on) link.setAttribute("aria-current", "location"); else link.removeAttribute("aria-current");
+      if (on && (link.offsetLeft < nav.scrollLeft || link.offsetLeft + link.offsetWidth > nav.scrollLeft + nav.clientWidth)) {
+        nav.scrollTo({ left: Math.max(0, link.offsetLeft - 24), behavior: "smooth" });
+      }
+    }
+  };
+  const watcher = new IntersectionObserver(entries => {
+    for (const entry of entries) visible.set(entry.target, entry.isIntersecting);
+    mark();
+  }, { rootMargin: "-56px 0px -55% 0px" });
+  for (const target of targets) watcher.observe(target);
+})();
 
 // ---------- Aeronaves fora da rede ----------
 
@@ -1173,7 +1335,7 @@ function renderAlerts() {
     }
     for (const option of options) {
       const line = element("div", "ferry");
-      line.append(element("span", "", T("Traslado para ", "Ferry to ") + option.code + " (" + placeName(option.code) + ") · " +
+      line.append(element("span", "", T("Traslado para ", "Ferry to ") + placeLabel(option.code) + " · " +
         nm(option.miles) + (option.minutes ? " · " + blockLabel(option.miles, plane, plane.airport, option.code) : "") + " · " +
         (option.needed.length ? option.needed.length + (option.needed.length > 1 ? T(" rotas sem aeronave livre ali", " routes with no free aircraft there")
           : T(" rota sem aeronave livre ali", " route with no free aircraft there"))
@@ -1387,7 +1549,7 @@ function renderSuggestions() {
       rows.push(more);
     }
   } else if (ideas.view === "pilotos") {
-    const order = { pronta: 0, reposicionar: 1, indisponivel: 2, comprar: 3 };
+    const order = { pronta: 0, reposicionar: 1, indisponivel: 2, comprar: 3, aeroporto: 4 };
     const waiting = routeScopes.filter(item => !pairs.has(item.route.origin + "-" + item.route.destination) && scopeMatches(item.scope))
       .map(item => ({ ...item, cover: coverage.get(item.route) }))
       .sort((a, b) => order[a.cover.status] - order[b.cover.status] || (b.cover.miles ?? 0) - (a.cover.miles ?? 0));
@@ -1460,18 +1622,29 @@ for (const tabButton of document.querySelectorAll("#idea-tabs button")) {
 // reposicionar: há aeronave capaz livre, mas não na origem · pronta: há aeronave capaz livre na origem.
 // Quarta revisão do Codex: capaz = alcance E aeroportos liberados para o modelo (a mesma regra do canFly); avião
 // reservado não conta como livre.
+// aeroporto (pente fino de 29/11): nenhum avião que caiba nos aeroportos da rota alcança a distância; comprar não
+// resolve, é preciso trocar a rota.
 function routeCoverage(route) {
   const miles = distance(route.origin, route.destination);
-  const capable = fleet.filter(plane => ["ok", "limite"].includes(reach(plane, miles)) && airportAllows(plane, route));
+  const inRange = fleet.filter(plane => rangeAllows(plane, miles));
+  const capable = inRange.filter(plane => airportAllows(plane, route));
+  const blocked = inRange.filter(plane => !airportAllows(plane, route));
   const free = capable.filter(plane => !unavailable(plane) && !reservationOf(plane.prefix));
   const here = free.filter(plane => plane.airport === route.origin);
-  const status = !capable.length ? "comprar" : !free.length ? "indisponivel" : !here.length ? "reposicionar" : "pronta";
-  // Modelos que alcançam a rota, ordenados pelo alcance e pelo nome.
-  const options = miles === null ? [] : aircraftCatalog.filter(item => item.range >= miles).sort((a, b) => a.range - b.range || a.name.localeCompare(b.name));
-  return { route, miles, capable, free, here, status, options };
+  // Modelos do PilOps que alcançam a rota e cabem nos aeroportos dela, ordenados pelo alcance e pelo nome.
+  const reaching = miles === null ? [] : aircraftCatalog.filter(item => item.range >= miles);
+  const options = reaching.filter(item => !VortexNetwork.airportReview(route, item.name)?.code)
+    .sort((a, b) => a.range - b.range || a.name.localeCompare(b.name));
+  const status = capable.length ? (!free.length ? "indisponivel" : !here.length ? "reposicionar" : "pronta")
+    : reaching.length && !options.length ? "aeroporto" : "comprar";
+  return { route, miles, capable, blocked, free, here, status, options };
 }
 
+// Aeroportos restritos de uma rota, para explicar o status "aeroporto".
+const restrictedEnds = route => [route.origin, route.destination].map(VortexNetwork.airportRule).filter(Boolean);
+
 const coverageText = () => ({
+  aeroporto: [T("Aeroporto não comporta", "Airport can't take it"), "bad"],
   comprar: [T("Precisa comprar", "Needs a purchase"), "bad"],
   indisponivel: [T("Só com aeronave indisponível", "Only with an unavailable aircraft"), "warn"],
   reposicionar: [T("Reposicionar aeronave", "Reposition an aircraft"), "warn"],
@@ -1479,10 +1652,12 @@ const coverageText = () => ({
 });
 
 function renderCoverage() {
-  const order = { comprar: 0, indisponivel: 1, reposicionar: 2, pronta: 3 };
+  const order = { aeroporto: 0, comprar: 1, indisponivel: 2, reposicionar: 3, pronta: 4 };
   const items = [...coverage.values()].sort((a, b) => order[a.status] - order[b.status] || (b.miles ?? 0) - (a.miles ?? 0));
   const counts = items.reduce((acc, item) => (acc[item.status] = (acc[item.status] || 0) + 1, acc), {});
   document.querySelector("#coverage-summary").textContent = [
+    counts.aeroporto && counts.aeroporto + (counts.aeroporto > 1 ? T(" rotas não cabem no aeroporto: precisam ser trocadas", " routes do not fit the airport: they need to be replaced")
+      : T(" rota não cabe no aeroporto: precisa ser trocada", " route does not fit the airport: it needs to be replaced")),
     counts.comprar && counts.comprar + (counts.comprar > 1 ? T(" rotas precisam de aeronave que a frota não tem", " routes need an aircraft the fleet does not have")
       : T(" rota precisa de aeronave que a frota não tem", " route needs an aircraft the fleet does not have")),
     counts.indisponivel && counts.indisponivel + T(" só com aeronave em uso ou manutenção", " only with an aircraft in use or in maintenance"),
@@ -1504,11 +1679,19 @@ function renderCoverage() {
     row.append(head, element("span", "meta", item.route.code + " · " + nm(item.miles)));
     const models = list => [...new Set(list.map(plane => plane.model))].join(", ");
     let detail;
-    if (item.status === "comprar") {
+    if (item.status === "aeroporto") {
+      const ends = restrictedEnds(item.route);
+      detail = T("Os aviões que fazem " + nm(item.miles) + " não cabem nos aeroportos desta rota. ", "The aircraft that can fly " + nm(item.miles) + " do not fit this route's airports. ") +
+        ends.map(rule => airportPlace(rule) + ": " + airportLimitText(rule)).join("; ") +
+        T(". Comprar avião não resolve: troque a rota por uma que caiba no aeroporto.", ". Buying an aircraft won't help: replace it with a route that fits the airport.") +
+        (item.blocked.length ? T(" Na frota, alcançam mas não operam aqui: ", " In the fleet, in range but not allowed here: ") + models(item.blocked) + "." : "");
+    } else if (item.status === "comprar") {
       const models = item.options.slice(0, 5).map(option => option.name);
       detail = models.length
-        ? T("Nenhum modelo da frota tem esse alcance. No PilOps, alcançam: ", "No model in the fleet has that range. On PilOps, these can make it: ") +
-          models.join(", ") + (item.options.length > 5 ? T(" e mais ", " and ") + (item.options.length - 5) + T(" modelos", " more models") : "") + "."
+        ? T("Nenhum modelo da frota pode fazer esta rota. No PilOps, alcançam e cabem nos aeroportos: ", "No model in the fleet can fly this route. On PilOps, these have the range and fit the airports: ") +
+          models.join(", ") + (item.options.length > 5 ? T(" e mais ", " and ") + (item.options.length - 5) + T(" modelos", " more models") : "") + "." +
+          (item.blocked.length ? T(" Os da frota que alcançam (", " The fleet aircraft in range (") + [...new Set(item.blocked.map(plane => plane.model))].join(", ") +
+            T(") não operam nos aeroportos desta rota.", ") are not allowed at this route's airports.") : "")
         : T("Nenhum modelo do catálogo do PilOps tem esse alcance sem escala.", "No model in the PilOps catalogue has that range non-stop.");
     } else if (item.status === "indisponivel") {
       detail = T("Alcançam, mas estão indisponíveis agora: ", "They can make it, but are unavailable now: ") +
@@ -1521,7 +1704,7 @@ function renderCoverage() {
     }
     row.append(element("span", "meta", detail));
     const reference = item.here[0] || item.free[0] || item.capable[0];
-    appendAirportWarning(row, item.route, reference?.model);
+    if (item.status !== "aeroporto") appendAirportWarning(row, item.route, reference?.model);
     const actions = element("div", "plan-actions share-action");
     actions.append(returnButton(item.route, selectedPlane()));
     row.append(actions);
@@ -1628,8 +1811,13 @@ simulationForm.addEventListener("submit", event => {
   const origin = document.querySelector("#simulation-origin").value.trim().toUpperCase();
   const destination = document.querySelector("#simulation-destination").value.trim().toUpperCase();
   simulatedRoute = { origin, destination };
-  renderSimulation();
+  if (Object.hasOwn(airports, origin) && Object.hasOwn(airports, destination)) return renderSimulation();
+  // Aeroporto fora da malha: busca o cadastro mundial (item 21 do pente fino) e confere de novo.
+  document.querySelector("#simulation-status").textContent = T("Buscando o cadastro mundial de aeroportos…", "Loading the world airport list…");
+  loadAllAirports().then(renderSimulation, renderSimulation);
 });
+// Quem começa a digitar no simulador já recebe o cadastro mundial, para a conferência não esperar.
+simulationForm.addEventListener("focusin", () => { loadAllAirports().catch(() => {}); }, { once: true });
 simulationForm.addEventListener("input", () => {
   if (!simulatedRoute) return;
   simulatedRoute = null;
@@ -1916,6 +2104,13 @@ async function syncStands() {
   }
 }
 document.querySelector("#owner-sync").addEventListener("click", () => { void (full ? full.sync() : syncStands()); });
+// Pente fino de 29/11: o botão do dono só aparece para quem tem a extensão do Dono (a Admin leva o botão para o topo
+// dela). Para instalar a extensão do zero, o endereço com ?dono mostra o botão.
+if (!full) {
+  const showOwnerSync = () => { const box = document.querySelector(".owner-sync"); if (box) box.hidden = false; };
+  if (new URLSearchParams(location.search).has("dono")) showOwnerSync();
+  else askStandsExtension({ type: "ping" }, 2500).then(showOwnerSync, () => {});
+}
 
 function chooseLoadPlane(plane) {
   loadInput("plane").value = plane.prefix;
@@ -2135,7 +2330,6 @@ function pilotStats() {
 const rankingColumns = () => [
   ["name", T("Piloto", "Pilot")],
   ["cycleFlights", T("Voos na janela de 30 dias*", "Flights in the 30-day window*")],
-  ["cycleDays", T("Prazo da janela", "Window deadline")],
   ["companyMinutes", T("Horas na Vortex (total)", "Hours at Vortex (total)")],
   ["flights", T("Voos lidos*", "Flights read*")],
   ["minutes", T("Horas nos voos lidos*", "Hours in flights read*")],
@@ -2153,7 +2347,6 @@ function renderRanking() {
   renderActivity(window, cycleCounts);
   const rows = pilotStats().map(row => ({ ...row,
     cycleFlights: row.member && window?.active ? cycleCounts.get(row.name) || 0 : null,
-    cycleDays: row.member && window?.active ? window.daysRemaining : null,
   })).sort((a, b) => {
     const [x, y] = [a[ranking.key], b[ranking.key]];
     const result = typeof x === "string" || typeof y === "string"
@@ -2162,7 +2355,8 @@ function renderRanking() {
     return (ranking.desc ? -result : result) || (b.companyMinutes ?? -1) - (a.companyMinutes ?? -1);
   });
   const head = element("tr");
-  for (const [key, title] of rankingColumns()) {
+  const columns = rankingColumns();
+  for (const [key, title] of columns) {
     const th = element("th");
     th.setAttribute("scope", "col");
     th.setAttribute("aria-sort", ranking.key === key ? (ranking.desc ? "descending" : "ascending") : "none");
@@ -2175,29 +2369,39 @@ function renderRanking() {
   const body = rows.map((row, index) => {
     const tr = element("tr", row.member ? "" : "former");
     const name = element("td");
-    name.append(element("span", "rank", String(index + 1)), element("strong", "", "@" + row.name));
+    const pilotButton = button("@" + row.name, "pilot-link", () => openPilot(row.name));
+    pilotButton.setAttribute("aria-haspopup", "dialog");
+    pilotButton.title = T("Ver o cartão do piloto", "Open the pilot card");
+    name.append(element("span", "rank", String(index + 1)), pilotButton);
     if (row.role) name.append(element("span", "tag neutral", row.role));
+    const patente = rankTag(row.companyMinutes);
+    if (patente) name.append(patente);
+    const chips = badgeChips(row.name);
+    if (chips) name.append(chips);
     if (!row.member) name.append(element("span", "tag warn", T("fora do painel", "not on the roster")));
     const activityCell = element("td", row.cycleFlights === 0 ? "activity-zero" : "");
-    const deadlineCell = element("td", row.cycleFlights === 0 ? "activity-zero" : "");
-    if (row.cycleFlights === null) {
-      activityCell.textContent = "—";
-      deadlineCell.textContent = "—";
-    } else {
-      activityCell.append(element("strong", "", number.format(row.cycleFlights)), element("span", "tag " + (row.cycleFlights ? "ok" : "bad"),
-        row.cycleFlights ? T("Ativo na janela", "Active this window") : T("Nenhum voo registrado", "No flights recorded")));
-      deadlineCell.append(element("strong", "", row.cycleDays + T(" dias restantes", " days left")),
-        element("span", "meta", T("até ", "by ") + dayText(window.end)));
-    }
-    tr.append(name, activityCell, deadlineCell,
+    if (row.cycleFlights === null) activityCell.textContent = "—";
+    else activityCell.append(element("strong", "", number.format(row.cycleFlights)), element("span", "tag " + (row.cycleFlights ? "ok" : "bad"),
+      row.cycleFlights ? T("Ativo na janela", "Active this window") : T("Nenhum voo registrado", "No flights recorded")));
+    tr.append(name, activityCell,
       element("td", "", row.companyMinutes === null ? "—" : hoursText(row.companyMinutes)),
       element("td", "", number.format(row.flights)),
       element("td", "", row.flights ? hoursText(row.minutes) : "—"),
       element("td", "", row.flights ? nm(row.nm) : "—"),
       element("td", "", row.flights ? String(row.vtxCount) : "—"),
       element("td", "", dayText(row.last)));
+    // No celular a coluna da ordem pode ficar fora da tela: o valor dela aparece também embaixo do nome.
+    const keyIndex = columns.findIndex(([key]) => key === ranking.key);
+    if (keyIndex > 0) {
+      const cell = tr.children[keyIndex];
+      name.append(element("span", "rank-key", columns[keyIndex][1].replace("*", "") + ": " + (cell.querySelector("strong") ?? cell).textContent));
+    }
     return tr;
   });
+  const sortTitle = columns.find(([key]) => key === ranking.key)?.[1].replace("*", "") ?? "";
+  document.querySelector("#ranking-order").textContent = T("Ordem: " + sortTitle + (ranking.key === "name" ? "" : ranking.desc ? ", do maior para o menor" : ", do menor para o maior") +
+    ". Toque no título de uma coluna para mudar.", "Order: " + sortTitle + (ranking.key === "name" ? "" : ranking.desc ? ", highest first" : ", lowest first") +
+    ". Tap a column title to change it.");
   const thead = element("thead");
   thead.append(head);
   const tbody = element("tbody");
@@ -2221,21 +2425,6 @@ function renderRanking() {
     ? T(" Cadastro de pilotos lido em ", " Pilot roster read on ") + pilotsStamp + T(" (Brasília).", " (Brasília time).")
     : T(" Data da leitura do cadastro de pilotos indisponível.", " Pilot roster read time unavailable.")));
 
-  const pairs = new Map();
-  for (const flight of flightLog) {
-    const key = flight.origin + " → " + flight.destination;
-    const item = pairs.get(key) || { key, count: 0, pilots: new Set(), nm: flight.nm };
-    item.count++;
-    item.pilots.add(flight.pilot);
-    pairs.set(key, item);
-  }
-  const top = [...pairs.values()].sort((a, b) => b.count - a.count || b.nm - a.nm).slice(0, 5);
-  document.querySelector("#top-routes").replaceChildren(...(top.length ? top.map(item => {
-    const li = element("li");
-    li.append(element("strong", "", item.key), element("span", "meta",
-      item.count + (item.count > 1 ? T(" voos", " flights") : T(" voo", " flight")) + " · " + nm(item.nm) + " · " + [...item.pilots].map(p => "@" + p).join(", ")));
-    return li;
-  }) : [element("li", "meta", T("Nenhum voo lido ainda.", "No flights read yet."))]));
 }
 
 function renderActivity(window, counts) {
@@ -2264,6 +2453,24 @@ function renderActivity(window, counts) {
     "Independent of the weekly challenge: counts completed flights read from the company history in this window. Red only at zero; one recorded flight clears the alert. Counts reset automatically every 30 days. Finishing the window with zero may lead to removal at the administration’s discretion. Data is partial and depends on sync; verify the history and join date before deciding.");
 }
 
+// Pente fino de 29/11, item 21: a página abre com os aeroportos da malha (aeroportos-rede.js, 3 KB) e só busca o
+// cadastro mundial (aeroportos.js, 250 KB comprimido) quando precisa: versão dos admins, link compartilhado, simulador
+// de rota ou aeroporto dos dados que não está no arquivo pequeno.
+let allAirports = null;
+function loadAllAirports() {
+  allAirports ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "./aeroportos.js?v=4";
+    script.onload = () => resolve(true);
+    script.onerror = () => { allAirports = null; script.remove(); reject(new Error("aeroportos.js")); };
+    document.head.append(script);
+  });
+  return allAirports;
+}
+const missingAirports = () => [...hubs, ...fleet.flatMap(plane => [plane.airport, plane.base]),
+  ...routes.flatMap(route => [route.origin, route.destination]), ...flightLog.flatMap(flight => [flight.origin, flight.destination])]
+  .some(code => code && !Object.hasOwn(airports, code));
+
 async function start() {
   applyStaticTexts();
   try { localStorage.removeItem("vortex-simbrief-v1"); } catch { /* Limpa a integração descontinuada sem afetar a página. */ }
@@ -2286,16 +2493,24 @@ async function start() {
   hubs = new Set(data.hubs);
   pilots = data.pilots || [];
   flightLog = data.flights || [];
+  VortexNetwork.setFlown(flightLog);
   flightsSince = data.flightsSince || null;
   capturedAt = data.capturedAt || null;
   pilotsCapturedAt = data.pilotsCapturedAt || null;
   revenueMonitor = data.revenueMonitor || { readCount: 0, groups: [] };
   fuelStats = data.fuelStats || { routes: [], models: [] };
   profitRanking = data.profitRanking || { readCount: 0, routes: [] };
+  if (full || missingAirports() || new URLSearchParams(location.search).has("legs")) {
+    try { await loadAllAirports(); } catch { /* Sem o cadastro mundial, valem os aeroportos da malha. */ }
+  }
   try {
     const response = await fetch(dataUrl("operacao.json"), { cache: "no-store" });
     if (response.ok) operationConfig = VortexOperation.read(await response.json(), routes);
   } catch { /* A operação é opcional; mapa, frota e demais seções continuam disponíveis. */ }
+  try {
+    const response = await fetch(dataUrl("evento.json"), { cache: "no-store" });
+    if (response.ok) eventConfig = await response.json();
+  } catch { /* Sem voo em grupo marcado, o quadro fica escondido. */ }
   try {
     const response = await fetch(dataUrl("atividade.json"), { cache: "no-store" });
     if (response.ok) activityConfig = VortexActivity.read(await response.json());
@@ -2311,7 +2526,7 @@ async function start() {
 
   document.querySelector("#total-fleet").textContent = fleet.length;
   document.querySelector("#total-routes").textContent = routes.length;
-  document.querySelector("#total-hubs").textContent = hubs.size;
+  document.querySelector("#total-hubs").textContent = [...hubs].filter(code => routes.some(route => route.origin === code || route.destination === code)).length;
   const shared = new URLSearchParams(location.search);
   const from = shared.get("from"), to = shared.get("to");
   const sharedPlan = VortexNetwork.readSharedPlan(shared.get("legs"), routes, from, to, code => Object.hasOwn(airports, code));
@@ -2385,6 +2600,7 @@ function paintAll() {
       (unavailable(plane) ? " (" + statusLabel(plane.status).toLowerCase() + ")" : ""), plane.prefix));
   }
   circuits = findCircuits();
+  computeCommunity();
   render(false);
   renderCoverage();
   renderAlerts();
@@ -2394,6 +2610,9 @@ function paintAll() {
   renderRouteBoard();
   renderOperation();
   renderWeeklyRanking();
+  renderGroupEvent();
+  renderRecap();
+  renderRanksLegend();
   renderSimulation();
   renderStandsStatus();
   renderLoadSelectors();
@@ -2427,7 +2646,7 @@ const referenceDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America
   .format(capturedAt ? new Date(capturedAt) : new Date());
 const agoText = days => days <= 0 ? T("hoje", "today") : days === 1 ? T("ontem", "yesterday")
   : T("há " + days + " dias", days + " days ago");
-const where = code => code + " (" + placeName(code) + ")";
+const where = placeLabel;
 const plural = (count, one, many) => count + " " + (count === 1 ? one : many);
 const flyableFrom = (plane, code) => routes.filter(route => route.origin === code && canFly(plane, route.origin, route.destination));
 const legText = route => route.code + " " + route.origin + " → " + route.destination;
@@ -2751,6 +2970,8 @@ function revenueRow(group) {
     T(" voos comparáveis · último: ", " comparable flights · last: ") + dayText(group.lastDate)));
   return row;
 }
+const revenueShown = 5;
+let revenueOpen = false;
 function renderRevenue() {
   const list = document.querySelector("#revenue");
   if (!list) return;
@@ -2774,11 +2995,17 @@ function renderRevenue() {
   const order = { queda: 0, recuperada: 1, alta: 2, estavel: 3 };
   const rows = [...compared].sort((a, b) => order[a.state] - order[b.state] || a.change - b.change).map(revenueRow);
   if (!rows.length) rows.push(element("li", "meta", T("Aguardando dois voos comparáveis na mesma rota e modelo.", "Waiting for two comparable flights on the same route and aircraft model.")));
+  // Pente fino de 29/11: a lista mostra as 5 primeiras (quedas antes) e um botão para ver todas.
+  if (rows.length > revenueShown + 1 && !revenueOpen) {
+    const more = element("li", "more");
+    more.append(button(T("Ver todas (", "See all (") + rows.length + ")", "secondary small board-more", () => { revenueOpen = true; renderRevenue(); }));
+    rows.splice(revenueShown, rows.length, more);
+  }
   list.replaceChildren(...rows);
   const banner = document.querySelector("#revenue-alert");
   banner.replaceChildren(); banner.hidden = !drops.length;
-  if (drops.length) banner.append(button(T("⚠ Queda de 10% ou mais em ", "⚠ Drop of 10% or more on ") + drops.length +
-    T(" rota(s) — ver percentuais", " route(s) — see percentages"), "alert-link", () => document.querySelector("#revenue-card").scrollIntoView({ behavior: "smooth", block: "start" })));
+  if (drops.length) banner.append(button(T("⚠ Queda de 10% ou mais em ", "⚠ Drop of 10% or more on ") +
+    plural(drops.length, T("rota", "route"), T("rotas", "routes")) + T(" — ver percentuais", " — see percentages"), "alert-link", () => document.querySelector("#revenue-card").scrollIntoView({ behavior: "smooth", block: "start" })));
 }
 
 // ---------- Rotas em destaque (pedido do Rafael, 29/11/2026) ----------
@@ -2804,9 +3031,10 @@ function flightsByPair() {
   const pairs = new Map();
   for (const flight of flightLog) {
     const key = flight.origin + "-" + flight.destination;
-    if (!pairs.has(key)) pairs.set(key, { count: 0, last: null, models: new Set() });
+    if (!pairs.has(key)) pairs.set(key, { count: 0, last: null, models: new Set(), pilots: new Set() });
     const item = pairs.get(key);
     item.count += 1;
+    if (flight.pilot) item.pilots.add(flight.pilot);
     if (flight.date && (!item.last || flight.date > item.last)) item.last = flight.date;
     if (flight.model) item.models.add(flight.model);
   }
@@ -2817,9 +3045,20 @@ const boardCover = () => ({
   reposicionar: [T("Precisa levar um avião", "Needs an aircraft moved"), "warn"],
   indisponivel: [T("Avião indisponível", "Aircraft unavailable"), "warn"],
   comprar: [T("Nenhum avião alcança", "No aircraft in range"), "bad"],
+  aeroporto: [T("Aeroporto não comporta", "Airport can't take it"), "bad"],
+  revisao: [T("Rota em revisão", "Route under review"), "neutral"],
 });
-function boardRow(route, { rank = null, tag = null, lines = [], money = null, fresh = false, bar = null } = {}) {
-  const row = element("li", fresh ? "fresh" : "");
+// Pente fino de 29/11: rota cadastrada que não faz sentido voar (curta demais, base militar sem voo ou aeroporto que
+// não comporta os aviões com alcance) não vira convite em "Ainda sem voo"; vai para o fim, marcada "em revisão".
+function routeProblem(route, cover) {
+  if (cover.status === "aeroporto") return T("o aeroporto não comporta os aviões com alcance", "the airport can't take the aircraft in range");
+  if (Number.isFinite(cover.miles) && cover.miles < 50) return T("só " + nm(cover.miles) + " entre os aeroportos", "only " + nm(cover.miles) + " between the airports");
+  const closed = restrictedEnds(route).find(rule => rule.limit === "X");
+  if (closed) return airportPlace(closed) + T(" é ", " is a ") + T(closed.why[0], closed.why[1]);
+  return null;
+}
+function boardRow(route, { rank = null, tag = null, lines = [], money = null, fresh = false, review = false, bar = null } = {}) {
+  const row = element("li", fresh ? "fresh" : review ? "review" : "");
   const head = element("div", "row-head");
   const title = element("div", "board-title");
   if (rank) title.append(element("span", "board-rank", T(rank + "º", "#" + rank)));
@@ -2869,14 +3108,16 @@ function renderRouteBoard() {
   const modelsText = item => item && item.models.size ? [...item.models].sort().join(", ") : null;
   const since = flightsSince ? T(" desde ", " since ") + dayText(flightsSince) : "";
 
-  // Ainda sem voo: as de avião livre na origem primeiro.
-  const order = { pronta: 0, reposicionar: 1, indisponivel: 2, comprar: 3 };
+  // Ainda sem voo: as de avião livre na origem primeiro; as rotas em revisão no fim.
+  const order = { pronta: 0, reposicionar: 1, indisponivel: 2, comprar: 3, aeroporto: 4 };
   const fresh = registered.filter(route => !flown.has(route.origin + "-" + route.destination))
-    .map(route => ({ route, cover: coverage.get(route) ?? routeCoverage(route) }))
-    .sort((a, b) => order[a.cover.status] - order[b.cover.status] || (b.cover.miles ?? 0) - (a.cover.miles ?? 0));
-  const freshRows = fresh.map(({ route, cover }) => boardRow(route, { fresh: true, tag: boardCover()[cover.status],
+    .map(route => { const cover = coverage.get(route) ?? routeCoverage(route); return { route, cover, problem: routeProblem(route, cover) }; })
+    .sort((a, b) => Number(!!a.problem) - Number(!!b.problem) || order[a.cover.status] - order[b.cover.status] || (b.cover.miles ?? 0) - (a.cover.miles ?? 0));
+  const freshRows = fresh.map(({ route, cover, problem }) => boardRow(route, { fresh: !problem, review: !!problem,
+    tag: boardCover()[problem ? "revisao" : cover.status],
     lines: [route.code + " · " + nm(cover.miles) + " · " + scopeOf([route.origin, route.destination]).label,
-      cover.here.length ? T("Livre na origem: ", "Free at the origin: ") + cover.here.map(plane => plane.prefix).join(", ") : null],
+      problem ? T("Motivo: ", "Reason: ") + problem + "." :
+        cover.here.length ? T("Livre na origem: ", "Free at the origin: ") + cover.here.map(plane => plane.prefix).join(", ") : null],
     money: money?.estimate?.(route) ?? null }));
 
   // Mais rentáveis: a ordem da extensão dos admins (mesmo histórico, mais nova) ou a publicada.
@@ -2884,11 +3125,14 @@ function renderRouteBoard() {
   try { ranking = money?.ranking?.() ?? null; } catch { ranking = null; }
   if (!ranking?.routes?.length) ranking = profitRanking;
   const place = board.sort === "voo" ? "byFlight" : "byHour";
+  // Pente fino de 29/11: com 1 ou 2 voos pagos a ordem é fraca; essas rotas vão para o fim, sem posição e apagadas.
+  const solid = entry => (entry.item.count || 0) >= 3;
   const ranked = (ranking?.routes || []).map(item => ({ item, route: registered.find(route => route.origin === item.origin && route.destination === item.destination) }))
     .filter(entry => entry.route && Number.isInteger(entry.item[place]))
-    .sort((a, b) => a.item[place] - b.item[place]);
-  const profitRows = ranked.map(({ item, route }, index) => boardRow(route, { rank: index + 1,
-    tag: [plural(item.count, T("voo pago", "paid flight"), T("voos pagos", "paid flights")), item.count < 3 ? "warn" : "neutral"],
+    .sort((a, b) => Number(solid(b)) - Number(solid(a)) || a.item[place] - b.item[place]);
+  const profitRows = ranked.map(({ item, route }, index) => boardRow(route, { rank: solid({ item }) ? index + 1 : null, review: !solid({ item }),
+    tag: solid({ item }) ? [plural(item.count, T("voo pago", "paid flight"), T("voos pagos", "paid flights")), "neutral"]
+      : [T("amostra pequena · ", "small sample · ") + plural(item.count, T("voo pago", "paid flight"), T("voos pagos", "paid flights")), "warn"],
     lines: [[modelsText(flown.get(route.origin + "-" + route.destination)), item.lastDate ? T("último pago em ", "last paid on ") + dayText(item.lastDate) : null]
       .filter(Boolean).join(" · ")],
     money: money?.text(route) ?? null }));
@@ -2901,8 +3145,8 @@ function renderRouteBoard() {
     sorter.append(chip);
   }
   const profitHead = element("div", "board-note");
-  profitHead.append(sorter, element("p", "meta", T("Pela mediana dos últimos 10 voos pagos de cada rota, com qualquer avião. O site mostra só a ordem, sem valores.",
-    "By the median of each route's last 10 paid flights, with any aircraft. The site shows only the order, no values.")));
+  profitHead.append(sorter, element("p", "meta", T("Pela mediana dos últimos 10 voos pagos de cada rota, com qualquer avião. O site mostra só a ordem, sem valores. Rotas com menos de 3 voos pagos ficam no fim, sem posição.",
+    "By the median of each route's last 10 paid flights, with any aircraft. The site shows only the order, no values. Routes with fewer than 3 paid flights sit at the end, unranked.")));
 
   // Mais voadas: voos lidos (pagos e traslados) em cada rota cadastrada.
   const busy = registered.map(route => ({ route, item: flown.get(route.origin + "-" + route.destination) })).filter(entry => entry.item)
@@ -2911,7 +3155,8 @@ function renderRouteBoard() {
   const most = busy[0]?.item.count || 1;
   const flownRows = busy.map(({ route, item }, index) => boardRow(route, { rank: index + 1,
     tag: [plural(item.count, T("voo", "flight"), T("voos", "flights")), "neutral"], bar: item.count / most,
-    lines: [[modelsText(item), item.last ? T("último em ", "last on ") + dayText(item.last) : null].filter(Boolean).join(" · ")],
+    lines: [[modelsText(item), item.last ? T("último em ", "last on ") + dayText(item.last) : null].filter(Boolean).join(" · "),
+      item.pilots.size ? T("Pilotos: ", "Pilots: ") + [...item.pilots].sort((a, b) => a.localeCompare(b)).map(name => "@" + name).join(", ") : null],
     money: money?.text(route) ?? null }));
 
   let clickHint = null;
@@ -2921,6 +3166,7 @@ function renderRouteBoard() {
     ". " + (clickHint ?? "Clique numa rota para vê-la no mapa.") + (money ? " Valores em P$ só nesta versão dos admins." : ""),
     registered.length + " registered routes: " + (registered.length - fresh.length) + " already flown and " + fresh.length + " with no flight yet" + since +
     ". " + (clickHint ?? "Click a route to see it on the map.") + (money ? " P$ values only in this admin version." : ""));
+  renderDailyRoute(new Set(ranked.filter(solid).slice(0, 10).map(entry => pairKey(entry.route))));
   grid.replaceChildren(
     boardColumn("fresh", "fresh", T("Ainda sem voo", "Not flown yet"), fresh.length, freshRows,
       T("Todas as rotas cadastradas já tiveram voo.", "Every registered route has been flown.")),
@@ -2956,6 +3202,7 @@ function applyData(data) {
       !Number.isFinite(Date.parse(data.capturedAt)) || Date.parse(data.capturedAt) <= Date.parse(capturedAt)) return false;
   fleet = data.fleet; routes = data.routes; hubs = new Set(data.hubs);
   pilots = data.pilots || []; flightLog = data.flights || []; flightsSince = data.flightsSince || null;
+  VortexNetwork.setFlown(flightLog);
   capturedAt = data.capturedAt; pilotsCapturedAt = data.pilotsCapturedAt || null;
   revenueMonitor = data.revenueMonitor || { readCount: 0, groups: [] };
   fuelStats = data.fuelStats || { routes: [], models: [] };
@@ -2976,8 +3223,13 @@ function applyData(data) {
   if (operationConfig) operationConfig = VortexOperation.read(operationConfig, routes);
   document.querySelector("#total-fleet").textContent = fleet.length;
   document.querySelector("#total-routes").textContent = routes.length;
-  document.querySelector("#total-hubs").textContent = hubs.size;
+  document.querySelector("#total-hubs").textContent = [...hubs].filter(code => routes.some(route => route.origin === code || route.destination === code)).length;
   paintAll();
+  // Aeroporto novo na malha que o arquivo pequeno não tem: pinta de novo com o cadastro mundial.
+  if (missingAirports()) loadAllAirports().then(() => {
+    coverage = new Map(routes.map(route => [route, routeCoverage(route)]));
+    paintAll();
+  }, () => {});
   return true;
 }
 
@@ -2996,8 +3248,9 @@ function renderOperation() {
   if (!operationConfig) {
     legs.hidden = true;
     phase.hidden = true;
-    title.textContent = T("Aguardando definição da administração", "Awaiting the administration’s selection");
-    period.textContent = T("A configuração do desafio está indisponível.", "The challenge configuration is unavailable.");
+    title.textContent = T("Nenhum desafio oficial agora", "No official challenge right now");
+    period.textContent = T("Enquanto a administração não define um, vale a sugestão automática abaixo.", "Until the administration sets one, the automatic suggestion below applies.");
+    renderWeeklySuggestion(true);
     return;
   }
   const operation = operationConfig;
@@ -3052,9 +3305,27 @@ function renderOperation() {
       render(false);
       frame([available]);
       worldMapCard().scrollIntoView({ behavior: "smooth", block: "start" });
-    }), returnButton(route, selectedPlane()), button(T("Compartilhar meu voo", "Share my flight"), "secondary small", () => openShare([route], available.here[0])));
+    }), ...[returnButton(route, selectedPlane()), simbriefAnchor(route, selectedPlane() || available.here[0] || reference),
+      button(T("Compartilhar meu voo", "Share my flight"), "secondary small", () => openShare([route], available.here[0]))].filter(Boolean));
     card.append(actions);
     cards.append(card);
+  }
+  // Pente fino de 29/11: desafio encerrado vira um resumo de duas linhas, sem números e trechos em destaque.
+  const finished = today > operation.end;
+  document.querySelector("#operation-card").classList.toggle("finished", finished);
+  renderWeeklySuggestion(!active);
+  if (finished) {
+    legs.hidden = true;
+    path.hidden = true;
+    title.textContent = T("Último desafio: ", "Last challenge: ") + operation.title[lang];
+    period.textContent = T("Encerrado em " + dayText(operation.end) + " · " + completed.length + " de " + operation.goal +
+      " voos da meta. Nenhum desafio ativo agora: a administração define o próximo.",
+      "Ended on " + dayText(operation.end) + " · " + completed.length + " of " + operation.goal +
+      " target flights. No active challenge now: the administration picks the next one.");
+    const finishers = VortexCommunity.challengeFinishers(operation, flightLog);
+    period.textContent += " " + (finishers.length
+      ? T("Completaram todas as pernas: ", "Completed every leg: ") + finishers.map(name => "@" + name).join(", ") + "."
+      : T("Ninguém completou todas as pernas.", "Nobody completed every leg."));
   }
 }
 
@@ -3087,6 +3358,16 @@ function renderWeeklyRanking(today = VortexActivity.today()) {
     standings.append(table);
   } else standings.append(element("p", "meta", T("Nenhum voo remunerado concluído e sincronizado nas rotas da Vortex neste período.",
     "No completed and synced paid flights on Vortex routes in this period.")));
+  const winners = document.querySelector("#weekly-winners");
+  winners.hidden = !weekWinners.length;
+  document.querySelector("#weekly-winners-list").replaceChildren(...weekWinners.map(week => {
+    const item = element("li");
+    item.append(badgeIcon("campeao"), element("strong", "", week.winners.map(name => "@" + name).join(", ")),
+      element("span", "meta", dayText(week.start) + " → " + dayText(week.end) + " · " + plural(week.flights, T("voo", "flight"), T("voos", "flights")) +
+        " · " + plural(week.routes, T("rota diferente", "different route"), T("rotas diferentes", "different routes")) +
+        (week.winners.length > 1 ? T(" · empate", " · tie") : "")));
+    return item;
+  }));
   document.querySelector("#weekly-note").textContent = T(
     "Conta voos remunerados concluídos nas rotas da Vortex, de segunda a domingo. A classificação é parcial e usa a última coleta. Desempate por rotas diferentes e ordem alfabética.",
     "Counts completed paid flights on Vortex routes from Monday through Sunday. Results are partial and use the last sync. Route variety and then alphabetical order break ties.");
@@ -3148,16 +3429,554 @@ document.querySelector("#share-copy").addEventListener("click", async () => {
   }
 });
 
+// ---------- Comunidade: patentes, selos, cartão do piloto, rota do dia, sugestão da semana, retrospectiva e voo em grupo ----------
+// Ideias 22 a 29 do pente fino de 29/11/2026, com a pesquisa do Codex no Reddit (mesma data). Regras em comunidade.js.
+// Nada aqui mostra P$: das rentáveis só entra a ordem, como no quadro de destaques.
+const siteUrl = "https://vortexairways.github.io/vortex-planejador/";
+let eventConfig = null, groupEvent = null, badgeMap = new Map(), weekWinners = [], recapMonth = null;
+const pairKey = item => item.origin + "-" + item.destination;
+const uniqueRoutes = () => {
+  const seen = new Set();
+  return routes.filter(route => !seen.has(pairKey(route)) && seen.add(pairKey(route)));
+};
+
+function computeCommunity() {
+  groupEvent = eventConfig ? VortexCommunity.readEvent(eventConfig, routes) : null;
+  weekWinners = VortexCommunity.weeklyWinners(flightLog, routes, VortexActivity.today(), flightsSince);
+  badgeMap = VortexCommunity.badges(flightLog, routes, { operation: operationConfig, winners: weekWinners, event: groupEvent });
+}
+
+// SimBrief já preenchido (ideia 26): origem, destino, tipo e matrícula do avião, número do voo. Login e plano com o piloto.
+function simbriefAnchor(route, plane) {
+  const url = VortexCommunity.simbriefUrl(route, plane);
+  if (!url) return null;
+  const link = element("a", "secondary small simbrief-link", T("Gerar no SimBrief ↗", "Open in SimBrief ↗"));
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  const type = VortexCommunity.simbriefType(plane?.model);
+  link.title = plane && type
+    ? T("Abre o despacho do SimBrief com a rota, o tipo " + type + " e a matrícula " + plane.prefix + ". O login e o plano ficam com você.",
+      "Opens SimBrief dispatch with the route, type " + type + " and registration " + plane.prefix + ". Login and plan stay with you.")
+    : T("Abre o despacho do SimBrief com a rota. Escolha o avião lá.", "Opens SimBrief dispatch with the route. Choose the aircraft there.");
+  return link;
+}
+
+// Patentes (ideia 23): listras douradas como as dos uniformes, de 1 (Cadete) a 4 (Comandante Sênior).
+function rankTag(minutes) {
+  const rank = VortexCommunity.rankOf(minutes);
+  if (!rank) return null;
+  const tag = element("span", "patente patente-" + rank.stripes);
+  const stripes = element("span", "listras");
+  stripes.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < rank.stripes; i++) stripes.append(element("i"));
+  tag.append(stripes, element("span", "", rank[lang]));
+  tag.title = T("Patente pelas horas na Vortex", "Rank by hours at Vortex");
+  return tag;
+}
+function renderRanksLegend() {
+  const box = document.querySelector("#ranks-legend");
+  if (!box) return;
+  box.replaceChildren(element("strong", "", T("Patentes", "Ranks")), document.createTextNode(T(" pelas horas na Vortex: ", " by hours at Vortex: ")));
+  VortexCommunity.ranks.forEach((rank, index) => {
+    const next = VortexCommunity.ranks[index + 1];
+    box.append(rankTag(rank.min), document.createTextNode(" " + (next ? rank.min / 60 + "–" + next.min / 60 + " h · "
+      : T(rank.min / 60 + " h ou mais. ", rank.min / 60 + " h or more. "))));
+  });
+  box.append(document.createTextNode(T("Toque no nome de um piloto para ver o cartão dele, com selos e rotas voadas.",
+    "Tap a pilot's name to open their card, with badges and routes flown.")));
+}
+
+// Selos (ideia 24): poucos no ranking, todos no cartão do piloto (com o que falta para ganhar).
+const sinceText = () => flightsSince ? dayText(flightsSince) : T("o início do histórico", "the start of the history");
+const badgeInfo = id => ({
+  campeao: ["★", T("Campeão da semana", "Weekly champion"), T("Fechar uma semana (segunda a domingo) em 1º no ranking semanal.",
+    "Finish a week (Monday to Sunday) first in the weekly ranking.")],
+  desafio: ["✓", T("Desafio concluído", "Challenge completed"), T("Voar todas as rotas de um desafio oficial dentro do prazo.",
+    "Fly every route of an official challenge within its dates.")],
+  grupo: ["⇉", T("Na mesma rota", "Same route"), T("Voar a rota do voo em grupo no dia do evento.", "Fly the group-flight route on the event day.")],
+  desbravador: ["⚑", T("Desbravador", "Trailblazer"), T("Ser o primeiro a voar uma rota da Vortex desde " + sinceText() + ", quando começa o histórico lido.",
+    "Be the first to fly a Vortex route since " + sinceText() + ", when the history read begins.")],
+  explorador: ["◈", T("Explorador", "Explorer"), T("Voar 3 rotas diferentes da Vortex.", "Fly 3 different Vortex routes.")],
+  primeiro: ["1º", T("Primeiro voo", "First flight"), T("Concluir um voo lido pelo planejador.", "Complete a flight read by the planner.")],
+})[id];
+function badgeDetail(id, detail) {
+  if (id === "campeao") return (detail.length === 1 ? T("semana de ", "week of ") : T("semanas de ", "weeks of ")) + detail.map(dayText).join(", ");
+  if (id === "desafio") return detail?.[lang] || detail?.pt || "";
+  if (id === "grupo") return T("voo em grupo de ", "group flight on ") + dayText(detail);
+  if (id === "desbravador") return plural(detail.length, T("rota aberta", "route opened"), T("rotas abertas", "routes opened")) + ": " +
+    detail.slice(0, 6).join(", ") + (detail.length > 6 ? T(" e mais " + (detail.length - 6), " and " + (detail.length - 6) + " more") : "");
+  if (id === "explorador") return plural(detail, T("rota diferente", "different route"), T("rotas diferentes", "different routes"));
+  if (id === "primeiro") return T("em ", "on ") + dayText(detail);
+  return "";
+}
+function badgeIcon(id) {
+  const [icon, title] = badgeInfo(id);
+  const chip = element("span", "selo selo-" + id, icon);
+  chip.setAttribute("role", "img");
+  chip.setAttribute("aria-label", title);
+  chip.title = title;
+  return chip;
+}
+function badgeChips(name, most = 3) {
+  const list = VortexCommunity.sortedBadges(badgeMap.get(name));
+  if (!list.length) return null;
+  const box = element("span", "selos");
+  box.append(...list.slice(0, most).map(item => badgeIcon(item.id)));
+  if (list.length > most) box.append(element("span", "selo selo-mais", "+" + (list.length - most)));
+  return box;
+}
+
+// Cartão do piloto (ideia 22): patente, números desde o início do histórico, selos, mapa das rotas e últimos voos.
+let pilotMap = null, pilotLayer = null;
+function openPilot(name) {
+  const dialog = document.querySelector("#pilot-dialog");
+  const row = pilotStats().find(item => item.name === name);
+  if (!dialog || !row) return;
+  const flights = flightLog.filter(flight => flight.pilot === name && flight.minutes > 0)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const head = document.querySelector("#pilot-head");
+  const title = element("h2", "", "@" + name);
+  title.id = "pilot-title";
+  const tags = element("div", "tags");
+  const patente = rankTag(row.companyMinutes);
+  if (patente) tags.append(patente);
+  if (row.role) tags.append(element("span", "tag neutral", row.role));
+  if (!row.member) tags.append(element("span", "tag warn", T("fora do painel", "not on the roster")));
+  head.replaceChildren(title, tags);
+  const rank = VortexCommunity.rankOf(row.companyMinutes);
+  if (rank) {
+    head.append(element("p", "meta", T("Horas na Vortex (total do PilOps): ", "Hours at Vortex (PilOps total): ") + hoursText(row.companyMinutes) +
+      (row.joined ? T(" · na Vortex desde ", " · at Vortex since ") + dayText(row.joined) : "")));
+    const track = element("div", "bar rank-bar");
+    const fill = element("i");
+    fill.style.width = Math.max(2, Math.min(1, rank.progress) * 100) + "%";
+    track.append(fill);
+    head.append(track, element("p", "meta", rank.next
+      ? T("Faltam " + hoursText(Math.ceil(rank.toNext)) + " para " + rank.next.pt + ".", hoursText(Math.ceil(rank.toNext)) + " to go for " + rank.next.en + ".")
+      : T("Patente mais alta da Vortex.", "Highest Vortex rank.")));
+  }
+  const visited = new Set(flights.flatMap(flight => [flight.origin, flight.destination]));
+  const stats = document.querySelector("#pilot-stats");
+  stats.replaceChildren();
+  for (const [value, label] of [[number.format(flights.length), T("Voos lidos", "Flights read")],
+    [flights.length ? hoursText(row.minutes) : "—", T("Horas nesses voos", "Hours in those flights")],
+    [flights.length ? number.format(Math.round(row.nm)) + " nm" : "—", T("Distância", "Distance")],
+    [String(row.vtxCount), T("Rotas VTX diferentes", "Different VTX routes")], [String(visited.size), T("Aeroportos", "Airports")]]) {
+    const tile = element("div", "stat");
+    tile.append(element("strong", "", value), element("span", "", label));
+    stats.append(tile);
+  }
+  const earned = badgeMap.get(name);
+  document.querySelector("#pilot-badges").replaceChildren(...VortexCommunity.badgeOrder.map(id => {
+    const [, title, how] = badgeInfo(id);
+    const has = Boolean(earned?.has(id));
+    const item = element("li", has ? "earned" : "locked");
+    const icon = badgeIcon(id);
+    icon.removeAttribute("role");
+    icon.setAttribute("aria-hidden", "true");
+    const text = element("div");
+    text.append(element("strong", "", title + (has ? "" : T(" · ainda não", " · not yet"))), element("span", "meta", has ? badgeDetail(id, earned.get(id)) : how));
+    item.append(icon, text);
+    return item;
+  }));
+  const list = document.querySelector("#pilot-flights");
+  list.replaceChildren(...(flights.length ? flights.slice(0, 8).map(flight => {
+    const item = element("li");
+    item.append(element("strong", "", flight.origin + " → " + flight.destination),
+      element("span", "meta", [dayText(flight.date), flight.model, hoursText(flight.minutes), flight.paid ? null : T("traslado", "ferry")].filter(Boolean).join(" · ")));
+    return item;
+  }) : [element("li", "meta", T("Nenhum voo lido desde ", "No flight read since ") + sinceText() + ".")]));
+  document.querySelector("#pilot-note").textContent = T("Voos, horas, selos e mapa contam os voos que o planejador leu desde " + sinceText() +
+    " (o PilOps mostra só os 10 mais recentes de cada vez). As horas na Vortex e a patente vêm do total do PilOps.",
+    "Flights, hours, badges and map count the flights the planner has read since " + sinceText() +
+    " (PilOps only shows the 10 most recent at a time). Hours at Vortex and the rank come from the PilOps total.");
+  if (!dialog.open) dialog.showModal();
+  drawPilotMap(flights);
+}
+function drawPilotMap(flights) {
+  const box = document.querySelector("#pilot-map");
+  const known = flights.filter(flight => airports[flight.origin] && airports[flight.destination]);
+  box.hidden = !window.L || !known.length;
+  if (box.hidden) return;
+  if (!pilotMap) {
+    pilotMap = L.map(box, { minZoom: 1, maxZoom: 9, zoomSnap: 0.25, worldCopyJump: true, scrollWheelZoom: false });
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      className: "efb-tiles", referrerPolicy: "strict-origin-when-cross-origin", maxZoom: 9,
+    }).addTo(pilotMap);
+    pilotLayer = L.layerGroup().addTo(pilotMap);
+    cooperativeTouch(pilotMap, box);
+  }
+  pilotMap.invalidateSize();
+  pilotLayer.clearLayers();
+  const counts = new Map();
+  for (const flight of known) {
+    const key = [flight.origin, flight.destination].sort().join("-");
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const points = [];
+  for (const [key, count] of counts) {
+    const [from, to] = key.split("-");
+    const line = arc(from, to);
+    points.push(...line);
+    for (const offset of offsets) {
+      L.polyline(shifted(line, offset), { color: efb.ok, weight: count < 3 ? 1.8 : count < 10 ? 2.8 : 3.8, opacity: .85,
+        interactive: false, lineCap: "round" }).addTo(pilotLayer);
+    }
+  }
+  for (const code of new Set(known.flatMap(flight => [flight.origin, flight.destination]))) {
+    for (const offset of offsets) {
+      L.circleMarker([airports[code].lat, airports[code].lon + offset], { radius: 4, color: "#05080e", weight: 1.5,
+        fillColor: "#ffffff", fillOpacity: 1 }).bindTooltip(placeLabel(code)).addTo(pilotLayer);
+    }
+  }
+  const frame = VortexFleetMap.bounds(points);
+  if (frame) pilotMap.fitBounds(frame, { padding: [18, 18], maxZoom: 6 });
+}
+
+// Rota do dia (ideia 29): avião livre na origem e sem problema de cadastro; primeiro as ainda sem voo (até ontem),
+// depois as mais rentáveis com amostra boa (só a ordem), depois qualquer uma pronta. A mesma para todos no dia.
+function renderDailyRoute(profitable) {
+  const box = document.querySelector("#daily-route");
+  if (!box) return;
+  const today = VortexActivity.today();
+  const before = new Set(flightLog.filter(flight => flight.date < today).map(pairKey));
+  const entries = uniqueRoutes().map(route => {
+    const cover = coverage.get(route) ?? routeCoverage(route);
+    return { route, cover, ready: cover.status === "pronta", problem: routeProblem(route, cover), fresh: !before.has(pairKey(route)),
+      profitable: profitable.has(pairKey(route)) };
+  });
+  const chosen = VortexCommunity.dailyRoute(entries, today);
+  box.hidden = !chosen;
+  box.replaceChildren();
+  if (!chosen) return;
+  const { route, cover } = chosen;
+  const plane = cover.here[0];
+  const why = {
+    fresh: [T("Ainda sem voo: quem voar primeiro ganha o selo Desbravador.", "Not flown yet: whoever flies it first earns the Trailblazer badge."), "ok"],
+    profit: [T("Entre as mais rentáveis da Vortex.", "Among the most profitable Vortex routes."), "neutral"],
+    ready: [T("Avião livre na origem, pronto para voar.", "Free aircraft at the origin, ready to fly."), "neutral"],
+  }[chosen.kind];
+  const text = element("div", "daily-text");
+  text.append(element("p", "eyebrow", T("ROTA DO DIA · ", "ROUTE OF THE DAY · ") + dayText(today)));
+  const title = element("h3", "daily-title");
+  title.append(button(route.origin + " → " + route.destination, "item-heading", () => showRouteOnMap(route)));
+  text.append(title, element("p", "route-cities", placeName(route.origin) + " → " + placeName(route.destination)),
+    element("p", "meta", [route.code, nm(cover.miles), blockLabel(cover.miles, plane, route.origin, route.destination)].filter(Boolean).join(" · ")),
+    element("p", "meta", T("Livre na origem: ", "Free at the origin: ") + cover.here.slice(0, 4).map(item => item.prefix + " (" + item.model + ")").join(", ") +
+      (cover.here.length > 4 ? "…" : "")));
+  const side = element("div", "daily-side");
+  const actions = element("div", "plan-actions");
+  actions.append(...[button(T("Ver no mapa", "Show on map"), "secondary small", () => showRouteOnMap(route)), simbriefAnchor(route, plane),
+    button(T("Compartilhar voo", "Share flight"), "secondary small", () => openShare([route], plane))].filter(Boolean));
+  side.append(element("span", "tag " + why[1], why[0]), actions);
+  box.append(text, side);
+}
+
+// Sugestão automática da semana (ideia 25), quando não há desafio oficial em andamento. Escolha estável na semana:
+// só depende de a rota não ter voo antes da segunda-feira, de não estar em revisão e de a frota alcançá-la.
+function renderWeeklySuggestion(show) {
+  const box = document.querySelector("#weekly-suggestion");
+  box.replaceChildren();
+  box.hidden = !show;
+  if (!show) return;
+  const week = VortexOperation.weekWindow(VortexActivity.today());
+  const before = new Set(flightLog.filter(flight => flight.date < week.start).map(pairKey));
+  const entries = uniqueRoutes().map(route => {
+    const cover = coverage.get(route) ?? routeCoverage(route);
+    return { route, cover, ready: ["pronta", "reposicionar", "indisponivel"].includes(cover.status), movable: false,
+      problem: routeProblem(route, cover), fresh: !before.has(pairKey(route)) };
+  });
+  const suggestion = VortexCommunity.weeklySuggestion(entries, week.start);
+  if (!suggestion) { box.hidden = true; return; }
+  const heading = element("div", "suggestion-head");
+  heading.append(element("h3", "", T("Sugestão da semana", "Suggestion of the week")), element("span", "tag neutral", T("automática", "automatic")));
+  box.append(heading, element("p", "meta", dayText(week.start) + " → " + dayText(week.end) +
+    T(" · escolhida pelo planejador entre rotas sem voo e sem problema de cadastro. A administração pode publicar um desafio oficial no lugar.",
+      " · picked by the planner among routes with no flight and no registration issue. The administration can publish an official challenge instead.")));
+  const cards = element("div", "operation-routes");
+  suggestion.legs.forEach(({ route, cover }, index) => {
+    const card = element("article", "operation-route");
+    card.append(element("h3", "", (index + 1) + ". " + route.origin + " → " + route.destination),
+      element("p", "meta", [route.code, nm(cover.miles), placeName(route.origin) + " → " + placeName(route.destination)].join(" · ")));
+    const [label, tone] = coverageText()[cover.status];
+    const tags = element("div", "tags");
+    tags.append(element("span", "tag " + tone, label));
+    card.append(tags);
+    const plane = cover.here[0] || cover.free[0] || cover.capable[0];
+    const actions = element("div", "plan-actions");
+    actions.append(...[button(T("Ver rota", "View route"), "secondary small", () => showRouteOnMap(route)), simbriefAnchor(route, plane),
+      button(T("Compartilhar meu voo", "Share my flight"), "secondary small", () => openShare([route], cover.here[0]))].filter(Boolean));
+    card.append(actions);
+    cards.append(card);
+  });
+  box.append(cards);
+  // Só aparece quem já voou alguma perna nesta semana (pesquisa do Codex: sem expor quem não participou).
+  const progress = VortexCommunity.suggestionProgress(suggestion, flightLog, week);
+  box.append(element("p", "meta", progress.length
+    ? T("Nesta semana: ", "This week: ") + progress.map(item => "@" + item.name + " " + item.legs + "/" + suggestion.legs.length + (item.complete ? " ✓" : "")).join(" · ")
+    : T("Ninguém voou estas pernas nesta semana ainda.", "Nobody has flown these legs this week yet.")));
+}
+
+// Retrospectiva do mês (ideia 27): totais, rota do mês e piloto do mês, com texto para o Discord e imagem.
+const recapLabel = (month, language = lang) => {
+  const text = new Intl.DateTimeFormat(language === "en" ? "en-GB" : "pt-BR", { month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(month + "-15T12:00:00Z"));
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+function currentRecap() {
+  const months = VortexCommunity.months(flightLog);
+  if (!months.includes(recapMonth)) recapMonth = months[0] || null;
+  return recapMonth ? VortexCommunity.monthRecap(flightLog, recapMonth, VortexActivity.today()) : null;
+}
+function renderRecap() {
+  const card = document.querySelector("#recap-card");
+  if (!card) return;
+  const recap = currentRecap();
+  card.hidden = !recap;
+  if (!recap) return;
+  const chips = document.querySelector("#recap-months");
+  chips.replaceChildren(...VortexCommunity.months(flightLog).slice(0, 6).map(month => {
+    const chip = button(recapLabel(month), "chip", () => { recapMonth = month; renderRecap(); });
+    chip.setAttribute("aria-pressed", String(month === recap.month));
+    return chip;
+  }));
+  const startsLate = flightsSince && flightsSince.slice(0, 7) === recap.month && flightsSince.slice(8) !== "01";
+  document.querySelector("#recap-period").textContent = (recap.partial
+    ? T("Mês em andamento: conta os voos lidos até a última sincronização.", "Month in progress: counts the flights read up to the last sync.")
+    : T("Mês fechado.", "Closed month.")) + (startsLate ? T(" O histórico lido começa em " + dayText(flightsSince) + ".", " The history read starts on " + dayText(flightsSince) + ".") : "");
+  const stats = document.querySelector("#recap-stats");
+  stats.replaceChildren();
+  for (const [value, label] of [[number.format(recap.flights), T("Voos", "Flights")], [hoursText(recap.minutes), T("Horas de voo", "Flight hours")],
+    [number.format(Math.round(recap.nm)) + " nm", T("Distância", "Distance")], [String(recap.airports.length), T("Aeroportos", "Airports")],
+    [String(recap.pilots), T("Pilotos com voo", "Pilots who flew")]]) {
+    const tile = element("div", "stat");
+    tile.append(element("strong", "", value), element("span", "", label));
+    stats.append(tile);
+  }
+  const highlights = document.querySelector("#recap-highlights");
+  highlights.replaceChildren();
+  if (recap.topRoute) {
+    const box = element("div", "recap-highlight");
+    const route = routes.find(item => item.origin === recap.topRoute.origin && item.destination === recap.topRoute.destination);
+    box.append(element("span", "eyebrow", T("ROTA DO MÊS", "ROUTE OF THE MONTH")),
+      route ? button(recap.topRoute.origin + " → " + recap.topRoute.destination, "item-heading", () => showRouteOnMap(route))
+        : element("strong", "", recap.topRoute.origin + " → " + recap.topRoute.destination),
+      element("span", "meta", placeName(recap.topRoute.origin) + " → " + placeName(recap.topRoute.destination) + " · " +
+        plural(recap.topRoute.count, T("voo", "flight"), T("voos", "flights"))));
+    highlights.append(box);
+  }
+  if (recap.topPilot) {
+    const box = element("div", "recap-highlight");
+    const pilot = pilots.find(item => item.name === recap.topPilot.name);
+    const name = button("@" + recap.topPilot.name, "pilot-link", () => openPilot(recap.topPilot.name));
+    name.setAttribute("aria-haspopup", "dialog");
+    box.append(element("span", "eyebrow", T("PILOTO DO MÊS", "PILOT OF THE MONTH")), name);
+    const patente = rankTag(pilot?.companyMinutes);
+    box.append(element("span", "meta", plural(recap.topPilot.flights, T("voo", "flight"), T("voos", "flights")) + " · " + hoursText(recap.topPilot.minutes)));
+    if (patente) box.append(patente);
+    highlights.append(box);
+  }
+}
+function recapText(recap) {
+  const lines = language => {
+    const count = new Intl.NumberFormat(language === "en" ? "en-GB" : "pt-BR");
+    const pt = language !== "en";
+    return [
+      "📅 " + (pt ? "Retrospectiva Vortex · " : "Vortex month in review · ") + recapLabel(recap.month, language) + (recap.partial ? (pt ? " (parcial)" : " (so far)") : ""),
+      "✈️ " + count.format(recap.flights) + (pt ? " voos · " : " flights · ") + hoursText(recap.minutes) + (pt ? " de voo · " : " flown · ") + count.format(Math.round(recap.nm)) + " nm",
+      "🌍 " + recap.airports.length + (pt ? " aeroportos · " : " airports · ") + recap.pilots + (pt ? " pilotos com voo" : " pilots flying"),
+      recap.topRoute && "🏆 " + (pt ? "Rota do mês: " : "Route of the month: ") + recap.topRoute.origin + " → " + recap.topRoute.destination +
+        " (" + recap.topRoute.count + (pt ? " voos)" : " flights)"),
+      recap.topPilot && "⭐ " + (pt ? "Piloto do mês: @" : "Pilot of the month: @") + recap.topPilot.name + " (" + recap.topPilot.flights + (pt ? " voos)" : " flights)"),
+    ].filter(Boolean);
+  };
+  return [...lines("pt"), "", ...lines("en"), "", "Planejador / Planner · " + siteUrl].join("\n");
+}
+async function copyText(text, feedback) {
+  try {
+    await navigator.clipboard.writeText(text);
+    feedback.textContent = T("Copiado! Abra o Discord da Vortex e cole no canal.", "Copied! Open the Vortex Discord and paste it into the channel.");
+  } catch {
+    feedback.textContent = T("Não deu para copiar sozinho. Texto:\n", "Could not copy automatically. Text:\n") + text;
+  }
+}
+async function recapImage(recap) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 630;
+  const ctx = canvas.getContext("2d");
+  const sky = ctx.createLinearGradient(0, 0, 1200, 630);
+  sky.addColorStop(0, "#050b24");
+  sky.addColorStop(1, "#0f2350");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 1200, 630);
+  const font = (weight, size) => weight + " " + size + "px system-ui, 'Segoe UI', Roboto, sans-serif";
+  const logo = await new Promise(resolve => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = "./img/logo-192.webp";
+  });
+  if (logo) ctx.drawImage(logo, 64, 48, 96, 96);
+  ctx.fillStyle = "#8fb3e8";
+  ctx.font = font(600, 22);
+  ctx.fillText("VORTEX AIRWAYS · " + T("RETROSPECTIVA", "MONTH IN REVIEW"), 184, 84);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = font(700, 52);
+  ctx.fillText(recapLabel(recap.month) + (recap.partial ? T(" (parcial)", " (so far)") : ""), 184, 138);
+  const tiles = [[number.format(recap.flights), T("voos", "flights")], [hoursText(recap.minutes), T("de voo", "flown")],
+    [number.format(Math.round(recap.nm)), "nm"], [String(recap.airports.length), T("aeroportos", "airports")]];
+  tiles.forEach(([value, label], index) => {
+    const x = 64 + index * 272;
+    ctx.fillStyle = "#ffffff14";
+    ctx.fillRect(x, 196, 248, 150);
+    ctx.fillStyle = "#22d3ee";
+    ctx.font = font(700, 50);
+    ctx.fillText(value, x + 22, 270);
+    ctx.fillStyle = "#c7d5ea";
+    ctx.font = font(500, 24);
+    ctx.fillText(label, x + 22, 314);
+  });
+  ctx.font = font(600, 22);
+  const best = [recap.topRoute && [T("ROTA DO MÊS", "ROUTE OF THE MONTH"), recap.topRoute.origin + " → " + recap.topRoute.destination,
+    plural(recap.topRoute.count, T("voo", "flight"), T("voos", "flights"))],
+  recap.topPilot && [T("PILOTO DO MÊS", "PILOT OF THE MONTH"), "@" + recap.topPilot.name, plural(recap.topPilot.flights, T("voo", "flight"), T("voos", "flights"))]].filter(Boolean);
+  best.forEach(([label, value, note], index) => {
+    const x = 64 + index * 544;
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = font(700, 20);
+    ctx.fillText(label, x, 412);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = font(700, 40);
+    ctx.fillText(value, x, 462);
+    ctx.fillStyle = "#c7d5ea";
+    ctx.font = font(500, 22);
+    ctx.fillText(note, x, 498);
+  });
+  ctx.fillStyle = "#6f86a8";
+  ctx.font = font(500, 20);
+  ctx.fillText(siteUrl.replace("https://", "") + " · " + recap.pilots + T(" pilotos com voo", " pilots flying"), 64, 586);
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("png");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "vortex-retrospectiva-" + recap.month + ".png";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+document.querySelector("#recap-copy")?.addEventListener("click", () => {
+  const recap = currentRecap();
+  if (recap) copyText(recapText(recap), document.querySelector("#recap-feedback"));
+});
+document.querySelector("#recap-image")?.addEventListener("click", async () => {
+  const recap = currentRecap();
+  const feedback = document.querySelector("#recap-feedback");
+  if (!recap) return;
+  try {
+    await recapImage(recap);
+    feedback.textContent = T("Imagem salva nos downloads. Dá para postar no Discord junto com o texto.", "Image saved to your downloads. You can post it on Discord with the text.");
+  } catch {
+    feedback.textContent = T("O navegador não deixou gerar a imagem. Use o texto.", "The browser did not allow the image. Use the text.");
+  }
+});
+
+// Voo em grupo (ideia 28): docs/evento.json, publicado pela versão dos admins. Cada piloto faz o próprio voo na mesma janela.
+function eventText(event) {
+  const start = new Date(event.start);
+  const local = language => new Intl.DateTimeFormat(language, { weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
+    timeZone: "America/Sao_Paulo" }).format(start);
+  const utc = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(start);
+  const miles = distance(event.origin, event.destination);
+  const leg = event.origin + " → " + event.destination + (event.route ? " · " + event.route.code : "") + (miles ? " · " + Math.round(miles) + " nm" : "");
+  const simbrief = VortexCommunity.simbriefUrl(event.route || { origin: event.origin, destination: event.destination });
+  return ["🛫 Voo em grupo da Vortex: " + event.title.pt, "📅 " + local("pt-BR") + " (Brasília) · " + utc + " UTC", "🗺️ " + leg,
+    event.aircraft && "✈️ Avião sugerido: " + event.aircraft, event.note?.pt,
+    "Cada piloto faz o próprio voo no PilOps, na mesma janela. Quem voar a rota no dia ganha o selo Na mesma rota.", "",
+    "🛫 Vortex group flight: " + event.title.en, "📅 " + local("en-GB") + " (Brasília time) · " + utc + " UTC", "🗺️ " + leg,
+    event.aircraft && "✈️ Suggested aircraft: " + event.aircraft, event.note?.en,
+    "Each pilot flies their own flight on PilOps, in the same window. Fly the route that day to earn the Same route badge.", "",
+    simbrief && "SimBrief · " + simbrief, "Planejador / Planner · " + siteUrl].filter(line => typeof line === "string").join("\n");
+}
+// A versão dos admins publica o voo em grupo e o mostra na hora, sem esperar o site atualizar (docs/evento.json).
+function applyEvent(config) {
+  eventConfig = config && typeof config === "object" ? config : null;
+  computeCommunity();
+  paintAll();
+}
+function renderGroupEvent() {
+  const card = document.querySelector("#group-card");
+  if (!card) return;
+  const event = eventConfig ? VortexCommunity.readEvent(eventConfig, routes) : null;
+  card.hidden = !event;
+  const nav = document.querySelector("#nav-group");
+  if (nav) nav.hidden = !event;
+  if (!event) return;
+  const start = Date.parse(event.start);
+  const days = daysBetween(VortexActivity.today(), event.day);
+  const phase = document.querySelector("#group-phase");
+  phase.className = "tag " + (event.phase === "agora" ? "ok" : event.phase === "proximo" ? "warn" : "neutral");
+  phase.textContent = event.phase === "agora" ? T("Acontecendo agora", "Happening now") : event.phase === "encerrado" ? T("Encerrado", "Finished")
+    : days <= 0 ? T("Hoje", "Today") : days === 1 ? T("Amanhã", "Tomorrow") : T("Em " + days + " dias", "In " + days + " days");
+  const body = document.querySelector("#group-body");
+  body.replaceChildren(element("h3", "", event.title[lang]));
+  const when = new Intl.DateTimeFormat(locale(), { weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
+    timeZone: "America/Sao_Paulo" }).format(start);
+  const utc = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(start);
+  body.append(element("p", "group-when", when.charAt(0).toUpperCase() + when.slice(1) + T(" (Brasília) · ", " (Brasília time) · ") + utc + " UTC"));
+  const route = event.route || { origin: event.origin, destination: event.destination, code: "" };
+  const cover = event.route ? coverage.get(event.route) ?? routeCoverage(event.route) : null;
+  const miles = distance(event.origin, event.destination);
+  const leg = element("p", "group-route");
+  leg.append(event.route ? button(event.origin + " → " + event.destination, "item-heading", () => showRouteOnMap(event.route))
+    : element("strong", "", event.origin + " → " + event.destination));
+  body.append(leg, element("p", "route-cities", placeName(event.origin) + " → " + placeName(event.destination)),
+    element("p", "meta", [route.code, nm(miles), blockLabel(miles, cover?.here[0], event.origin, event.destination)].filter(Boolean).join(" · ")));
+  if (event.aircraft) body.append(element("p", "meta", T("Avião sugerido: ", "Suggested aircraft: ") + event.aircraft));
+  if (!event.route) body.append(element("p", "meta", T("Rota fora da malha atual da Vortex: o voo não conta como rota VTX.",
+    "Route outside the current Vortex network: the flight does not count as a VTX route.")));
+  if (event.note) body.append(element("p", "", event.note[lang]));
+  if (cover && !event.past) body.append(element("p", "meta", (cover.here.length
+    ? T("Livre na origem agora: ", "Free at the origin now: ") + cover.here.map(plane => plane.prefix + " (" + plane.model + ")").join(", ") + ". "
+    : T("Nenhum avião da Vortex livre na origem agora. ", "No free Vortex aircraft at the origin right now. ")) +
+    T("Cada piloto faz o próprio voo, com um avião livre na origem ou levado antes.", "Each pilot flies their own flight, with an aircraft free at the origin or moved there beforehand.")));
+  if (event.past) {
+    const who = VortexCommunity.eventPilots(event, flightLog);
+    body.append(element("p", "meta", who.length ? T("Voaram a rota no dia: ", "Flew the route that day: ") + who.map(name => "@" + name).join(", ") +
+      T(" (selo Na mesma rota).", " (Same route badge).") : T("Nenhum voo dessa rota lido no dia do evento.", "No flight on this route read on the event day.")));
+  }
+  const feedback = element("p", "meta");
+  feedback.setAttribute("role", "status");
+  const actions = element("div", "plan-actions");
+  const discord = element("a", "secondary small", T("Abrir Discord da Vortex", "Open Vortex Discord"));
+  discord.href = "https://discord.com/channels/1567263892584005743/1567263893485658144";
+  discord.target = "_blank";
+  discord.rel = "noopener noreferrer";
+  actions.append(...[simbriefAnchor(route, cover?.here[0]), button(T("Copiar anúncio (PT + EN)", "Copy announcement (PT + EN)"), "secondary small",
+    () => copyText(eventText(event), feedback)), discord].filter(Boolean));
+  body.append(actions, feedback);
+}
+
 // Atualiza os períodos dos rankings quando muda o dia em Brasília.
 function refreshActivityDay() {
   const today = VortexActivity.today();
-  if (activityDay && activityDay !== today) renderRanking();
+  if (activityDay && activityDay !== today) {
+    computeCommunity();
+    renderRanking();
+    renderRouteBoard();
+    renderOperation();
+    renderRecap();
+  }
   if (weeklyPeriod && (today < weeklyPeriod.start || today > weeklyPeriod.end)) renderWeeklyRanking(today);
 }
 function updatePage() {
   if (document.hidden || !fleet.length) return;
   renderSnapshotStatus();
   refreshActivityDay();
+  renderGroupEvent();
   void refreshData();
 }
 setInterval(updatePage, 60000);

@@ -1,0 +1,128 @@
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+import test from "node:test";
+import assert from "node:assert/strict";
+
+const source = name => readFileSync(new URL("../docs/" + name, import.meta.url), "utf8");
+// No mesmo contexto do teste, para que listas e objetos devolvidos sejam comparáveis com deepEqual.
+const [operation, community] = vm.runInThisContext(source("operacao.js") + "\n" + source("comunidade.js") + "\n[VortexOperation, VortexCommunity];");
+const route = (origin, destination, code = "VTX1000") => ({ origin, destination, code });
+const routes = [route("SBSP", "SBRJ"), route("SBRJ", "SBSP"), route("SBGR", "LPPT"), route("LPPT", "SBGR"), route("LPPT", "LEMD")];
+const flight = (pilot, date, leg, extra = {}) => ({ pilot, date, origin: leg.origin, destination: leg.destination,
+  minutes: 60, nm: 200, paid: true, model: "Airbus A320neo", ...extra });
+
+test("patentes seguem as faixas de horas na Vortex", () => {
+  assert.equal(community.rankOf(0).pt, "Cadete");
+  assert.equal(community.rankOf(599).pt, "Cadete");
+  assert.equal(community.rankOf(600).pt, "Primeiro Oficial");
+  assert.equal(community.rankOf(3000).en, "Captain");
+  const senior = community.rankOf(150 * 60);
+  assert.equal(senior.pt, "Comandante Sênior");
+  assert.equal(senior.next, null);
+  assert.equal(senior.stripes, 4);
+  assert.equal(community.rankOf(30 * 60).toNext, 20 * 60);
+  assert.equal(community.rankOf(null), null);
+});
+
+test("selos: primeiro voo, explorador, desbravador com empate no dia e só rotas cadastradas", () => {
+  const flights = [
+    flight("ana", "2026-11-03", routes[0]), flight("bia", "2026-11-03", routes[0]),
+    flight("ana", "2026-11-04", routes[1]), flight("ana", "2026-11-05", routes[2]),
+    flight("bia", "2026-11-06", routes[2]), flight("caio", "2026-11-06", route("KJFK", "EGLL")),
+    flight("dani", "2026-11-07", routes[3], { minutes: 0 }),
+  ];
+  const result = community.badges(flights, routes);
+  const ana = community.sortedBadges(result.get("ana")).map(item => item.id);
+  assert.deepEqual(ana, ["desbravador", "explorador", "primeiro"]);
+  assert.deepEqual(result.get("ana").get("desbravador"), ["SBGR → LPPT", "SBRJ → SBSP", "SBSP → SBRJ"]);
+  assert.deepEqual(result.get("bia").get("desbravador"), ["SBSP → SBRJ"]);
+  assert.equal(result.get("bia").has("explorador"), false);
+  assert.deepEqual(community.sortedBadges(result.get("caio")).map(item => item.id), ["primeiro"]);
+  assert.equal(result.has("dani"), false);
+});
+
+test("desafio concluído exige todas as pernas pagas no período; campeão vem das semanas fechadas", () => {
+  const config = operation.read({ title: { pt: "Ponte", en: "Shuttle" }, start: "2026-11-09", end: "2026-11-15", goal: 4,
+    routes: [routes[0], routes[1]] }, routes);
+  const flights = [
+    flight("ana", "2026-11-09", routes[0]), flight("ana", "2026-11-10", routes[1]),
+    flight("bia", "2026-11-09", routes[0]), flight("bia", "2026-11-16", routes[1]),
+    flight("caio", "2026-11-11", routes[0]), flight("caio", "2026-11-11", routes[1], { paid: false }),
+  ];
+  assert.deepEqual(community.challengeFinishers(config, flights), ["ana"]);
+  const winners = community.weeklyWinners(flights, routes, "2026-11-29", "2026-11-02");
+  assert.deepEqual(winners.map(week => week.start), ["2026-11-16", "2026-11-09"]);
+  assert.deepEqual(winners[1].winners, ["ana"]);
+  assert.deepEqual(winners[0].winners, ["bia"]);
+  const result = community.badges(flights, routes, { operation: config, winners });
+  assert.equal(result.get("ana").get("desafio").pt, "Ponte");
+  assert.deepEqual(result.get("bia").get("campeao"), ["2026-11-16"]);
+  // A semana em andamento não tem campeão ainda.
+  assert.equal(community.weeklyWinners(flights, routes, "2026-11-12", "2026-11-02").length, 0);
+});
+
+test("rota do dia e sugestão da semana são estáveis e evitam rota com problema", () => {
+  const entries = routes.map((item, index) => ({ route: item, ready: index !== 4, movable: true, problem: index === 2 ? "curta" : null,
+    fresh: index >= 2, profitable: index === 0 }));
+  const day = community.dailyRoute(entries, "2026-11-29");
+  assert.equal(day.kind, "fresh");
+  assert.equal(day.route, routes[3]);
+  assert.equal(community.dailyRoute(entries, "2026-11-29").route, day.route);
+  const noFresh = entries.map(item => ({ ...item, fresh: false }));
+  assert.equal(community.dailyRoute(noFresh, "2026-11-30").kind, "profit");
+  assert.equal(community.dailyRoute(entries.map(item => ({ ...item, ready: false })), "2026-11-30"), null);
+  const suggestion = community.weeklySuggestion(entries, "2026-11-30");
+  assert.equal(suggestion.legs[0].route, routes[3]);
+  assert.equal(suggestion.legs.length, 1, "SBGR → LPPT está em revisão e não continua a sugestão");
+  const shuttle = community.weeklySuggestion(entries.map(item => ({ ...item, fresh: item.route === routes[0] })), "2026-11-30");
+  assert.deepEqual(shuttle.legs.map(item => item.route), [routes[0], routes[1]]);
+  const progress = community.suggestionProgress(shuttle, [flight("ana", "2026-12-01", routes[0]), flight("ana", "2026-12-02", routes[1]),
+    flight("bia", "2026-12-02", routes[0]), flight("caio", "2026-11-29", routes[0])], { start: "2026-11-30", end: "2026-12-06" });
+  assert.deepEqual(progress.map(item => [item.name, item.legs, item.complete]), [["ana", 2, true], ["bia", 1, false]]);
+});
+
+test("retrospectiva do mês soma voos, horas, distância, aeroportos, rota e piloto do mês", () => {
+  const flights = [flight("ana", "2026-11-03", routes[0]), flight("ana", "2026-11-04", routes[0], { minutes: 50, nm: 190 }),
+    flight("bia", "2026-11-05", routes[2], { minutes: 600, nm: 4300 }), flight("bia", "2026-10-30", routes[1])];
+  assert.deepEqual(community.months(flights), ["2026-11", "2026-10"]);
+  const recap = community.monthRecap(flights, "2026-11", "2026-11-29");
+  assert.equal(recap.flights, 3);
+  assert.equal(recap.minutes, 710);
+  assert.equal(recap.nm, 4690);
+  assert.deepEqual(recap.airports, ["LPPT", "SBGR", "SBRJ", "SBSP"]);
+  assert.deepEqual([recap.topRoute.origin, recap.topRoute.destination, recap.topRoute.count], ["SBSP", "SBRJ", 2]);
+  assert.equal(recap.topPilot.name, "ana");
+  assert.equal(recap.partial, true);
+  assert.equal(community.monthRecap(flights, "2026-10", "2026-11-29").partial, false);
+});
+
+test("voo em grupo: lê o evento, muda de fase e dá o selo a quem voou a rota no dia", () => {
+  const config = { title: { pt: "Ponte aérea", en: "Air shuttle" }, start: "2026-12-05T21:00:00Z", origin: "SBSP", destination: "SBRJ",
+    aircraft: "A320neo" };
+  const before = community.readEvent(config, routes, Date.parse("2026-12-04T12:00:00Z"));
+  assert.equal(before.phase, "proximo");
+  assert.equal(before.day, "2026-12-05");
+  assert.equal(before.route, routes[0]);
+  assert.equal(community.readEvent(config, routes, Date.parse("2026-12-05T22:00:00Z")).phase, "agora");
+  const after = community.readEvent(config, routes, Date.parse("2026-12-06T12:00:00Z"));
+  assert.equal(after.past, true);
+  assert.equal(community.readEvent(config, routes, Date.parse("2026-12-13T12:00:00Z")), null);
+  for (const broken of [{ ...config, start: "amanhã" }, { ...config, origin: "sbsp" }, { ...config, destination: "SBSP" },
+    { ...config, title: { pt: "Só PT" } }, { ...config, note: { pt: "x" } }]) {
+    assert.equal(community.readEvent(broken, routes, Date.parse("2026-12-04T12:00:00Z")), null);
+  }
+  const flights = [flight("ana", "2026-12-05", routes[0]), flight("bia", "2026-12-06", routes[0]), flight("caio", "2026-12-05", routes[1])];
+  assert.deepEqual(community.eventPilots(after, flights), ["ana"]);
+  assert.equal(community.badges(flights, routes, { event: after }).get("ana").get("grupo"), "2026-12-05");
+  assert.equal(community.badges(flights, routes, { event: before }).get("ana").has("grupo"), false);
+});
+
+test("SimBrief do site aberto leva rota, tipo, matrícula e número do voo, sem carga", () => {
+  const url = new URL(community.simbriefUrl(route("SBGR", "LPPT", "VTX0042"), { prefix: "N6KZLB", model: "Douglas MD-11" }));
+  assert.equal(url.origin + url.pathname, "https://dispatch.simbrief.com/options/custom");
+  assert.deepEqual(Object.fromEntries(url.searchParams), { orig: "SBGR", dest: "LPPT", type: "MD11", reg: "N6KZLB", airline: "VTX", fltnum: "42" });
+  assert.equal(new URL(community.simbriefUrl(route("SBGR", "LPPT"), { model: "Airbus A380" })).searchParams.get("type"), "A388");
+  assert.equal(new URL(community.simbriefUrl(route("SBGR", "LPPT"))).searchParams.has("type"), false);
+  assert.equal(community.simbriefType("Boeing 737 MAX 9"), "B39M");
+  assert.equal(community.simbriefUrl({ origin: "", destination: "LPPT" }), null);
+});
