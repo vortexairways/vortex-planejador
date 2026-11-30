@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-11-30T19:30:03.407Z",
+ "capturedAt": "2026-11-30T19:53:47.483Z",
  "total": 216,
  "stands": [
   {
@@ -2388,7 +2388,7 @@
    "size": "large"
   },
   {
-   "airport": "ZYTL",
+   "airport": "UUWW",
    "cargo": {
     "max": 90000,
     "pct": 0,
@@ -2396,8 +2396,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Ganjingzi, Dalian, CN",
-   "code": "ZYTL-C-06",
+   "city": "Moscow, RU",
+   "code": "UUWW-C-05",
    "expires": "2026-12-26",
    "pax": {
     "max": 1500,
@@ -2415,7 +2415,7 @@
    "size": "large"
   },
   {
-   "airport": "UUWW",
+   "airport": "ZYTL",
    "cargo": {
     "max": 90000,
     "pct": 0,
@@ -2423,8 +2423,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Moscow, RU",
-   "code": "UUWW-C-05",
+   "city": "Ganjingzi, Dalian, CN",
+   "code": "ZYTL-C-06",
    "expires": "2026-12-26",
    "pax": {
     "max": 1500,
@@ -4394,6 +4394,64 @@
    "size": "large"
   },
   {
+   "airport": "GCTS",
+   "cargo": {
+    "full": true,
+    "max": 90000,
+    "pct": 100,
+    "text": "89.776 lbs / 90.000 lbs 100%",
+    "unit": "lb",
+    "value": 89776
+   },
+   "city": "Tenerife, ES",
+   "code": "GCTS-C-05",
+   "expires": "2027-03-09",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
+   "airport": "GCTS",
+   "cargo": {
+    "full": true,
+    "max": 90000,
+    "pct": 100,
+    "text": "89.989 lbs / 90.000 lbs 100%",
+    "unit": "lb",
+    "value": 89989
+   },
+   "city": "Tenerife, ES",
+   "code": "GCTS-C-07",
+   "expires": "2027-03-09",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
    "airport": "KSDF",
    "cargo": {
     "max": 90000,
@@ -4525,64 +4583,6 @@
     "destinations": [],
     "limit": 10,
     "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "GCTS",
-   "cargo": {
-    "full": true,
-    "max": 90000,
-    "pct": 100,
-    "text": "89.776 lbs / 90.000 lbs 100%",
-    "unit": "lb",
-    "value": 89776
-   },
-   "city": "Tenerife, ES",
-   "code": "GCTS-C-05",
-   "expires": "2027-03-09",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "GCTS",
-   "cargo": {
-    "full": true,
-    "max": 90000,
-    "pct": 100,
-    "text": "89.989 lbs / 90.000 lbs 100%",
-    "unit": "lb",
-    "value": 89989
-   },
-   "city": "Tenerife, ES",
-   "code": "GCTS-C-07",
-   "expires": "2027-03-09",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
    },
    "size": "large"
   },
@@ -4776,6 +4776,34 @@
    "size": "large"
   },
   {
+   "airport": "SBCT",
+   "cargo": {
+    "full": true,
+    "max": 90000,
+    "pct": 100,
+    "text": "89.930 lbs / 90.000 lbs 100%",
+    "unit": "lb",
+    "value": 89930
+   },
+   "city": "Curitiba, BR",
+   "code": "SBCT-C-02",
+   "expires": "2027-10-03",
+   "pax": {
+    "max": 1500,
+    "pct": 95,
+    "text": "1424 / 1500 Passageiros 95%",
+    "value": 1424
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
    "airport": "LTAI",
    "cargo": {
     "max": 90000,
@@ -4853,34 +4881,6 @@
     "destinations": [],
     "limit": 10,
     "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "SBCT",
-   "cargo": {
-    "full": true,
-    "max": 90000,
-    "pct": 100,
-    "text": "89.930 lbs / 90.000 lbs 100%",
-    "unit": "lb",
-    "value": 89930
-   },
-   "city": "Curitiba, BR",
-   "code": "SBCT-C-02",
-   "expires": "2027-10-03",
-   "pax": {
-    "max": 1500,
-    "pct": 95,
-    "text": "1424 / 1500 Passageiros 95%",
-    "value": 1424
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
    },
    "size": "large"
   },
