@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-11-30T05:11:58.336Z",
+ "capturedAt": "2026-11-30T07:41:58.812Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -75,9 +75,9 @@
   {
    "prefix": "NZ66EU",
    "model": "Airbus A330",
-   "airport": "SBGL",
+   "airport": "LEMD",
    "base": "SBGL",
-   "status": "EM USO"
+   "status": "Sem alerta no cartão"
   },
   {
    "prefix": "NTXJ5N",
@@ -124,8 +124,18 @@
  ],
  "routes": [
   {
-   "origin": "ENTC",
-   "destination": "HLLM",
+   "origin": "LEMD",
+   "destination": "RJTT",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "RJTT",
+   "destination": "EFHK",
+   "code": "VTX0002"
+  },
+  {
+   "origin": "HLLM",
+   "destination": "ENTC",
    "code": "VTX0000"
   },
   {
@@ -134,9 +144,14 @@
    "code": "VTX0000"
   },
   {
-   "origin": "ENTC",
-   "destination": "GCTS",
+   "origin": "UUWW",
+   "destination": "HLLM",
    "code": "VTX0000"
+  },
+  {
+   "origin": "OMDM",
+   "destination": "RJTT",
+   "code": "VTX5555"
   },
   {
    "origin": "GCTS",
@@ -144,114 +159,29 @@
    "code": "VTX0000"
   },
   {
-   "origin": "HLLM",
-   "destination": "GCTS",
-   "code": "VTX0000"
-  },
-  {
-   "origin": "UUWW",
-   "destination": "HLLM",
-   "code": "VTX0000"
-  },
-  {
-   "origin": "ENTC",
-   "destination": "UUWW",
-   "code": "VTX0000"
-  },
-  {
-   "origin": "HLLM",
-   "destination": "ENTC",
-   "code": "VTX0000"
-  },
-  {
-   "origin": "UUWW",
-   "destination": "GCTS",
-   "code": "VTX0000"
-  },
-  {
-   "origin": "SBSP",
-   "destination": "EFHK",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "SBRF",
-   "destination": "SBGL",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "EFHK",
-   "destination": "RJTT",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "LEMD",
-   "destination": "OTHH",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "LEMD",
-   "destination": "KRDU",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "RJTT",
-   "destination": "KRDU",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "LEMD",
-   "destination": "RJTT",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "RJTT",
-   "destination": "EFHK",
-   "code": "VTX0002"
-  },
-  {
-   "origin": "EFHK",
-   "destination": "SBSP",
-   "code": "VTX0002"
-  },
-  {
-   "origin": "SBGL",
-   "destination": "SUMU",
-   "code": "VTX0002"
-  },
-  {
-   "origin": "RJTT",
-   "destination": "LEMD",
-   "code": "VTX0002"
-  },
-  {
-   "origin": "KRDU",
-   "destination": "SBGL",
-   "code": "VTX0002"
-  },
-  {
-   "origin": "SBMA",
-   "destination": "SBRF",
-   "code": "VTX0003"
-  },
-  {
-   "origin": "LPPT",
-   "destination": "LPMT",
-   "code": "VTX0005"
-  },
-  {
-   "origin": "SBKP",
-   "destination": "SBGL",
-   "code": "VTX0006"
-  },
-  {
    "origin": "LPMT",
    "destination": "LPPT",
    "code": "VTX0006"
   },
   {
-   "origin": "OTHH",
-   "destination": "RJTT",
-   "code": "VTX0007"
+   "origin": "SUMU",
+   "destination": "SBCG",
+   "code": "VTX0099"
+  },
+  {
+   "origin": "HLLM",
+   "destination": "GCTS",
+   "code": "VTX0000"
+  },
+  {
+   "origin": "UUWW",
+   "destination": "GCTS",
+   "code": "VTX0000"
+  },
+  {
+   "origin": "LEMD",
+   "destination": "SBGL",
+   "code": "VTX0009"
   },
   {
    "origin": "SBGL",
@@ -260,67 +190,52 @@
   },
   {
    "origin": "LEMD",
-   "destination": "SBGL",
-   "code": "VTX0009"
-  },
-  {
-   "origin": "SABE",
-   "destination": "SBCT",
-   "code": "VTX0082"
-  },
-  {
-   "origin": "SBCT",
-   "destination": "SBCF",
-   "code": "VTX0087"
-  },
-  {
-   "origin": "LEMD",
    "destination": "EFHK",
    "code": "VTX0090"
   },
   {
-   "origin": "EFHK",
+   "origin": "RJTT",
+   "destination": "KRDU",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "LEMD",
    "destination": "OTHH",
-   "code": "VTX0091"
+   "code": "VTX0001"
   },
   {
-   "origin": "OTHH",
+   "origin": "SBKP",
+   "destination": "KRDU",
+   "code": "VTX3333"
+  },
+  {
+   "origin": "EFHK",
+   "destination": "SBSP",
+   "code": "VTX0002"
+  },
+  {
+   "origin": "EFHK",
+   "destination": "RJTT",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "KRDU",
+   "destination": "SBGL",
+   "code": "VTX0002"
+  },
+  {
+   "origin": "LPPT",
+   "destination": "LPMT",
+   "code": "VTX0005"
+  },
+  {
+   "origin": "RJTT",
    "destination": "LEMD",
-   "code": "VTX0092"
-  },
-  {
-   "origin": "SBEG",
-   "destination": "SBRF",
-   "code": "VTX0093"
-  },
-  {
-   "origin": "SUMU",
-   "destination": "SBCG",
-   "code": "VTX0099"
-  },
-  {
-   "origin": "SBCG",
-   "destination": "SBMA",
-   "code": "VTX0099"
-  },
-  {
-   "origin": "LTAI",
-   "destination": "GCTS",
-   "code": "VTX2222"
-  },
-  {
-   "origin": "SBSP",
-   "destination": "LTAI",
-   "code": "VTX2222"
+   "code": "VTX0002"
   },
   {
    "origin": "KMKE",
    "destination": "SBSP",
-   "code": "VTX2222"
-  },
-  {
-   "origin": "CYYT",
-   "destination": "KMKE",
    "code": "VTX2222"
   },
   {
@@ -329,24 +244,74 @@
    "code": "VTX2222"
   },
   {
+   "origin": "SABE",
+   "destination": "SBCT",
+   "code": "VTX0082"
+  },
+  {
+   "origin": "SBSP",
+   "destination": "EFHK",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "LTAI",
+   "destination": "OTHH",
+   "code": "VTX5555"
+  },
+  {
+   "origin": "EFHK",
+   "destination": "OTHH",
+   "code": "VTX0091"
+  },
+  {
+   "origin": "SBCT",
+   "destination": "SBCF",
+   "code": "VTX0087"
+  },
+  {
+   "origin": "CYYT",
+   "destination": "KMKE",
+   "code": "VTX2222"
+  },
+  {
+   "origin": "LEMD",
+   "destination": "KRDU",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "SBSP",
+   "destination": "LTAI",
+   "code": "VTX2222"
+  },
+  {
+   "origin": "SBEG",
+   "destination": "SBRF",
+   "code": "VTX0093"
+  },
+  {
+   "origin": "LTAI",
+   "destination": "GCTS",
+   "code": "VTX2222"
+  },
+  {
+   "origin": "SBRF",
+   "destination": "SBGL",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "SBCG",
+   "destination": "SBMA",
+   "code": "VTX0099"
+  },
+  {
    "origin": "SBCP",
    "destination": "OMDM",
    "code": "VTX3331"
   },
   {
-   "origin": "SBKP",
-   "destination": "KRDU",
-   "code": "VTX3333"
-  },
-  {
-   "origin": "OMDM",
-   "destination": "SBCP",
-   "code": "VTX4444"
-  },
-  {
-   "origin": "KRDU",
-   "destination": "SBKP",
-   "code": "VTX4444"
+   "origin": "SBMA",
+   "destination": "SBRF",
+   "code": "VTX0003"
   },
   {
    "origin": "RJTT",
@@ -355,13 +320,43 @@
   },
   {
    "origin": "OMDM",
-   "destination": "RJTT",
-   "code": "VTX5555"
+   "destination": "SBCP",
+   "code": "VTX4444"
   },
   {
-   "origin": "LTAI",
-   "destination": "OTHH",
-   "code": "VTX5555"
+   "origin": "OTHH",
+   "destination": "LEMD",
+   "code": "VTX0092"
+  },
+  {
+   "origin": "ENTC",
+   "destination": "UUWW",
+   "code": "VTX0000"
+  },
+  {
+   "origin": "OTHH",
+   "destination": "RJTT",
+   "code": "VTX0007"
+  },
+  {
+   "origin": "ENTC",
+   "destination": "HLLM",
+   "code": "VTX0000"
+  },
+  {
+   "origin": "ENTC",
+   "destination": "GCTS",
+   "code": "VTX0000"
+  },
+  {
+   "origin": "SBKP",
+   "destination": "SBGL",
+   "code": "VTX0006"
+  },
+  {
+   "origin": "SBGL",
+   "destination": "KRDU",
+   "code": "VTX0002"
   }
  ],
  "hubs": [
@@ -388,8 +383,8 @@
    "name": "Titanocs",
    "role": null,
    "level": null,
-   "totalMinutes": 25772,
-   "companyMinutes": 13659,
+   "totalMinutes": 26380,
+   "companyMinutes": 14267,
    "joined": "2026-10-20"
   },
   {
@@ -497,7 +492,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-11-30T05:11:58.336Z",
+ "pilotsCapturedAt": "2026-11-30T07:41:58.812Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -508,6 +503,17 @@
    "date": "2026-11-30",
    "minutes": 279,
    "nm": 2372.45,
+   "paid": true
+  },
+  {
+   "pilot": "Titanocs",
+   "prefix": "NZ66EU",
+   "model": "Airbus A330",
+   "origin": "SBGL",
+   "destination": "LEMD",
+   "date": "2026-11-30",
+   "minutes": 607,
+   "nm": 4395.57,
    "paid": true
   },
   {
@@ -1844,7 +1850,7 @@
  ],
  "flightsSince": "2026-11-02",
  "revenueMonitor": {
-  "readCount": 119,
+  "readCount": 120,
   "groups": [
    {
     "origin": "LEMD",
@@ -2259,6 +2265,15 @@
     "lastDate": "2026-11-29",
     "change": null,
     "state": "unico"
+   },
+   {
+    "origin": "SBGL",
+    "destination": "LEMD",
+    "model": "Airbus A330",
+    "count": 1,
+    "lastDate": "2026-11-30",
+    "change": null,
+    "state": "unico"
    }
   ]
  },
@@ -2357,6 +2372,12 @@
     "perNm": 26.5
    },
    {
+    "model": "Airbus A330",
+    "count": 13,
+    "perHour": 11700,
+    "perNm": 33
+   },
+   {
     "model": "Airbus A380",
     "count": 18,
     "perHour": 19500,
@@ -2369,12 +2390,6 @@
     "perNm": 29.5
    },
    {
-    "model": "Airbus A330",
-    "count": 12,
-    "perHour": 11650,
-    "perNm": 33
-   },
-   {
     "model": "Airbus A320neo",
     "count": 8,
     "perHour": 2350,
@@ -2383,7 +2398,7 @@
   ]
  },
  "profitRanking": {
-  "readCount": 103,
+  "readCount": 104,
   "routes": [
    {
     "origin": "OTBD",
@@ -2540,8 +2555,8 @@
    {
     "origin": "SBGL",
     "destination": "LEMD",
-    "count": 7,
-    "lastDate": "2026-11-27",
+    "count": 8,
+    "lastDate": "2026-11-30",
     "byHour": 20,
     "byFlight": 11
    },
