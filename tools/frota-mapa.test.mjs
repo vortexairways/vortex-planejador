@@ -82,6 +82,29 @@ test("voos ao vivo: campos conferidos, sem posição vai para a origem, lixo fic
   assert.deepEqual(plain(fleetMap.flights("nada", airports)), []);
 });
 
+test("telemetria pela trilha (30/11): altitude, velocidade, proa, decolagem e velocidade sobre o solo", () => {
+  // O PilOps não manda altitude nem velocidade na lista de voos; a extensão junta o último ponto da trilha.
+  const start = Date.parse("2026-11-30T10:00:00Z");
+  const recent = Array.from({ length: 10 }, (_, index) => [start + index * 20000, 25, 60 + index * 0.05, 38000]);
+  const [flight, ground, odd] = plain(fleetMap.flights([
+    { id: "t1", lat: 25, lon: 60.45, origin: "OTHH", destination: "RJTT", state: "IN_FLIGHT", altitude: null, speed: null, heading: null,
+      telemetry: { at: "2026-11-30T10:03:00Z", altitude: 38002, speed: 289, heading: 75, takeoff: "2026-11-30T07:12:00Z",
+        recent: [...recent, ["x", 1, 2, 3], [start, 25, 60, 38000]] } },
+    { id: "t2", lat: 25, lon: 60, state: "TAXING", altitude: 120, speed: 12, heading: 10, telemetry: { altitude: 38000, speed: 300, heading: 90 } },
+    { id: "t3", lat: 25, lon: 60, state: "IN_FLIGHT", telemetry: "lixo" },
+  ], airports));
+  assert.deepEqual([flight.altitude, flight.speed, flight.heading], [38002, 289, 75]);
+  assert.equal(flight.takeoff, Date.parse("2026-11-30T07:12:00Z"));
+  assert.equal(flight.telemetryAt, Date.parse("2026-11-30T10:03:00Z"));
+  // 0,05° de longitude a cada 20 s na latitude 25: ≈ 489 nós sobre o solo, nível.
+  const knots = Math.round(fleetMap.miles([25, 60], [25, 60.05]) * 180);
+  assert.ok(Math.abs(flight.motion.ground - knots) <= 1, "solo " + flight.motion.ground + " para " + knots);
+  assert.equal(flight.motion.rate, 0);
+  // O que veio na lista vale antes da telemetria; sem pontos com hora, sem medida.
+  assert.deepEqual([ground.altitude, ground.speed, ground.heading, ground.motion, ground.takeoff], [120, 12, 10, null, null]);
+  assert.deepEqual([odd.altitude, odd.speed, odd.motion, odd.takeoff], [null, null, null, null]);
+});
+
 test("trilha: pontos inválidos fora, longitudes contínuas no antimeridiano e no máximo 2000 pontos", () => {
   const track = plain(fleetMap.track([[35, 170, 30000], [0, 0], [36, 179], [37, -179], ["x", 1], [38, -170]]));
   assert.deepEqual(track, [[35, 170, 30000], [36, 179, null], [37, 181, null], [38, 190, null]]);
@@ -165,6 +188,37 @@ test("painel do voo: razão de subida e velocidade sobre o solo medidas por duas
   assert.equal(fleetMap.motion(before, { ...now, lon: -43.25 + 15 / 60 / Math.cos(22.81 * Math.PI / 180) }).ground, null);
 });
 
+test("ao vivo a cada 20 s: leituras guardadas e base da medida", () => {
+  const at = second => ({ altitude: 30000 + second * 10, lat: -22, lon: -43 + second / 1000, placed: true, at: second * 1000 });
+  let list = [];
+  for (const second of [0, 20, 40, 60, 80, 100]) list = fleetMap.remember(list, at(second));
+  assert.equal(list.length, 6);
+  // Leitura repetida (o PilOps não atualizou) não entra.
+  const same = fleetMap.remember(list, { ...list.at(-1), at: 120000 });
+  assert.equal(same.length, 6);
+  assert.equal(same.at(-1).at, 100000);
+  // Mais de 10 min depois, as antigas saem.
+  assert.deepEqual(fleetMap.remember(list, at(700)).map(item => item.at), [100000, 700000]);
+  // Reta sobre os últimos 3 min: subida de 600 ft/min (10 ft/s) e 1/1000 de grau de longitude por segundo.
+  const now = at(120);
+  const knots = Math.round(fleetMap.miles([-22, -43], [-22, -43 + 0.001]) * 3600);
+  const straight = fleetMap.trend([...list, now], now);
+  assert.equal(straight.rate, 600);
+  assert.ok(Math.abs(straight.ground - knots) <= 1, "reta " + straight.ground + " para " + knots);
+  // O PilOps atualizou a posição a cada 15 s e a página leu a cada 20 s: a reta erra pouco.
+  const lagged = [];
+  for (let second = 0; second <= 180; second += 20) lagged.push({ ...at(Math.floor(second / 15) * 15), at: second * 1000 });
+  const kept = lagged.reduce((acc, sample) => fleetMap.remember(acc, sample), []);
+  const measured = fleetMap.trend(kept, kept.at(-1));
+  assert.ok(Math.abs(measured.ground - knots) / knots < 0.08, "velocidade medida " + measured.ground + " para " + knots);
+  // Poucas leituras: a conta simples contra a mais recente com 20 s ou mais; com menos de 20 s, nada.
+  assert.equal(fleetMap.trend([at(0), at(15)], at(15)), null);
+  assert.equal(fleetMap.trend([at(0), at(25)], at(25)).rate, 600);
+  // Salto de posição (o PilOps reposicionou o voo) não vira velocidade.
+  const jump = [at(0), at(20), { ...at(40), lon: 10 }];
+  assert.equal(fleetMap.trend(jump, jump[2]).ground, null);
+});
+
 test("painel do voo: fase pelo estado do PilOps e pela razão medida", () => {
   const air = { state: "IN_FLIGHT", altitude: 35000 };
   assert.equal(fleetMap.phase({ state: "BOARDING" }, null, null), "embarque");
@@ -184,4 +238,40 @@ test("painel do voo: chegada estimada pela velocidade sobre o solo", () => {
   assert.equal(fleetMap.eta(100, 40, 0), null);
   assert.equal(fleetMap.eta(null, 450, 0), null);
   assert.equal(fleetMap.eta(0, 300, 5), 5);
+});
+
+test("escala manda no destino ao vivo, não o PilOps (30/11)", () => {
+  const live = (origin, destination, registration = "N6D7I2") => ({ id: "f1", origin, destination, registration, state: "IN_FLIGHT" });
+  const routes = ["LEMD-EFHK", "EFHK-OTHH", "LEMD-OTHH", "OTHH-RJTT", "SBGR-SBRJ", "SBRJ-SBSV", "SBGR-SBBR", "SBBR-SBSV"]
+    .map(pair => ({ origin: pair.slice(0, 4), destination: pair.slice(5) }));
+  const chain = { prefix: "n6d7i2", legs: ["LEMD", "EFHK", "OTHH"], next: 1 };
+  // O PilOps diz OTHH; a escala da Admin diz EFHK primeiro.
+  const [first] = plain(fleetMap.follow([live("LEMD", "OTHH")], { chains: [chain], routes }));
+  assert.deepEqual([first.destination, first.later, first.reported], ["EFHK", ["OTHH"], "OTHH"]);
+  // PilOps já certo: nada muda além da próxima perna prevista.
+  const [right] = plain(fleetMap.follow([live("LEMD", "EFHK")], { chains: [chain], routes }));
+  assert.deepEqual([right.destination, right.later, right.reported], ["EFHK", ["OTHH"], ""]);
+  // Segunda perna (EFHK → OTHH): última parada, sem próxima perna.
+  const [second] = plain(fleetMap.follow([live("EFHK", "OTHH")], { chains: [chain], routes }));
+  assert.deepEqual([second.destination, second.later], ["OTHH", []]);
+  // Outro avião, destino fora da cadeia ou cadeia estranha: fica como o PilOps mandou (LEMD-OTHH é rota da malha).
+  for (const [flight, chains] of [[live("LEMD", "OTHH", "PR-ABC"), [chain]], [live("LEMD", "KJFK"), [chain]],
+    [live("LEMD", "OTHH"), [{ prefix: "N6D7I2", legs: ["LEMD", "xx"] }]], [live("LEMD", "OTHH"), "nada"]]) {
+    const [kept] = fleetMap.follow([flight], { chains, routes });
+    assert.equal(kept, flight);
+  }
+  // Ida e volta com origem repetida: o "next" da Admin escolhe a perna certa.
+  const loop = { prefix: "N6D7I2", legs: ["SBGR", "SBRJ", "SBGR", "SBSV"], next: 3 };
+  assert.equal(fleetMap.follow([live("SBGR", "SBSV")], { chains: [loop] })[0].destination, "SBSV");
+  assert.equal(fleetMap.follow([live("SBGR", "SBSV")], { chains: [{ ...loop, next: 1 }] })[0].destination, "SBRJ");
+  // Sem cadeia: origem → destino que não é rota da malha vai pela parada do caminho mais curto, se só houver uma.
+  const [byNetwork] = plain(fleetMap.follow([live("EFHK", "RJTT")], { routes }));
+  assert.deepEqual([byNetwork.destination, byNetwork.later, byNetwork.reported], ["OTHH", ["RJTT"], "RJTT"]);
+  // Dois caminhos (SBGR → SBRJ → SBSV e SBGR → SBBR → SBSV): sem como saber, fica o do PilOps.
+  assert.equal(fleetMap.follow([live("SBGR", "SBSV")], { routes })[0].destination, "SBSV");
+  // Rota direta da malha: fica.
+  assert.equal(fleetMap.follow([live("LEMD", "OTHH")], { routes })[0].destination, "OTHH");
+  // Funciona depois da conferência de flights() (é assim que o planejador chama).
+  const checked = fleetMap.flights([{ ...live("LEMD", "OTHH"), lat: 50, lon: 10 }], {});
+  assert.equal(fleetMap.follow(checked, { chains: [chain], routes })[0].destination, "EFHK");
 });

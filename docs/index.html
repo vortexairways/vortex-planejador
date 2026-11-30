@@ -40,7 +40,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="./style.css?v=32">
+  <link rel="stylesheet" href="./style.css?v=33">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./aeroportos-rede.js?v=1"></script>
   <script defer src="./aeronaves.js?v=3"></script>
@@ -51,11 +51,12 @@
   <script defer src="./tempos.js?v=3"></script>
   <script defer src="./malha.js?v=3"></script>
   <script defer src="./cargas.js?v=6"></script>
-  <script defer src="./combustivel.js?v=4"></script>
+  <script defer src="./combustivel.js?v=5"></script>
   <script defer src="./vagas.js?v=2"></script>
-  <script defer src="./frota-mapa.js?v=4"></script>
+  <script defer src="./frota-mapa.js?v=5"></script>
   <script defer src="./reservas.js?v=3"></script>
-  <script defer src="./planner.js?v=46"></script>
+  <script defer src="./escala.js?v=1"></script>
+  <script defer src="./planner.js?v=47"></script>
 </head>
 <body>
   <header class="top">
@@ -90,6 +91,7 @@
     <nav class="section-nav" aria-label="Seções do planejador" data-en-label="Planner sections">
       <a class="nav-top" href="#page-heading" aria-label="Voltar ao topo" data-en-label="Back to top">↑</a>
       <a href="#fleet-map-card" data-en="Fleet">Frota</a>
+      <a href="#scale-card" data-en="My roster">Minha escala</a>
       <a href="#board-card" data-en="Spotlight">Destaques</a>
       <a id="nav-group" href="#group-card" data-en="Group flight" hidden>Voo em grupo</a>
       <a href="#operation-card" data-en="Challenge">Desafio</a>
@@ -118,6 +120,13 @@
       <p id="fleet-reservations" class="meta fleet-reservations" hidden></p>
       <div id="fleet-events" class="fleet-events" hidden></div>
       <div id="fleet-map-legend" class="legend efb-legend"></div>
+    </section>
+    <section id="scale-card" class="card wide scale-card" aria-labelledby="scale-title">
+      <div class="section-heading">
+        <div><p class="eyebrow" data-en="YOUR DAY AT VORTEX">SEU DIA NA VORTEX</p><h2 id="scale-title" data-en="My roster">Minha escala</h2></div>
+        <span id="scale-tag" class="tag neutral" hidden></span>
+      </div>
+      <div id="scale-body" class="pad scale-body"></div>
     </section>
     <section id="board-card" class="card wide board-card" aria-labelledby="board-title">
       <div class="section-heading">
@@ -449,8 +458,9 @@
     <ul id="pilot-badges" class="badge-list"></ul>
     <h3 data-en="Routes flown">Rotas voadas</h3>
     <div id="pilot-map" class="pilot-map" aria-label="Mapa das rotas voadas pelo piloto" data-en-label="Map of the routes flown by the pilot"></div>
-    <h3 data-en="Latest flights">Últimos voos</h3>
-    <ul id="pilot-flights" class="pilot-flights"></ul>
+    <h3 data-en="Logbook">Diário de bordo</h3>
+    <div id="pilot-log-tools" class="pilot-log-tools"></div>
+    <ul id="pilot-flights" class="pilot-flights pilot-log"></ul>
     <p id="pilot-note" class="meta"></p>
   </dialog>
   <dialog id="share-dialog" aria-labelledby="share-title">

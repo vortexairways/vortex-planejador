@@ -24,7 +24,7 @@
 
 // Mapa da frota, no topo do planejador (28/11/2026). No site aberto: os aviões em cada aeroporto na última
 // sincronização e a malha ao fundo. Na versão dos admins (extensão Vortex · Admin), o mesmo mapa recebe os voos
-// em andamento, lidos no PilOps a cada minuto com o login do admin; o site aberto não tem esse login.
+// em andamento, lidos no PilOps (a cada 20 s desde 30/11) com o login do admin; o site aberto não tem esse login.
 // Aqui ficam só as contas, sem Leaflet (testadas em tools/frota-mapa.test.mjs); o desenho fica no planner.js.
 const VortexFleetMap = (() => {
   const text = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -80,14 +80,30 @@ const VortexFleetMap = (() => {
         [lat, lon] = [start.lat, start.lon];
       }
       const state = text(item.state, 20).toUpperCase();
-      const heading = finite(item.heading);
+      // Telemetria pela trilha (Admin 2.0.28, 30/11): o PilOps não manda altitude, velocidade nem proa na lista de voos;
+      // a extensão junta o último ponto da trilha, os pontos dos últimos 10 min com a hora de cada um e a decolagem.
+      const tele = item.telemetry && typeof item.telemetry === "object" ? item.telemetry : null;
+      const stamp = value => { const ms = typeof value === "string" ? Date.parse(value) : NaN; return Number.isFinite(ms) ? ms : null; };
+      const recent = [];
+      for (const point of Array.isArray(tele?.recent) ? tele.recent.slice(-40) : []) {
+        if (!Array.isArray(point)) continue;
+        const [at, pointLat, pointLon, pointAltitude] = [0, 1, 2, 3].map(index => finite(point[index]));
+        if (at === null || pointLat === null || pointLon === null || Math.abs(pointLat) > 90 || Math.abs(pointLon) > 180 ||
+          (pointLat === 0 && pointLon === 0) || (recent.length && at <= recent.at(-1).at)) continue;
+        recent.push({ at, lat: pointLat, lon: pointLon, altitude: pointAltitude, placed: true });
+      }
+      const heading = finite(item.heading) ?? finite(tele?.heading);
       const positive = value => { const number = finite(value); return number !== null && number >= 0 ? number : null; };
       out.push({
         id, lat, lon, placed, origin, destination,
         pilot: text(item.pilot, 40), aircraft: text(item.aircraft, 60), registration: text(item.registration, 12),
         state: states.has(state) ? state : "", heading: heading === null ? null : ((heading % 360) + 360) % 360,
-        altitude: finite(item.altitude), speed: positive(item.speed), groundSpeed: positive(item.groundSpeed),
+        altitude: finite(item.altitude) ?? finite(tele?.altitude), speed: positive(item.speed) ?? positive(tele?.speed),
+        groundSpeed: positive(item.groundSpeed),
         cargo: positive(item.cargo), pax: positive(item.pax), minutes: positive(item.minutes),
+        takeoff: stamp(tele?.takeoff), telemetryAt: stamp(tele?.at),
+        // Razão e velocidade sobre o solo pela reta dos pontos com hora (a mesma conta das leituras guardadas).
+        motion: recent.length >= 2 ? trend(recent, recent.at(-1)) : null,
       });
     }
     return out;
@@ -197,6 +213,42 @@ const VortexFleetMap = (() => {
     return { rate, ground: moved !== null && moved < 800 ? Math.round(moved) : null };
   }
 
+  // Ao vivo a cada 20 s (pedido do Rafael, 30/11): cada voo guarda só as leituras que mudaram de posição ou de altitude
+  // nos últimos 10 min (no máximo 40). Leitura igual à anterior (o PilOps ainda não atualizou o voo) não entra.
+  function remember(list, sample) {
+    const kept = (Array.isArray(list) ? list : []).filter(item => sample.at - item.at >= 0 && sample.at - item.at <= 600000);
+    const last = kept.at(-1);
+    if (last && last.lat === sample.lat && last.lon === sample.lon && last.altitude === sample.altitude) return kept;
+    kept.push(sample);
+    return kept.slice(-40);
+  }
+
+  // Razão e velocidade sobre o solo pelas leituras guardadas: uma reta (mínimos quadrados) sobre as dos últimos 3 min,
+  // que dilui o atraso de cada leitura (o PilOps atualiza o voo num ritmo e a página lê em outro; na simulação de 30/11,
+  // erro médio de 1 a 3% contra 4 a 5% comparando com uma leitura só). Com menos de 3 leituras ou menos de 40 s entre a
+  // primeira e esta, a conta simples (motion) contra a mais recente com 20 s ou mais; sem nenhuma, null.
+  function trend(list, now) {
+    const all = Array.isArray(list) ? list : [];
+    const kept = all.filter(item => item !== now && now.at - item.at > 0 && now.at - item.at <= 180000).concat(now);
+    if (kept.length < 3 || now.at - kept[0].at < 40000) {
+      const older = all.filter(item => item !== now && now.at - item.at >= 20000 && now.at - item.at <= 600000);
+      return motion(older.at(-1) || null, now);
+    }
+    const times = kept.map(item => (item.at - kept[0].at) / 1000);
+    const slope = values => {
+      const mt = times.reduce((sum, value) => sum + value, 0) / times.length;
+      const mv = values.reduce((sum, value) => sum + value, 0) / values.length;
+      const spread = times.reduce((sum, value) => sum + (value - mt) ** 2, 0);
+      return spread > 0 ? times.reduce((sum, value, index) => sum + (value - mt) * (values[index] - mv), 0) / spread : null;
+    };
+    const climb = kept.every(item => finite(item.altitude) !== null) ? slope(kept.map(item => item.altitude)) : null;
+    const first = kept[0];
+    const run = kept.every(item => item.placed) ? slope(kept.map(item => miles([first.lat, first.lon], [item.lat, item.lon]))) : null;
+    const knots = run !== null ? run * 3600 : null;
+    return { rate: climb !== null ? Math.round(climb * 60 / 50) * 50 || 0 : null,
+      ground: knots !== null && knots >= 0 && knots < 800 ? Math.round(knots) : null };
+  }
+
   // Fase do voo: as do PilOps no solo; no ar, pela razão medida (acima de +300 ft/min sobe, abaixo de -300 desce, e a
   // menos de 40 nm do destino a descida vira aproximação). Nivelado a 10.000 pés ou mais é cruzeiro.
   function phase(flight, rate, remaining) {
@@ -217,6 +269,67 @@ const VortexFleetMap = (() => {
     return now + remaining / speed * 3600000;
   }
 
+  // A escala manda, não o PilOps (30/11): num voo com paradas o PilOps informa o destino final (LEMD → OTHH) enquanto a
+  // perna em andamento vai a EFHK. Destino = a próxima parada da escala; as seguintes ficam em "later" ("próxima perna
+  // prevista") e o que o PilOps disse em "reported". Fontes, nesta ordem:
+  //  1. a cadeia que a Admin guardou ao colocar a carga ({ prefix, legs, next }), pela matrícula e pela origem;
+  //  2. sem cadeia: se origem → destino não é rota da malha, o caminho mais curto pelas rotas (até 4 pernas), quando
+  //     todos os caminhos mais curtos começam pela mesma parada.
+  // Destino que não aparece depois da origem na cadeia (escala velha ou outra) fica como o PilOps mandou.
+  function follow(list, options) {
+    const chains = [];
+    for (const chain of Array.isArray(options?.chains) ? options.chains.slice(0, 50) : []) {
+      const prefix = text(chain?.prefix, 12).toUpperCase();
+      const legs = Array.isArray(chain?.legs) ? chain.legs.slice(0, 6).map(code) : [];
+      if (!prefix || legs.length < 2 || legs.some(item => !item)) continue;
+      chains.push({ prefix, legs, next: Number.isInteger(chain.next) ? chain.next : null });
+    }
+    const outgoing = new Map(), direct = new Set();
+    for (const route of Array.isArray(options?.routes) ? options.routes : []) {
+      const from = code(route?.origin), to = code(route?.destination);
+      if (!from || !to || from === to) continue;
+      if (!outgoing.has(from)) outgoing.set(from, new Set());
+      outgoing.get(from).add(to);
+      direct.add(from + "-" + to);
+    }
+    // Caminhos mais curtos de from até to (largura primeiro, no máximo 4 pernas e 40 caminhos).
+    const shortest = (from, to) => {
+      let layer = [[from]];
+      for (let depth = 0; depth < 4 && layer.length; depth++) {
+        const found = [], next = [];
+        for (const path of layer) {
+          for (const stop of outgoing.get(path.at(-1)) || []) {
+            if (path.includes(stop)) continue;
+            if (stop === to) found.push([...path, stop]);
+            else if (next.length < 400) next.push([...path, stop]);
+          }
+        }
+        if (found.length) return found.slice(0, 40);
+        layer = next;
+      }
+      return [];
+    };
+    return (Array.isArray(list) ? list : []).map(flight => {
+      const { origin, destination } = flight || {};
+      if (!origin || !destination || origin === destination) return flight;
+      const registration = text(flight.registration, 12).toUpperCase();
+      for (const chain of chains) {
+        if (chain.prefix !== registration) continue;
+        const fits = index => chain.legs[index] === origin && chain.legs.indexOf(destination, index + 1) > index;
+        let at = chain.next !== null && fits(chain.next - 1) ? chain.next - 1 : -1;
+        for (let index = 0; at < 0 && index < chain.legs.length - 1; index++) if (fits(index)) at = index;
+        if (at < 0) continue;
+        const later = chain.legs.slice(at + 2);
+        return { ...flight, destination: chain.legs[at + 1], later, reported: chain.legs[at + 1] === destination ? "" : destination };
+      }
+      if (!outgoing.size || direct.has(origin + "-" + destination)) return flight;
+      const paths = shortest(origin, destination);
+      if (!paths.length || new Set(paths.map(path => path[1])).size !== 1) return flight;
+      const same = paths.every(path => path.join() === paths[0].join());
+      return { ...flight, destination: paths[0][1], later: same ? paths[0].slice(2) : [destination], reported: destination };
+    });
+  }
+
   // Distância em milhas náuticas entre dois pontos [lat, lon].
   function miles(from, to) {
     const rad = Math.PI / 180;
@@ -225,5 +338,6 @@ const VortexFleetMap = (() => {
     return 3440.065 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
   }
 
-  return { groups, pairs, flights, track, altitudeRuns, altitudeColor, bounds, greatCircle, miles, inUse, progress, motion, phase, eta };
+  return { groups, pairs, flights, follow, track, altitudeRuns, altitudeColor, bounds, greatCircle, miles, inUse, progress, motion,
+    remember, trend, phase, eta };
 })();
