@@ -240,19 +240,41 @@ function worldMinZoom() {
 }
 
 // Celular (pente fino de 29/11, pesquisa do Codex): um dedo rola a página; dois dedos movem e aproximam o mapa.
-function cooperativeTouch(target, box) {
-  if (!target || !box || !L.Browser.mobile) return;
-  target.dragging.disable();
+// PC, com wheel (pedido do Astro, 30/11: zoom no mapa ao vivo): a roda do mouse continua rolando a página, mas com Ctrl
+// (ou a pinça do touchpad, que chega como Ctrl + roda) ou depois de clicar no mapa ela aproxima e afasta. Sem isso, a
+// dica aparece por cima do mapa. Os botões + e − do canto seguem valendo nos dois.
+function cooperativeTouch(target, box, { wheel = false } = {}) {
+  if (!target || !box) return;
+  const mobile = L.Browser.mobile;
+  if (!mobile && !wheel) return;
   const hint = element("div", "map-hint");
   hint.setAttribute("aria-hidden", "true");
   box.append(hint);
   let timer = null;
-  box.addEventListener("touchmove", event => {
-    if (event.touches.length !== 1) { hint.classList.remove("show"); return; }
-    hint.textContent = T("Use dois dedos para mover o mapa", "Use two fingers to move the map");
+  const show = text => {
+    hint.textContent = text;
     hint.classList.add("show");
     clearTimeout(timer);
     timer = setTimeout(() => hint.classList.remove("show"), 1300);
+  };
+  if (!mobile) {
+    let active = false;
+    target.scrollWheelZoom.enable();
+    box.addEventListener("pointerdown", event => { if (event.pointerType === "mouse") active = true; }, { passive: true });
+    box.addEventListener("mouseleave", () => { active = false; });
+    // Antes do Leaflet (fase de captura): roda sem Ctrl e sem clique não chega a ele e rola a página.
+    box.addEventListener("wheel", event => {
+      if (event.ctrlKey || active) { hint.classList.remove("show"); return; }
+      event.stopImmediatePropagation();
+      show(T("Segure Ctrl e use a roda do mouse para dar zoom (ou clique no mapa antes)",
+        "Hold Ctrl and use the mouse wheel to zoom (or click the map first)"));
+    }, { capture: true, passive: true });
+    return;
+  }
+  target.dragging.disable();
+  box.addEventListener("touchmove", event => {
+    if (event.touches.length !== 1) { hint.classList.remove("show"); return; }
+    show(T("Use dois dedos para mover o mapa", "Use two fingers to move the map"));
   }, { passive: true });
 }
 
@@ -437,7 +459,8 @@ function frame(listed) {
 // Vortex · Admin chama fleetLive com os voos em andamento que ela lê no PilOps a cada minuto (com o login do admin) e com
 // a trilha do voo escolhido. As contas ficam em frota-mapa.js (VortexFleetMap).
 const fleetMapBox = document.querySelector("#fleet-map");
-const fleetMap = window.L && fleetMapBox ? L.map(fleetMapBox, { minZoom: 1, maxZoom: 12, zoomSnap: 0.25, worldCopyJump: true, scrollWheelZoom: false }) : null;
+// Até o zoom 14 (30/11): dá para ver o aeroporto e a pista quando o voo ao vivo chega.
+const fleetMap = window.L && fleetMapBox ? L.map(fleetMapBox, { minZoom: 1, maxZoom: 14, zoomSnap: 0.25, worldCopyJump: true, scrollWheelZoom: false }) : null;
 const fleetLayers = fleetMap && { routes: L.layerGroup().addTo(fleetMap), parked: L.layerGroup().addTo(fleetMap),
   path: L.layerGroup().addTo(fleetMap), live: L.layerGroup().addTo(fleetMap) };
 const liveState = { enabled: false, onSelect: null, flights: [], at: null, problem: null, selected: null, track: null, follow: true,
@@ -471,7 +494,9 @@ if (fleetMap) {
   fleetMapBox.addEventListener("pointerdown", event => { if (event.pointerType !== "touch" || !L.Browser.mobile) fleetTouched = true; }, { passive: true });
   fleetMapBox.addEventListener("touchstart", event => { if (event.touches.length > 1 || !L.Browser.mobile) fleetTouched = true; }, { passive: true });
   fleetMapBox.addEventListener("keydown", () => { fleetTouched = true; });
-  cooperativeTouch(fleetMap, fleetMapBox);
+  // Só a roda que dá zoom chega aqui (a outra rola a página e para na captura do cooperativeTouch).
+  fleetMapBox.addEventListener("wheel", () => { fleetTouched = true; }, { passive: true });
+  cooperativeTouch(fleetMap, fleetMapBox, { wheel: true });
   // O Leaflet só percebe quando a janela muda de tamanho; a caixa do mapa também muda sem isso (a página termina de
   // montar, a versão dos admins move o mapa de lugar). Quem vigia é a própria caixa.
   if (typeof ResizeObserver === "function") new ResizeObserver(() => fleetMap.invalidateSize()).observe(fleetMapBox);
@@ -483,10 +508,10 @@ if (fleetMap) {
   fleetBases = {
     map: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      className: "efb-tiles", referrerPolicy: "strict-origin-when-cross-origin", maxZoom: 12,
+      className: "efb-tiles", referrerPolicy: "strict-origin-when-cross-origin", maxZoom: 14,
     }),
     satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-      attribution: "&copy; Esri, Maxar, Earthstar Geographics", referrerPolicy: "strict-origin-when-cross-origin", maxZoom: 12,
+      attribution: "&copy; Esri, Maxar, Earthstar Geographics", referrerPolicy: "strict-origin-when-cross-origin", maxZoom: 14,
     }),
   };
   let saved = null;
@@ -3908,7 +3933,7 @@ function drawPilotMap(flights) {
       className: "efb-tiles", referrerPolicy: "strict-origin-when-cross-origin", maxZoom: 9,
     }).addTo(pilotMap);
     pilotLayer = L.layerGroup().addTo(pilotMap);
-    cooperativeTouch(pilotMap, box);
+    cooperativeTouch(pilotMap, box, { wheel: true });
   }
   pilotMap.invalidateSize();
   pilotLayer.clearLayers();
