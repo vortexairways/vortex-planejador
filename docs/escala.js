@@ -73,14 +73,16 @@ const VortexScale = (() => {
 
   // Sugestões de escala. starts: [{ plane, origin }] aviões livres (um por modelo em cada aeroporto basta);
   // next(plane, code): pernas que esse avião faz saindo de code, [{ origin, destination, minutes, fresh }].
-  // limit: minutos que o piloto tem (a soma das pernas cabe nele, com 5% de folga); home: terminar onde começou;
+  // limit: minutos que o piloto tem, limite rígido (revisão do Codex, 30/11: com 60 min saía uma escala de 63); entram
+  // as pernas e o tempo de solo entre elas (ground, minutos em cada parada). Cada escala devolve minutes (voo), ground
+  // (solo), total e spare (folga até o limite); home: terminar onde começou;
   // prefer: família preferida (sobe na ordem, não exclui as outras); known: famílias que o piloto já voa (sobem um
   // pouco quando ele não escolheu nenhuma); last: aeroporto onde o piloto parou (sobe um pouco: continuidade).
   // Devolve até "count" escalas, primeiro a melhor de cada tipo (avulso, ida e volta, sequência), depois pela nota:
   // quanto do tempo a escala usa, a família, o lugar onde o piloto parou e rotas ainda sem voo.
-  function suggest({ starts = [], next, limit, home = false, prefer = "", known = [], last = "", count = 6 } = {}) {
+  function suggest({ starts = [], next, limit, ground = 0, home = false, prefer = "", known = [], last = "", count = 6 } = {}) {
     if (typeof next !== "function" || !Number.isFinite(limit) || limit <= 0) return [];
-    const cap = limit * 1.05;
+    const stop = Number.isFinite(ground) && ground > 0 ? ground : 0;
     const knownSet = new Set(known);
     const found = [];
     let budget = 20000;
@@ -93,17 +95,22 @@ const VortexScale = (() => {
         for (const leg of next(plane, where) || []) {
           if (!Number.isFinite(leg?.minutes) || leg.minutes <= 0 || leg.origin !== where) continue;
           const total = minutes + leg.minutes;
-          if (total > cap || used.has(pair(leg))) continue;
+          // O solo conta entre as pernas (na primeira não há parada antes).
+          if (total + stop * legs.length > limit || used.has(pair(leg))) continue;
           const path = [...legs, { origin: leg.origin, destination: leg.destination, minutes: leg.minutes, fresh: Boolean(leg.fresh) }];
           const end = leg.destination;
-          if (!home || (end === start && path.length >= 2)) found.push({ plane, family: fam, origin: start, legs: path, minutes: total });
+          const onGround = stop * (path.length - 1);
+          if (!home || (end === start && path.length >= 2)) {
+            found.push({ plane, family: fam, origin: start, legs: path, minutes: total, ground: onGround, total: total + onGround,
+              spare: limit - total - onGround });
+          }
           if (home && end === start) continue;
           walk(end, path, total, new Set([...used, pair(leg)]));
         }
       };
       walk(start, [], 0, new Set());
     }
-    const score = item => Math.min(1, item.minutes / limit) + (prefer ? (item.family === prefer ? 0.3 : 0) : knownSet.has(item.family) ? 0.15 : 0) +
+    const score = item => Math.min(1, item.total / limit) + (prefer ? (item.family === prefer ? 0.3 : 0) : knownSet.has(item.family) ? 0.15 : 0) +
       (last && item.origin === last ? 0.08 : 0) + 0.02 * item.legs.filter(leg => leg.fresh).length;
     const ranked = found.map(item => ({ ...item, kind: kindOf(item.legs), circuit: item.legs.at(-1).destination === item.origin,
       score: score(item) })).sort((a, b) => b.score - a.score || a.legs.length - b.legs.length || pair(a.legs[0]).localeCompare(pair(b.legs[0])));
@@ -128,6 +135,9 @@ const VortexScale = (() => {
   // Progresso: cada perna conta com um voo do piloto na mesma rota, a partir do dia em que a escala foi montada, na
   // ordem das pernas (um voo vale para uma perna só; depois de uma perna por fazer, as seguintes esperam). Os voos que
   // já tinham sido lidos quando a escala foi montada (seen) não contam. Perna marcada à mão vale até o PilOps confirmar.
+  // O PilOps só dá o dia do voo (revisão do Codex, 30/11): perna que casa com um voo do mesmo dia do voo da perna
+  // anterior não tem a ordem provada (ida e volta voada ao contrário no mesmo dia aparecia como concluída). Ela fica
+  // "provavel" até o piloto confirmar (a marca à mão confirma); as seguintes continuam sendo conferidas.
   function progress(scale, flights) {
     const legs = Array.isArray(scale?.legs) ? scale.legs : [];
     const since = typeof scale?.since === "string" ? scale.since : "";
@@ -135,21 +145,25 @@ const VortexScale = (() => {
     const mine = (Array.isArray(flights) ? flights : []).filter(flight => done(flight) && same(flight.pilot, scale?.pilot) &&
       scale?.pilot && flight.date >= since && !seen.has(flightKey(flight))).sort((a, b) => a.date.localeCompare(b.date));
     const used = new Set();
-    let after = since, waiting = false;
+    let after = since, waiting = false, previous = null;
     const out = legs.map(leg => {
       const index = waiting ? -1 : mine.findIndex((flight, at) => !used.has(at) && flight.origin === leg.origin &&
         flight.destination === leg.destination && flight.date >= after);
       if (index >= 0) {
         used.add(index);
-        after = mine[index].date;
-        return { ...leg, status: "pilops", flight: mine[index] };
+        const flight = mine[index];
+        const proven = leg.manual === true || !previous || flight.date > previous.date;
+        previous = flight;
+        after = flight.date;
+        return { ...leg, status: proven ? "pilops" : "provavel", flight };
       }
       if (!leg.manual) waiting = true;
       return { ...leg, status: leg.manual ? "manual" : "todo", flight: null };
     });
     const next = out.findIndex(leg => leg.status === "todo");
-    return { legs: out, next, done: out.filter(leg => leg.status !== "todo").length, total: out.length, complete: out.length > 0 && next < 0,
-      minutes: out.reduce((sum, leg) => sum + (leg.flight?.minutes || 0), 0) };
+    const likely = out.filter(leg => leg.status === "provavel").length;
+    return { legs: out, next, done: out.filter(leg => leg.status === "pilops" || leg.status === "manual").length, likely, total: out.length,
+      complete: out.length > 0 && next < 0 && !likely, minutes: out.reduce((sum, leg) => sum + (leg.flight?.minutes || 0), 0) };
   }
 
   // Link para compartilhar: só os aeroportos das pernas (LEMD-EFHK,EFHK-LEMD), como o link de pernas do planejador.
@@ -168,16 +182,19 @@ const VortexScale = (() => {
   }
 
   // O que fica guardado no navegador: só piloto, dia, avião planejado e pernas (com a marca à mão). Formato estranho: null.
+  // A forma (pernas encadeadas, até 4) é conferida sem a malha: uma rota desativada depois de montada a escala não apaga a
+  // escala inteira (revisão do Codex, 30/11); a perna vem com offline e o planejador avisa só nela.
   function read(saved, isRoute) {
     if (!saved || typeof saved !== "object" || saved.v !== 1) return null;
-    const legs = decode(encode(Array.isArray(saved.legs) ? saved.legs.filter(leg => leg && typeof leg === "object") : []), isRoute);
+    const legs = decode(encode(Array.isArray(saved.legs) ? saved.legs.filter(leg => leg && typeof leg === "object") : []));
     if (!legs || legs.length !== saved.legs.length) return null;
     const since = typeof saved.since === "string" && /^\d{4}-\d{2}-\d{2}$/.test(saved.since) ? saved.since : null;
     if (!since) return null;
     const seen = Array.isArray(saved.seen) ? saved.seen.filter(key => typeof key === "string" && key.length <= 80).slice(0, 40) : [];
     return { v: 1, pilot: typeof saved.pilot === "string" ? saved.pilot.trim().slice(0, 40) : "", since, ...(seen.length ? { seen } : {}),
       prefix: typeof saved.prefix === "string" ? saved.prefix.trim().slice(0, 12) : "", model: typeof saved.model === "string" ? saved.model.slice(0, 60) : "",
-      legs: legs.map((leg, index) => ({ ...leg, ...(saved.legs[index].manual === true ? { manual: true } : {}) })) };
+      legs: legs.map((leg, index) => ({ ...leg, ...(saved.legs[index].manual === true ? { manual: true } : {}),
+        ...(typeof isRoute === "function" && !isRoute(leg.origin, leg.destination) ? { offline: true } : {}) })) };
   }
 
   return { family, familyStats, suggest, kindOf, progress, flightKey, encode, decode, read, maxLegs };

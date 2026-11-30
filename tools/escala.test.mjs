@@ -60,9 +60,25 @@ test("escala: avulso, ida e volta e sequência no tempo do piloto, com o mesmo a
   assert.deepEqual(list.map(item => [item.kind, item.legs.map(leg => leg.origin + "-" + leg.destination).join(","), item.minutes]), [
     ["sequencia", "LEMD-EFHK,EFHK-OTHH", 480], ["idaevolta", "LEMD-EFHK,EFHK-LEMD", 410], ["avulso", "LEMD-EFHK", 200]]);
   assert.ok(list.every(item => item.plane === md11 && item.family === "MD-11"));
-  // Pouco tempo: só o que cabe (com 5% de folga).
-  assert.deepEqual(scale.suggest({ starts: [{ plane: md11, origin: "LEMD" }], next, limit: 195 }).map(item => item.minutes), [200]);
+  // Pouco tempo: só o que cabe. O tempo disponível é limite rígido (revisão do Codex, 30/11: com 60 min saía uma de 63).
+  assert.deepEqual(scale.suggest({ starts: [{ plane: md11, origin: "LEMD" }], next, limit: 200 }).map(item => item.minutes), [200]);
+  assert.deepEqual(scale.suggest({ starts: [{ plane: md11, origin: "LEMD" }], next, limit: 199 }), []);
   assert.deepEqual(scale.suggest({ starts: [{ plane: md11, origin: "LEMD" }], next, limit: 150 }), []);
+});
+
+test("escala: o solo entre pernas entra no limite e aparece separado, com a folga (revisão do Codex, 30/11)", () => {
+  const start = [{ plane: md11, origin: "LEMD" }];
+  // 8 h com 30 min de solo: LEMD-EFHK-OTHH (480 de voo + 30 de solo = 510) não cabe mais; a ida e volta (410 + 30) cabe.
+  const list = scale.suggest({ starts: start, next, limit: 8 * 60, ground: 30 });
+  assert.deepEqual(list.map(item => [item.legs.map(leg => leg.origin + "-" + leg.destination).join(","), item.minutes, item.ground, item.total, item.spare]),
+    [["LEMD-EFHK,EFHK-LEMD", 410, 30, 440, 40], ["LEMD-EFHK", 200, 0, 200, 280]]);
+  assert.ok(list.every(item => item.total <= 8 * 60));
+  // Com 8h30 a sequência volta, sem folga.
+  const roomy = scale.suggest({ starts: start, next, limit: 510, ground: 30 });
+  assert.deepEqual(roomy.find(item => item.kind === "sequencia")?.spare, 0);
+  // 60 min nunca sugere mais de 60 (o caso do Codex: uma perna de 63 min).
+  const short = (plane, where) => where === "SBSP" ? [{ origin: "SBSP", destination: "SBRJ", minutes: 63 }, { origin: "SBSP", destination: "SBCF", minutes: 58 }] : [];
+  assert.deepEqual(scale.suggest({ starts: [{ plane: md11, origin: "SBSP" }], next: short, limit: 60, ground: 30 }).map(item => item.total), [58]);
 });
 
 test("escala: terminar onde começou acha o circuito do Astro e a ida e volta", () => {
@@ -109,7 +125,7 @@ test("progresso: pernas conferidas pelos voos do piloto, na ordem, desde o dia d
   assert.deepEqual(first.legs.map(leg => leg.status), ["pilops", "manual", "todo"]);
   assert.deepEqual([first.next, first.done, first.total, first.complete, first.minutes], [2, 2, 3, false, 175]);
   const later = scale.progress(saved, [...flights, { pilot: "astronauta", origin: "UUWW", destination: "HLLM", date: "2026-12-01", minutes: 290 },
-    { pilot: "astronauta", origin: "HLLM", destination: "GCTS", date: "2026-12-01", minutes: 240 }]);
+    { pilot: "astronauta", origin: "HLLM", destination: "GCTS", date: "2026-12-02", minutes: 240 }]);
   assert.deepEqual(later.legs.map(leg => leg.status), ["pilops", "pilops", "pilops"]);
   // Fora de ordem não conta: com a 1ª perna por fazer, um voo da 2ª (mesmo dia, antes da escala) não marca nada.
   const order = scale.progress({ pilot: "astronauta", since: "2026-11-30", legs: [{ origin: "LEMD", destination: "EFHK" }, { origin: "EFHK", destination: "OTHH" }] },
@@ -130,9 +146,40 @@ test("progresso: pernas conferidas pelos voos do piloto, na ordem, desde o dia d
   const twice = scale.progress({ pilot: "a", since: "2026-11-30", legs: [{ origin: "LEMD", destination: "EFHK" }, { origin: "EFHK", destination: "LEMD" },
     { origin: "LEMD", destination: "EFHK" }] }, [{ pilot: "a", origin: "LEMD", destination: "EFHK", date: "2026-11-30", minutes: 200 },
     { pilot: "a", origin: "EFHK", destination: "LEMD", date: "2026-11-30", minutes: 210 }]);
-  assert.deepEqual(twice.legs.map(leg => leg.status), ["pilops", "pilops", "todo"]);
+  assert.deepEqual(twice.legs.map(leg => leg.status), ["pilops", "provavel", "todo"]);
   // Sem piloto, nada é conferido (só as marcadas à mão).
   assert.deepEqual(scale.progress({ ...saved, pilot: "" }, flights).legs.map(leg => leg.status), ["todo", "manual", "todo"]);
+});
+
+test("ordem só provada por dias diferentes; mesmo dia fica 'provavel' até confirmar (revisão do Codex, 30/11)", () => {
+  const legs = [{ origin: "LEMD", destination: "EFHK" }, { origin: "EFHK", destination: "LEMD" }];
+  const flown = [{ pilot: "a", origin: "EFHK", destination: "LEMD", date: "2026-11-30", minutes: 210 }, // voada antes
+    { pilot: "a", origin: "LEMD", destination: "EFHK", date: "2026-11-30", minutes: 200 }];
+  const same = scale.progress({ pilot: "a", since: "2026-11-30", legs }, flown);
+  assert.deepEqual(same.legs.map(leg => leg.status), ["pilops", "provavel"]);
+  assert.deepEqual([same.next, same.done, same.likely, same.complete], [-1, 1, 1, false]);
+  // Confirmada pelo piloto (marca à mão): conta.
+  const confirmed = scale.progress({ pilot: "a", since: "2026-11-30", legs: [legs[0], { ...legs[1], manual: true }] }, flown);
+  assert.deepEqual([confirmed.legs[1].status, confirmed.complete], ["pilops", true]);
+  // Dias diferentes provam a ordem.
+  const days = scale.progress({ pilot: "a", since: "2026-11-30", legs }, [flown[1], { ...flown[0], date: "2026-12-01" }]);
+  assert.deepEqual([days.legs.map(leg => leg.status), days.complete], [["pilops", "pilops"], true]);
+  // A perna provável não trava as seguintes: elas continuam sendo conferidas.
+  const three = scale.progress({ pilot: "a", since: "2026-11-30", legs: [...legs, { origin: "LEMD", destination: "OTHH" }] },
+    [...flown, { pilot: "a", origin: "LEMD", destination: "OTHH", date: "2026-12-01", minutes: 400 }]);
+  assert.deepEqual(three.legs.map(leg => leg.status), ["pilops", "provavel", "pilops"]);
+});
+
+test("rota desativada depois de montada a escala: a escala fica, só a perna é marcada (revisão do Codex, 30/11)", () => {
+  const live = (origin, destination) => network.some(([a, b]) => a === origin && b === destination) && !(origin === "UUWW" && destination === "HLLM");
+  const saved = scale.read({ v: 1, pilot: "astronauta", since: "2026-11-30", prefix: "NK4I2I",
+    legs: [{ origin: "ENTC", destination: "UUWW", manual: true }, { origin: "UUWW", destination: "HLLM" }] }, live);
+  assert.ok(saved, "a escala não some");
+  assert.deepEqual(saved.legs.map(leg => Boolean(leg.offline)), [false, true]);
+  const status = scale.progress(saved, []);
+  assert.deepEqual([status.next, status.legs[1].offline], [1, true]);
+  // Pernas que não se encadeiam continuam recusadas.
+  assert.equal(scale.read({ ...saved, legs: [{ origin: "ENTC", destination: "UUWW" }, { origin: "HLLM", destination: "GCTS" }] }, live), null);
 });
 
 test("link e o que fica guardado: só os aeroportos, pernas encadeadas e cadastradas", () => {

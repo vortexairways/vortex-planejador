@@ -244,7 +244,8 @@ test("escala manda no destino ao vivo, não o PilOps (30/11)", () => {
   const live = (origin, destination, registration = "N6D7I2") => ({ id: "f1", origin, destination, registration, state: "IN_FLIGHT" });
   const routes = ["LEMD-EFHK", "EFHK-OTHH", "LEMD-OTHH", "OTHH-RJTT", "SBGR-SBRJ", "SBRJ-SBSV", "SBGR-SBBR", "SBBR-SBSV"]
     .map(pair => ({ origin: pair.slice(0, 4), destination: pair.slice(5) }));
-  const chain = { prefix: "n6d7i2", legs: ["LEMD", "EFHK", "OTHH"], next: 1 };
+  // A cadeia vale para o voo em que a carga foi colocada (flightId; revisão do Codex, 30/11).
+  const chain = { prefix: "n6d7i2", legs: ["LEMD", "EFHK", "OTHH"], next: 1, flightId: "f1" };
   // O PilOps diz OTHH; a escala da Admin diz EFHK primeiro.
   const [first] = plain(fleetMap.follow([live("LEMD", "OTHH")], { chains: [chain], routes }));
   assert.deepEqual([first.destination, first.later, first.reported], ["EFHK", ["OTHH"], "OTHH"]);
@@ -261,7 +262,7 @@ test("escala manda no destino ao vivo, não o PilOps (30/11)", () => {
     assert.equal(kept, flight);
   }
   // Ida e volta com origem repetida: o "next" da Admin escolhe a perna certa.
-  const loop = { prefix: "N6D7I2", legs: ["SBGR", "SBRJ", "SBGR", "SBSV"], next: 3 };
+  const loop = { prefix: "N6D7I2", legs: ["SBGR", "SBRJ", "SBGR", "SBSV"], next: 3, flightId: "f1" };
   assert.equal(fleetMap.follow([live("SBGR", "SBSV")], { chains: [loop] })[0].destination, "SBSV");
   assert.equal(fleetMap.follow([live("SBGR", "SBSV")], { chains: [{ ...loop, next: 1 }] })[0].destination, "SBRJ");
   // Sem cadeia: origem → destino que não é rota da malha vai pela parada do caminho mais curto, se só houver uma.
@@ -274,4 +275,29 @@ test("escala manda no destino ao vivo, não o PilOps (30/11)", () => {
   // Funciona depois da conferência de flights() (é assim que o planejador chama).
   const checked = fleetMap.flights([{ ...live("LEMD", "OTHH"), lat: 50, lon: 10 }], {});
   assert.equal(fleetMap.follow(checked, { chains: [chain], routes })[0].destination, "EFHK");
+});
+
+test("escala velha da mesma matrícula não põe parada num voo direto (revisão do Codex, 30/11)", () => {
+  const live = (origin, destination, id = "novo") => ({ id, origin, destination, registration: "N6D7I2", state: "IN_FLIGHT" });
+  const routes = ["LEMD-EFHK", "EFHK-OTHH", "LEMD-OTHH"].map(pair => ({ origin: pair.slice(0, 4), destination: pair.slice(5) }));
+  // Escala de outro voo (ou sem número do voo, como a Minha escala e a Admin anterior à 2.0.30): LEMD → OTHH é rota
+  // direta, então fica o destino do PilOps e EFHK vira só "parada prevista".
+  for (const chain of [{ prefix: "N6D7I2", legs: ["LEMD", "EFHK", "OTHH"], next: 1, flightId: "voo-velho" },
+    { prefix: "N6D7I2", legs: ["LEMD", "EFHK", "OTHH"], next: 1 }, { prefix: "N6D7I2", legs: ["LEMD", "EFHK", "OTHH"] }]) {
+    const [shown] = plain(fleetMap.follow([live("LEMD", "OTHH")], { chains: [chain], routes }));
+    assert.deepEqual([shown.destination, shown.expected, shown.later, shown.reported], ["OTHH", "EFHK", undefined, undefined], JSON.stringify(chain));
+  }
+  // O mesmo voo em que a carga foi colocada: a escala manda.
+  const bound = { prefix: "N6D7I2", legs: ["LEMD", "EFHK", "OTHH"], next: 1, flightId: "novo" };
+  assert.equal(fleetMap.follow([live("LEMD", "OTHH")], { chains: [bound], routes })[0].destination, "EFHK");
+  // Sem vínculo, mas LEMD → OTHH nem é rota da malha: o avião certamente para; vale a parada da escala.
+  const noDirect = routes.filter(route => route.destination !== "OTHH" || route.origin !== "LEMD");
+  const [stops] = plain(fleetMap.follow([live("LEMD", "OTHH")], { chains: [{ prefix: "N6D7I2", legs: ["LEMD", "EFHK", "OTHH"] }], routes: noDirect }));
+  assert.deepEqual([stops.destination, stops.later, stops.reported], ["EFHK", ["OTHH"], "OTHH"]);
+  // Sem vínculo e o PilOps já indo à parada da escala: nada muda além da próxima perna prevista.
+  const [agrees] = plain(fleetMap.follow([live("LEMD", "EFHK")], { chains: [{ prefix: "N6D7I2", legs: ["LEMD", "EFHK", "OTHH"] }], routes }));
+  assert.deepEqual([agrees.destination, agrees.later, agrees.expected], ["EFHK", ["OTHH"], undefined]);
+  // Número do voo em formato estranho é ignorado (fica sem vínculo).
+  const [odd] = plain(fleetMap.follow([live("LEMD", "OTHH", "a b")], { chains: [{ ...bound, flightId: "a b" }], routes }));
+  assert.equal(odd.destination, "OTHH");
 });

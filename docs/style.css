@@ -583,6 +583,7 @@ div.stat:hover { background: white; }
 .scale-leg strong { font-variant-numeric: tabular-nums; color: var(--navy); }
 .scale-leg .meta { margin: 0; }
 .scale-leg.pilops b, .scale-leg.manual b { color: #145c32; }
+.scale-leg.provavel b { color: #8a5a00; }
 .scale-leg.next { background: #eef3ff; }
 .scale-leg.next b { color: #184ccc; }
 .scale-next { margin: .8rem 0 0; padding: .8rem 1rem; border-radius: .8rem; border: 1px solid var(--border); background: #f7f9ff; }

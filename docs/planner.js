@@ -769,9 +769,12 @@ function liveFacts(flight) {
   const read = Date.parse(liveState.at);
   // A chegada sai da velocidade sobre o solo (medida ou do PilOps); a do ar erraria por muito em altitude.
   const arrival = air && progress && ground ? VortexFleetMap.eta(progress.remaining, ground, Number.isFinite(read) ? read : Date.now()) : null;
+  // Última leitura válida da trilha com mais de 3 min (revisão do Codex, 30/11): a altitude vem com a idade dela.
+  const age = air && Number.isFinite(flight.telemetryAt) && Number.isFinite(read) ? (read - flight.telemetryAt) / 60000 : null;
+  const old = age !== null && age > 3 ? T(" · leitura de há " + Math.round(age) + " min", " · read " + Math.round(age) + " min ago") : "";
   return {
     progress, phase, phaseText: livePhaseText(phase),
-    level: air ? (flight.altitude !== null ? flightLevel(Math.max(0, flight.altitude)) : "") : flight.state ? T("no solo", "on the ground") : "",
+    level: air ? (flight.altitude !== null ? flightLevel(Math.max(0, flight.altitude)) + old : "") : flight.state ? T("no solo", "on the ground") : "",
     // A do PilOps (a mesma do cartão dele); sem ela, a sobre o solo medida.
     speed: !air ? "" : flight.speed ? number.format(Math.round(flight.speed)) + " kts" : ground ? number.format(Math.round(ground)) + " kts" : "",
     takeoff: flight.takeoff ? brasiliaClock(flight.takeoff) : "",
@@ -785,10 +788,13 @@ function liveFacts(flight) {
   };
 }
 
-// "Próxima perna prevista: OTHH" quando a escala tem paradas depois deste destino (VortexFleetMap.follow).
+// "Próxima perna prevista: OTHH" quando a escala tem paradas depois deste destino (VortexFleetMap.follow). "Parada
+// prevista EFHK" quando há uma escala salva que não foi ligada a este voo: o destino segue o do PilOps (revisão do
+// Codex, 30/11).
 function nextLegText(flight, lead) {
   const later = Array.isArray(flight?.later) ? flight.later.filter(Boolean) : [];
-  return later.length ? lead + T("próxima perna prevista ", "next leg planned ") + later.join(" → ") : "";
+  if (later.length) return lead + T("próxima perna prevista ", "next leg planned ") + later.join(" → ");
+  return flight?.expected ? lead + T("parada prevista ", "planned stop ") + flight.expected : "";
 }
 
 function liveTip(flight) {
@@ -910,6 +916,10 @@ function paintLivePanel() {
     element("p", "flp-plane", [chosen.aircraft, chosen.registration].filter(Boolean).join(" · ") || T("Avião não informado", "Aircraft not given")),
     route, ...(chosen.later?.length ? [element("p", "flp-next", T("Próxima perna prevista: ", "Next leg planned: ") +
       chosen.later.map(code => code + (placeName(code) ? " (" + placeName(code) + ")" : "")).join(" → "))] : []),
+    ...(chosen.expected ? [element("p", "flp-next", T("Parada prevista: ", "Planned stop: ") + chosen.expected +
+      (placeName(chosen.expected) ? " (" + placeName(chosen.expected) + ")" : "") +
+      T(". A escala salva não foi ligada a este voo, então o mapa segue o destino do PilOps.",
+        ". The saved schedule is not tied to this flight, so the map follows the PilOps destination."))] : []),
     bar, barText, stats,
     ...(chosen.placed ? [] : [element("p", "meta", T("Ainda sem posição no PilOps: mostrado na origem.", "No position in PilOps yet: shown at the origin."))]));
 }
@@ -3999,7 +4009,7 @@ function scaleDefaults() {
   let pilot = "";
   try { pilot = localStorage.getItem(scalePilotKey) || ""; } catch { /* sem armazenamento */ }
   if (!pilotStats().some(row => row.name === pilot)) pilot = "";
-  return { pilot, hours: 4, origin: scaleLastStop(pilot), family: "", home: false };
+  return { pilot, hours: 4, ground: 30, origin: scaleLastStop(pilot), family: "", home: false };
 }
 // Onde o piloto parou (destino do voo mais recente), se houver avião livre lá.
 function scaleLastStop(pilot) {
@@ -4029,7 +4039,7 @@ function scaleSuggest(form) {
     starts.push({ plane, origin: plane.airport });
   }
   const last = mine.sort((a, b) => b.date.localeCompare(a.date))[0]?.destination || "";
-  return VortexScale.suggest({ starts, next, limit: form.hours * 60, home: form.home, prefer: form.family,
+  return VortexScale.suggest({ starts, next, limit: form.hours * 60, ground: form.ground ?? 30, home: form.home, prefer: form.family,
     known: VortexScale.familyStats(mine).map(item => item.family), last, count: 6 });
 }
 function adoptScale(pilot, plane, legs) {
@@ -4076,6 +4086,11 @@ function renderScaleForm(body) {
   for (const value of [1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 14]) hours.add(new Option(value === 1.5 ? "1h30" : value + " h", String(value)));
   hours.value = String(form.hours);
   hours.addEventListener("change", () => changed({ hours: Number(hours.value) }));
+  // Tempo em solo em cada parada (revisão do Codex, 30/11): entra na conta do tempo disponível, que é limite rígido.
+  const ground = element("select");
+  for (const value of [15, 30, 45, 60]) ground.add(new Option(value + " min", String(value)));
+  ground.value = String(form.ground ?? 30);
+  ground.addEventListener("change", () => changed({ ground: Number(ground.value) }));
   const origin = element("select");
   origin.add(new Option(T("Onde houver avião livre", "Wherever a free aircraft is"), ""));
   const free = new Map();
@@ -4100,10 +4115,10 @@ function renderScaleForm(body) {
   const homeField = element("label", "scale-check");
   homeField.append(home, element("span", "", T("Terminar onde comecei", "Finish where I started")));
   grid.append(scaleField(T("Piloto", "Pilot"), pilot), scaleField(T("Tempo disponível", "Time available"), hours),
-    scaleField(T("Começar em", "Start at"), origin), scaleField(T("Família de avião", "Aircraft family"), family), homeField,
+    scaleField(T("Solo entre pernas", "Ground time between legs"), ground), scaleField(T("Começar em", "Start at"), origin), scaleField(T("Família de avião", "Aircraft family"), family), homeField,
     button(T("Sugerir escalas", "Suggest rosters"), "primary", () => { scaleState.suggestions = scaleSuggest(form); renderScale(); }));
-  body.append(grid, element("p", "meta", T("Aviões livres pela última coleta (" + scaleSyncText() + "). A família só ordena as sugestões: nenhuma fica proibida.",
-    "Free aircraft from the last sync (" + scaleSyncText() + "). The family only orders the suggestions: none is ruled out.")));
+  body.append(grid, element("p", "meta", T("Aviões livres pela última coleta (" + scaleSyncText() + "). A escala cabe no tempo disponível contando o solo em cada parada. A família só ordena as sugestões: nenhuma fica proibida.",
+    "Free aircraft from the last sync (" + scaleSyncText() + "). The roster fits the time available counting the ground time at each stop. The family only orders the suggestions: none is ruled out.")));
   if (!scaleState.suggestions) return;
   if (!scaleState.suggestions.length) {
     body.append(element("p", "scale-empty", T("Nada cabe nesse tempo com os aviões livres. Tente mais tempo, outro aeroporto ou sem terminar onde começou.",
@@ -4115,18 +4130,23 @@ function renderScaleForm(body) {
     const row = element("li", "scale-option");
     const head = element("div", "scale-option-head");
     head.append(element("span", "tag " + (item.kind === "sequencia" ? "hot" : item.kind === "idaevolta" ? "ok" : "neutral"), scaleKindText(item.legs)),
-      element("strong", "", scaleChain(item.legs)), element("span", "scale-time", scaleHours(item.minutes)));
+      element("strong", "", scaleChain(item.legs)), element("span", "scale-time", scaleHours(item.total ?? item.minutes)));
     const family = VortexScale.family(item.plane.model);
     const plane = element("p", "meta", item.plane.prefix + " · " + item.plane.model + T(" em ", " at ") + item.origin +
       (form.family && family === form.family ? T(" · família escolhida", " · chosen family") : known.has(family) ? T(" · família que você voa", " · a family you fly") : ""));
     const legs = element("p", "meta scale-legs", item.legs.map(leg => leg.origin + " → " + leg.destination + " " + scaleHours(leg.minutes) +
       (leg.fresh ? T(" (rota ainda sem voo)", " (route not flown yet)") : "")).join(" · "));
+    // Voo, solo e folga separados: o total nunca passa do tempo disponível.
+    const spare = Math.max(0, Math.round(item.spare ?? 0));
+    const time = element("p", "meta", T("Voo ", "Flying ") + scaleHours(item.minutes) +
+      (item.ground ? T(" · solo nas paradas ", " · ground at stops ") + hoursText(item.ground) : "") +
+      T(" · folga ", " · spare ") + (spare ? hoursText(spare) : "0 min"));
     const actions = element("div", "scale-actions");
     const take = button(T("Assumir esta escala", "Take this roster"), "primary small", () => adoptScale(form.pilot, item.plane, item.legs));
     take.disabled = !form.pilot;
     if (!form.pilot) take.title = T("Escolha seu nome para acompanhar as pernas pelo PilOps.", "Choose your name to track the legs through PilOps.");
     actions.append(take, button(T("Ver no mapa", "Show on map"), "secondary small", () => showPlan(item.plane, scaleRoutes(item.legs))));
-    row.append(head, plane, legs, actions);
+    row.append(head, plane, legs, time, actions);
     list.append(row);
   }
   body.append(list);
@@ -4161,7 +4181,8 @@ function renderSavedScale(body, scale) {
   const tag = document.querySelector("#scale-tag");
   tag.hidden = false;
   tag.className = "tag " + (status.complete ? "ok" : "neutral");
-  tag.textContent = status.complete ? T("Concluída", "Complete") : T(status.done + " de " + status.total + " pernas", status.done + " of " + status.total + " legs");
+  tag.textContent = status.complete ? T("Concluída", "Complete") : status.next < 0 ? T("Confirme " + status.likely, "Confirm " + status.likely)
+    : T(status.done + " de " + status.total + " pernas", status.done + " of " + status.total + " legs");
   const plane = fleet.find(item => item.prefix === scale.prefix) || null;
   const planeLike = plane || (scale.model ? { prefix: scale.prefix, model: scale.model } : null);
   const head = element("div", "scale-head");
@@ -4175,23 +4196,45 @@ function renderSavedScale(body, scale) {
   status.legs.forEach((leg, index) => {
     const item = element("li", "scale-leg " + (index === status.next ? "next" : leg.status));
     const minutes = leg.flight?.minutes || (planeLike ? scaleLegMinutes(planeLike, leg.origin, leg.destination) : null);
-    item.append(element("b", "", leg.status === "todo" ? (index === status.next ? "▶" : String(index + 1)) : "✓"),
+    item.append(element("b", "", leg.status === "todo" ? (index === status.next ? "▶" : String(index + 1)) : leg.status === "provavel" ? "?" : "✓"),
       element("strong", "", leg.origin + " → " + leg.destination),
       element("span", "meta", leg.status === "pilops" ? T("voada em ", "flown on ") + dayText(leg.flight.date) + " · " + hoursText(leg.flight.minutes) + " · PilOps"
+        : leg.status === "provavel" ? T("voada em ", "flown on ") + dayText(leg.flight.date) + " · " + hoursText(leg.flight.minutes) +
+          T(" · mesmo dia da perna anterior: confirme a ordem", " · same day as the previous leg: confirm the order")
         : leg.status === "manual" ? T("marcada à mão · esperando o PilOps", "marked by hand · waiting for PilOps")
-          : (index === status.next ? T("próxima · ", "next · ") : "") + (minutes ? scaleHours(minutes) : "")));
+          : (index === status.next ? T("próxima · ", "next · ") : "") + (minutes ? scaleHours(minutes) : "") +
+            (leg.offline ? T(" · rota fora da malha", " · route no longer in the network") : "")));
     list.append(item);
   });
   body.append(head, bar, list);
   const actions = element("div", "scale-actions");
+  // O PilOps só dá o dia: pernas voadas no mesmo dia da anterior esperam o piloto confirmar a ordem (revisão do Codex, 30/11).
+  if (status.likely) {
+    const check = element("div", "scale-next");
+    const one = status.likely === 1;
+    check.append(element("p", "meta", T("O PilOps só informa o dia do voo. " + (one ? "A perna marcada com ? foi voada" : "As pernas marcadas com ? foram voadas") +
+      " no mesmo dia da anterior; confirme se foi nessa ordem.", "PilOps only gives the flight day. " + (one ? "The leg marked ? was flown" : "The legs marked ? were flown") +
+      " on the same day as the previous one; confirm they were in this order.")));
+    const confirm = element("div", "scale-actions");
+    confirm.append(button(T("Confirmar a ordem", "Confirm the order"), "secondary small", () => {
+      const likely = new Set(status.legs.map((leg, index) => leg.status === "provavel" ? index : -1));
+      writeScale({ ...scale, legs: scale.legs.map((leg, index) => likely.has(index) ? { ...leg, manual: true } : leg) });
+      renderScale();
+    }));
+    check.append(confirm);
+    body.append(check);
+  }
   if (status.complete) {
     body.append(element("p", "scale-done", T("Escala concluída! " + plural(status.total, "perna", "pernas") + (status.minutes ? " · " + hoursText(status.minutes) + " no PilOps" : "") + ".",
       "Roster complete! " + plural(status.total, "leg", "legs") + (status.minutes ? " · " + hoursText(status.minutes) + " in PilOps" : "") + ".")));
-  } else {
+  } else if (status.next >= 0) {
     const next = status.legs[status.next];
     const box = element("div", "scale-next");
     box.append(element("p", "eyebrow", T("PRÓXIMA PERNA", "NEXT LEG")), element("strong", "", next.origin + " → " + next.destination + " · " +
       placeName(next.origin) + " → " + placeName(next.destination)));
+    // Rota desativada depois de montada a escala: a escala fica, o aviso é só nesta perna (revisão do Codex, 30/11).
+    if (next.offline) box.append(element("p", "scale-warn", T("Esta rota não está mais na malha da Vortex. Se já voou, marque como feita; senão, monte outra escala.",
+      "This route is no longer in the Vortex network. If you already flew it, mark it as flown; otherwise build a new roster.")));
     const doneOrigins = new Set(status.legs.slice(0, status.next).map(leg => leg.origin));
     const route = routes.find(item => item.origin === next.origin && item.destination === next.destination) || { origin: next.origin, destination: next.destination };
     const free = plane && plane.airport === next.origin && scaleFree(plane, scale.pilot);
@@ -4295,6 +4338,7 @@ function renderPilotLog(flights) {
     const line = element("div", "pilot-scale");
     line.append(element("strong", "", T("Escala: ", "Roster: ") + scaleChain(scale.legs)),
       element("span", "meta", status.complete ? T("concluída", "complete")
+        : !next ? T("confirme a ordem das pernas do mesmo dia", "confirm the order of the same-day legs")
         : T(status.done + " de " + status.total + " pernas · próxima " + next.origin + " → " + next.destination,
           status.done + " of " + status.total + " legs · next " + next.origin + " → " + next.destination)),
       button(T("Ver escala", "Open roster"), "secondary small", () => {

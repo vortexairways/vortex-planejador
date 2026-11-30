@@ -272,7 +272,11 @@ const VortexFleetMap = (() => {
   // A escala manda, não o PilOps (30/11): num voo com paradas o PilOps informa o destino final (LEMD → OTHH) enquanto a
   // perna em andamento vai a EFHK. Destino = a próxima parada da escala; as seguintes ficam em "later" ("próxima perna
   // prevista") e o que o PilOps disse em "reported". Fontes, nesta ordem:
-  //  1. a cadeia que a Admin guardou ao colocar a carga ({ prefix, legs, next }), pela matrícula e pela origem;
+  //  1. a cadeia que a Admin guardou ao colocar a carga ({ prefix, legs, next, flightId }), pela matrícula e pela origem.
+  //     Ela só manda no voo em que a carga foi colocada (flightId = número do voo no PilOps; revisão do Codex, 30/11):
+  //     uma escala velha da mesma matrícula não pode pôr uma parada num voo direto. Sem esse vínculo (escala de outro
+  //     voo, de uma Admin anterior à 2.0.30 ou a Minha escala), o destino continua o do PilOps e a parada da escala vai
+  //     em "expected" ("parada prevista"), a não ser que origem → destino do PilOps nem seja rota da malha;
   //  2. sem cadeia: se origem → destino não é rota da malha, o caminho mais curto pelas rotas (até 4 pernas), quando
   //     todos os caminhos mais curtos começam pela mesma parada.
   // Destino que não aparece depois da origem na cadeia (escala velha ou outra) fica como o PilOps mandou.
@@ -282,7 +286,8 @@ const VortexFleetMap = (() => {
       const prefix = text(chain?.prefix, 12).toUpperCase();
       const legs = Array.isArray(chain?.legs) ? chain.legs.slice(0, 6).map(code) : [];
       if (!prefix || legs.length < 2 || legs.some(item => !item)) continue;
-      chains.push({ prefix, legs, next: Number.isInteger(chain.next) ? chain.next : null });
+      const flightId = typeof chain.flightId === "string" && /^[\w-]{1,64}$/.test(chain.flightId) ? chain.flightId : null;
+      chains.push({ prefix, legs, next: Number.isInteger(chain.next) ? chain.next : null, flightId });
     }
     const outgoing = new Map(), direct = new Set();
     for (const route of Array.isArray(options?.routes) ? options.routes : []) {
@@ -313,16 +318,24 @@ const VortexFleetMap = (() => {
       const { origin, destination } = flight || {};
       if (!origin || !destination || origin === destination) return flight;
       const registration = text(flight.registration, 12).toUpperCase();
+      // O PilOps diz uma perna que nem existe na malha: o avião certamente para antes.
+      const notDirect = outgoing.size > 0 && !direct.has(origin + "-" + destination);
+      let loose = null;
       for (const chain of chains) {
         if (chain.prefix !== registration) continue;
         const fits = index => chain.legs[index] === origin && chain.legs.indexOf(destination, index + 1) > index;
         let at = chain.next !== null && fits(chain.next - 1) ? chain.next - 1 : -1;
         for (let index = 0; at < 0 && index < chain.legs.length - 1; index++) if (fits(index)) at = index;
         if (at < 0) continue;
-        const later = chain.legs.slice(at + 2);
-        return { ...flight, destination: chain.legs[at + 1], later, reported: chain.legs[at + 1] === destination ? "" : destination };
+        const stop = chain.legs[at + 1], later = chain.legs.slice(at + 2);
+        const bound = chain.flightId !== null && chain.flightId === String(flight.id ?? "");
+        if (bound || stop === destination) return { ...flight, destination: stop, later, reported: stop === destination ? "" : destination };
+        loose ??= { stop, later };
       }
-      if (!outgoing.size || direct.has(origin + "-" + destination)) return flight;
+      if (loose) {
+        return notDirect ? { ...flight, destination: loose.stop, later: loose.later, reported: destination } : { ...flight, expected: loose.stop };
+      }
+      if (!notDirect) return flight;
       const paths = shortest(origin, destination);
       if (!paths.length || new Set(paths.map(path => path[1])).size !== 1) return flight;
       const same = paths.every(path => path.join() === paths[0].join());
