@@ -145,6 +145,22 @@ const VortexCommunity = (() => {
       .sort((a, b) => b.legs - a.legs || a.name.localeCompare(b.name));
   }
 
+  // "Comece por aqui" (sugestão 4 de 29/11): voos curtos para quem está chegando. Avião livre na origem, sem problema
+  // de cadastro, até 2h30 de bloco; os mais curtos primeiro e no máximo um por aeroporto de saída.
+  // entries: [{ route, ready, problem, minutes }]
+  function starterRoutes(entries, count = 3, most = 150) {
+    const usable = entries.filter(item => item.ready && !item.problem && Number.isFinite(item.minutes) && item.minutes > 0 && item.minutes <= most)
+      .sort((a, b) => a.minutes - b.minutes || pair(a.route).localeCompare(pair(b.route)));
+    const origins = new Set(), list = [];
+    for (const item of usable) {
+      if (origins.has(item.route.origin)) continue;
+      origins.add(item.route.origin);
+      list.push(item);
+      if (list.length >= count) break;
+    }
+    return list;
+  }
+
   // Retrospectiva de um mês ("2026-11"): totais, rota do mês e piloto do mês.
   const months = flights => [...new Set(flights.filter(done).map(flight => flight.date.slice(0, 7)))].sort().reverse();
   function monthRecap(flights, month, today = null) {
@@ -211,6 +227,6 @@ const VortexCommunity = (() => {
     return "https://dispatch.simbrief.com/options/custom?" + params;
   }
 
-  return { ranks, rankOf, weeklyWinners, challengeFinishers, badges, sortedBadges, badgeOrder, pick, dailyRoute,
+  return { ranks, rankOf, weeklyWinners, challengeFinishers, badges, sortedBadges, badgeOrder, pick, dailyRoute, starterRoutes,
     weeklySuggestion, suggestionProgress, months, monthRecap, readEvent, eventPilots, simbriefType, simbriefUrl, dayIn };
 })();

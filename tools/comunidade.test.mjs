@@ -126,3 +126,14 @@ test("SimBrief do site aberto leva rota, tipo, matrícula e número do voo, sem 
   assert.equal(community.simbriefType("Boeing 737 MAX 9"), "B39M");
   assert.equal(community.simbriefUrl({ origin: "", destination: "LPPT" }), null);
 });
+
+test("comece por aqui: só voos curtos e prontos, os mais curtos primeiro, um por aeroporto de saída", () => {
+  const entry = (origin, destination, minutes, extra = {}) => ({ route: route(origin, destination), ready: true, problem: null, minutes, ...extra });
+  const list = community.starterRoutes([
+    entry("SBSP", "SBRJ", 60), entry("SBSP", "SBKP", 40), entry("SBRJ", "SBSP", 55), entry("LPPT", "LEMD", 90),
+    entry("SBGR", "LPPT", 600), entry("SBGL", "SBCF", 50, { ready: false }), entry("SBCF", "SBBR", 45, { problem: "x" }), entry("SBBH", "SBCF", null),
+  ]);
+  assert.deepEqual(list.map(item => item.route.origin + "-" + item.route.destination), ["SBSP-SBKP", "SBRJ-SBSP", "LPPT-LEMD"]);
+  assert.equal(community.starterRoutes([entry("SBSP", "SBRJ", 60)], 3).length, 1);
+  assert.deepEqual(community.starterRoutes([]), []);
+});

@@ -637,6 +637,15 @@ main.shell > section, main.shell > aside, .card { scroll-margin-top: 3.6rem; }
 .daily-side { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; max-width: 24rem; }
 .daily-side .tag { margin: 0; text-align: right; }
 .daily-side .plan-actions { justify-content: flex-end; margin: 0; }
+.starter-routes { margin: .4rem 1rem .3rem; padding: .8rem 1.1rem; border-radius: .8rem; border-left: 4px solid #fbbf24; background: linear-gradient(100deg, #fff7e0, #f4f7fd 70%); }
+.starter-routes .eyebrow { margin: 0; color: #a16207; }
+.starter-routes > .meta { margin: .2rem 0 .5rem; }
+.starter-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .5rem; }
+.starter-list li { display: flex; flex-direction: column; gap: .25rem; padding: .55rem .7rem; border-radius: .6rem; background: #ffffffcc; border: 1px solid #e6ecf5; }
+.starter-list .item-heading { font-size: 1.05rem; font-weight: 800; color: var(--navy); text-align: left; }
+.starter-list .meta { margin: 0; }
+.starter-list .simbrief-link { align-self: flex-start; }
+@media (max-width: 640px) { .starter-routes { margin: .4rem .6rem .3rem; } }
 a.secondary.simbrief-link { text-decoration: none; display: inline-flex; align-items: center; }
 .weekly-suggestion { margin-top: 1rem; padding-top: .9rem; border-top: 1px dashed #c7d3e6; }
 .suggestion-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }

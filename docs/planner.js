@@ -3174,10 +3174,11 @@ function renderRouteBoard() {
   try { clickHint = money?.clickHint?.() ?? null; } catch { clickHint = null; }
   document.querySelector("#board-summary").textContent = T(
     registered.length + " rotas cadastradas: " + (registered.length - fresh.length) + " já voadas e " + fresh.length + " ainda sem nenhum voo" + since +
-    ". " + (clickHint ?? "Clique numa rota para vê-la no mapa.") + (money ? " Valores em P$ só nesta versão dos admins." : ""),
+    ". " + (clickHint ?? "Clique numa rota para vê-la no mapa.") + (money ? " Valores em P$ só nesta versão dos admins; são o total pago pelo voo, e a Vortex fica com 50%." : ""),
     registered.length + " registered routes: " + (registered.length - fresh.length) + " already flown and " + fresh.length + " with no flight yet" + since +
-    ". " + (clickHint ?? "Click a route to see it on the map.") + (money ? " P$ values only in this admin version." : ""));
+    ". " + (clickHint ?? "Click a route to see it on the map.") + (money ? " P$ values only in this admin version; they are the total paid for the flight, and Vortex keeps 50%." : ""));
   renderDailyRoute(new Set(ranked.filter(solid).slice(0, 10).map(entry => pairKey(entry.route))));
+  renderStarterRoutes();
   grid.replaceChildren(
     boardColumn("fresh", "fresh", T("Ainda sem voo", "Not flown yet"), fresh.length, freshRows,
       T("Todas as rotas cadastradas já tiveram voo.", "Every registered route has been flown.")),
@@ -3676,6 +3677,7 @@ function renderDailyRoute(profitable) {
       profitable: profitable.has(pairKey(route)) };
   });
   const chosen = VortexCommunity.dailyRoute(entries, today);
+  dailyShown = chosen ? chosen.route : null;
   box.hidden = !chosen;
   box.replaceChildren();
   if (!chosen) return;
@@ -3702,12 +3704,73 @@ function renderDailyRoute(profitable) {
   box.append(text, side);
 }
 
+// "Comece por aqui" (sugestão 4 de 29/11): até 3 voos curtos com avião livre na origem, para quem está chegando.
+let dailyShown = null, starterShown = [], suggestionShown = null;
+function renderStarterRoutes() {
+  const box = document.querySelector("#starter-routes");
+  if (!box) return;
+  const entries = uniqueRoutes().map(route => {
+    const cover = coverage.get(route) ?? routeCoverage(route);
+    const plane = cover.here[0] || null;
+    const minutes = plane && Number.isFinite(cover.miles) ? blockEstimate(cover.miles, plane, route.origin, route.destination).minutes ?? null : null;
+    return { route, cover, plane, minutes, ready: cover.status === "pronta", problem: routeProblem(route, cover) };
+  });
+  starterShown = VortexCommunity.starterRoutes(entries);
+  box.hidden = !starterShown.length;
+  box.replaceChildren();
+  if (!starterShown.length) return;
+  box.append(element("p", "eyebrow", T("COMECE POR AQUI · PARA QUEM ESTÁ CHEGANDO", "START HERE · FOR NEW PILOTS")),
+    element("p", "meta", T("Voos curtos com avião livre na origem. O primeiro voo concluído dá o selo 1º Primeiro voo; com 10 h na Vortex a patente vira Primeiro Oficial.",
+      "Short flights with a free aircraft at the origin. Your first completed flight earns the 1st First flight badge; 10 h at Vortex makes you a First Officer.")));
+  const list = element("ul", "starter-list");
+  for (const { route, cover, plane, minutes } of starterShown) {
+    const item = element("li");
+    item.append(button(route.origin + " → " + route.destination, "item-heading", () => showRouteOnMap(route)),
+      element("p", "meta", [clock(minutes), nm(cover.miles), plane.prefix + " (" + plane.model + ")"].filter(Boolean).join(" · ")));
+    const simbrief = simbriefAnchor(route, plane);
+    if (simbrief) item.append(simbrief);
+    list.append(item);
+  }
+  box.append(list);
+}
+
+// Post da semana para o Discord (sugestão 5 de 29/11): sem P$, pode ir no canal dos pilotos. A versão dos admins mostra
+// o texto pronto e os botões das imagens; segunda-feira ele já fala da semana que acabou de fechar.
+const shiftDay = (iso, days) => new Date(Date.parse(iso + "T12:00:00Z") + days * 86_400_000).toISOString().slice(0, 10);
+function previousWeek(today = VortexActivity.today()) {
+  return VortexOperation.weekWindow(shiftDay(VortexOperation.weekWindow(today).start, -1));
+}
+function weeklyPostText(today = VortexActivity.today()) {
+  const short = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+  const week = VortexOperation.weekWindow(today), last = previousWeek(today);
+  const { ranking } = VortexOperation.weekly(last, flightLog, routes);
+  const leg = route => route.origin + " → " + route.destination;
+  const lines = ["**Vortex Airways · semana de " + short(week.start) + " a " + short(week.end) + "**", ""];
+  if (ranking.length) {
+    const top = ranking.filter(item => item.rank === 1);
+    lines.push("🏆 Semana passada (" + short(last.start) + "–" + short(last.end) + "): " + top.map(item => "@" + item.name).join(", ") +
+      " (" + top[0].flights + (top[0].flights === 1 ? " voo" : " voos") + " em " + top[0].routes + (top[0].routes === 1 ? " rota" : " rotas") + ")");
+    const rest = ranking.filter(item => item.rank > 1).slice(0, 4);
+    if (rest.length) lines.push("Pódio: " + rest.map(item => item.rank + "º @" + item.name + " (" + item.flights + ")").join(" · "));
+  } else lines.push("🏆 Semana passada sem voo pago nas rotas da Vortex. Esta é a sua chance!");
+  const operation = operationConfig && today >= operationConfig.start && today <= operationConfig.end ? operationConfig : null;
+  if (operation) lines.push("🎯 Desafio da semana: " + operation.title.pt + " · " + operation.routes.map(leg).join(", ") + " (até " + short(operation.end) + ")");
+  else if (suggestionShown) lines.push("🎯 Sugestão da semana: " + [suggestionShown.legs[0].route.origin, ...suggestionShown.legs.map(item => item.route.destination)].join(" → "));
+  if (dailyShown) lines.push("✈️ Rota do dia (" + short(today) + "): " + leg(dailyShown));
+  if (groupEvent && !groupEvent.past) lines.push("👥 Voo em grupo: " + groupEvent.title.pt + " · " + new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-digit",
+    month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(groupEvent.start)) + " (Brasília) · " + groupEvent.origin + " → " + groupEvent.destination);
+  if (starterShown.length) lines.push("🆕 Chegou agora? Comece por: " + starterShown.map(item => leg(item.route) + (item.minutes ? " (" + clock(item.minutes).replace("≈ ", "≈") + ")" : "")).join(", "));
+  lines.push("", "Planejador: " + siteUrl);
+  return lines.join(String.fromCharCode(10));
+}
+
 // Sugestão automática da semana (ideia 25), quando não há desafio oficial em andamento. Escolha estável na semana:
 // só depende de a rota não ter voo antes da segunda-feira, de não estar em revisão e de a frota alcançá-la.
 function renderWeeklySuggestion(show) {
   const box = document.querySelector("#weekly-suggestion");
   box.replaceChildren();
   box.hidden = !show;
+  suggestionShown = null;
   if (!show) return;
   const week = VortexOperation.weekWindow(VortexActivity.today());
   const before = new Set(flightLog.filter(flight => flight.date < week.start).map(pairKey));
@@ -3717,6 +3780,7 @@ function renderWeeklySuggestion(show) {
       problem: routeProblem(route, cover), fresh: !before.has(pairKey(route)) };
   });
   const suggestion = VortexCommunity.weeklySuggestion(entries, week.start);
+  suggestionShown = suggestion;
   if (!suggestion) { box.hidden = true; return; }
   const heading = element("div", "suggestion-head");
   heading.append(element("h3", "", T("Sugestão da semana", "Suggestion of the week")), element("span", "tag neutral", T("automática", "automatic")));
@@ -4010,8 +4074,8 @@ async function rankingImage() {
     rows, footer: siteUrl.replace("https://", "") + T(" · voos lidos desde ", " · flights read since ") + dayText(flightsSince || today),
     fileName: "vortex-ranking-" + today + ".png" });
 }
-async function weeklyImage() {
-  const shown = weeklyShown;
+async function weeklyImage(period = null) {
+  const shown = period ? { period, ranking: VortexOperation.weekly(period, flightLog, routes).ranking } : weeklyShown;
   if (!shown?.ranking.length) throw new Error("vazio");
   const rows = shown.ranking.slice(0, 15).map(pilot => {
     const stats = pilotStats().find(item => item.name === pilot.name);
