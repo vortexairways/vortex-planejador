@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-01T19:24:53.796Z",
+ "capturedAt": "2026-12-01T19:29:17.672Z",
  "total": 216,
  "stands": [
   {
@@ -5775,15 +5775,14 @@
   {
    "airport": "LEMD",
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.994 lbs / 90.000 lbs 100%",
+    "pct": 80,
+    "text": "72.225 lbs / 90.000 lbs 80%",
     "unit": "lb",
-    "value": 89994
+    "value": 72225
    },
    "city": "Madrid, ES",
-   "code": "LEMD-C-01",
+   "code": "LEMD-C-03",
    "expires": "2028-01-18",
    "pax": {
     "full": true,
@@ -5804,14 +5803,15 @@
   {
    "airport": "LEMD",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 80,
-    "text": "72.225 lbs / 90.000 lbs 80%",
+    "pct": 100,
+    "text": "89.994 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 72225
+    "value": 89994
    },
    "city": "Madrid, ES",
-   "code": "LEMD-C-03",
+   "code": "LEMD-C-01",
    "expires": "2028-01-18",
    "pax": {
     "full": true,
