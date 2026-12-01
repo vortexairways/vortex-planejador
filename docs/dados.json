@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-01T20:48:54.835Z",
+ "capturedAt": "2026-12-01T21:28:51.298Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -110,9 +110,9 @@
   {
    "prefix": "NLFTDW",
    "model": "Boeing 787-10 Dreamliner",
-   "airport": "KRDU",
+   "airport": "SBGL",
    "base": "SBGL",
-   "status": "EM USO"
+   "status": "Sem alerta no cartão"
   },
   {
    "prefix": "N6D7I2",
@@ -132,11 +132,6 @@
    "origin": "ENTC",
    "destination": "UUWW",
    "code": "VTX0000"
-  },
-  {
-   "origin": "OTHH",
-   "destination": "LEMD",
-   "code": "VTX0092"
   },
   {
    "origin": "ENTC",
@@ -174,6 +169,11 @@
    "code": "VTX0001"
   },
   {
+   "origin": "SABE",
+   "destination": "SBCT",
+   "code": "VTX0082"
+  },
+  {
    "origin": "UUWW",
    "destination": "ENTC",
    "code": "VTX0000"
@@ -200,6 +200,16 @@
   },
   {
    "origin": "LEMD",
+   "destination": "KRDU",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "EFHK",
+   "destination": "SBSP",
+   "code": "VTX0002"
+  },
+  {
+   "origin": "LEMD",
    "destination": "SBGL",
    "code": "VTX0009"
   },
@@ -214,6 +224,11 @@
    "code": "VTX0008"
   },
   {
+   "origin": "CYYT",
+   "destination": "KMKE",
+   "code": "VTX2222"
+  },
+  {
    "origin": "SBGL",
    "destination": "KRDU",
    "code": "VTX0002"
@@ -224,44 +239,24 @@
    "code": "VTX0002"
   },
   {
-   "origin": "SBSP",
-   "destination": "EFHK",
-   "code": "VTX0001"
-  },
-  {
    "origin": "UUWW",
    "destination": "HLLM",
    "code": "VTX0000"
   },
   {
+   "origin": "LTAI",
+   "destination": "GCTS",
+   "code": "VTX2222"
+  },
+  {
    "origin": "RJTT",
    "destination": "EFHK",
    "code": "VTX0002"
   },
   {
-   "origin": "EFHK",
-   "destination": "SBSP",
-   "code": "VTX0002"
-  },
-  {
-   "origin": "LEMD",
-   "destination": "KRDU",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "CYYT",
-   "destination": "KMKE",
-   "code": "VTX2222"
-  },
-  {
    "origin": "SUMU",
    "destination": "SBCG",
    "code": "VTX0099"
-  },
-  {
-   "origin": "RJTT",
-   "destination": "OMDM",
-   "code": "VTX4444"
   },
   {
    "origin": "OMDM",
@@ -274,9 +269,9 @@
    "code": "VTX0003"
   },
   {
-   "origin": "LTAI",
-   "destination": "GCTS",
-   "code": "VTX2222"
+   "origin": "LPMT",
+   "destination": "LPPT",
+   "code": "VTX0006"
   },
   {
    "origin": "SBEG",
@@ -284,34 +279,14 @@
    "code": "VTX0093"
   },
   {
-   "origin": "LPMT",
-   "destination": "LPPT",
-   "code": "VTX0006"
+   "origin": "SBCG",
+   "destination": "SBMA",
+   "code": "VTX0099"
   },
   {
-   "origin": "SBCP",
+   "origin": "RJTT",
    "destination": "OMDM",
-   "code": "VTX3331"
-  },
-  {
-   "origin": "LPPT",
-   "destination": "LPMT",
-   "code": "VTX0005"
-  },
-  {
-   "origin": "SBRF",
-   "destination": "SBGL",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "SBCT",
-   "destination": "SBCF",
-   "code": "VTX0087"
-  },
-  {
-   "origin": "KMKE",
-   "destination": "SBSP",
-   "code": "VTX2222"
+   "code": "VTX4444"
   },
   {
    "origin": "GCTS",
@@ -319,14 +294,14 @@
    "code": "VTX2222"
   },
   {
-   "origin": "SABE",
-   "destination": "SBCT",
-   "code": "VTX0082"
+   "origin": "SBSP",
+   "destination": "EFHK",
+   "code": "VTX0001"
   },
   {
-   "origin": "SBSP",
-   "destination": "LTAI",
-   "code": "VTX2222"
+   "origin": "LPPT",
+   "destination": "LPMT",
+   "code": "VTX0005"
   },
   {
    "origin": "OMDM",
@@ -334,9 +309,29 @@
    "code": "VTX4444"
   },
   {
-   "origin": "SBCG",
-   "destination": "SBMA",
-   "code": "VTX0099"
+   "origin": "SBRF",
+   "destination": "SBGL",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "KMKE",
+   "destination": "SBSP",
+   "code": "VTX2222"
+  },
+  {
+   "origin": "SBCP",
+   "destination": "OMDM",
+   "code": "VTX3331"
+  },
+  {
+   "origin": "SBSP",
+   "destination": "LTAI",
+   "code": "VTX2222"
+  },
+  {
+   "origin": "SBCT",
+   "destination": "SBCF",
+   "code": "VTX0087"
   },
   {
    "origin": "KRDU",
@@ -357,6 +352,11 @@
    "origin": "EFHK",
    "destination": "OTHH",
    "code": "VTX0091"
+  },
+  {
+   "origin": "OTHH",
+   "destination": "LEMD",
+   "code": "VTX0092"
   }
  ],
  "hubs": [
@@ -384,8 +384,8 @@
    "name": "Titanocs",
    "role": null,
    "level": null,
-   "totalMinutes": 26608,
-   "companyMinutes": 14495,
+   "totalMinutes": 27129,
+   "companyMinutes": 15016,
    "joined": "2026-10-20"
   },
   {
@@ -464,7 +464,7 @@
    "name": "wolfwet",
    "role": null,
    "level": null,
-   "totalMinutes": 628,
+   "totalMinutes": 1279,
    "companyMinutes": 0,
    "joined": "2026-11-27"
   },
@@ -493,7 +493,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-12-01T19:29:17.672Z",
+ "pilotsCapturedAt": "2026-12-01T21:28:51.298Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -537,6 +537,17 @@
    "date": "2026-12-01",
    "minutes": 251,
    "nm": 2372.45,
+   "paid": true
+  },
+  {
+   "pilot": "Titanocs",
+   "prefix": "NLFTDW",
+   "model": "Boeing 787-10 Dreamliner",
+   "origin": "KRDU",
+   "destination": "SBGL",
+   "date": "2026-12-01",
+   "minutes": 520,
+   "nm": 4057.65,
    "paid": true
   },
   {
@@ -1950,7 +1961,7 @@
  ],
  "flightsSince": "2026-11-02",
  "revenueMonitor": {
-  "readCount": 129,
+  "readCount": 130,
   "groups": [
    {
     "origin": "LEMD",
@@ -2376,6 +2387,15 @@
     "state": "unico"
    },
    {
+    "origin": "KRDU",
+    "destination": "SBGL",
+    "model": "Boeing 787-10 Dreamliner",
+    "count": 1,
+    "lastDate": "2026-12-01",
+    "change": null,
+    "state": "unico"
+   },
+   {
     "origin": "RJTT",
     "destination": "KRDU",
     "model": "Douglas MD-11",
@@ -2488,6 +2508,12 @@
     "perNm": 26.5
    },
    {
+    "model": "Boeing 787-10 Dreamliner",
+    "count": 5,
+    "perHour": 13000,
+    "perNm": 28.5
+   },
+   {
     "model": "Airbus A330",
     "count": 13,
     "perHour": 11700,
@@ -2500,12 +2526,6 @@
     "perNm": 43
    },
    {
-    "model": "Boeing 787-10 Dreamliner",
-    "count": 4,
-    "perHour": 13050,
-    "perNm": 29.5
-   },
-   {
     "model": "Airbus A320neo",
     "count": 8,
     "perHour": 2350,
@@ -2514,7 +2534,7 @@
   ]
  },
  "profitRanking": {
-  "readCount": 109,
+  "readCount": 110,
   "routes": [
    {
     "origin": "OTBD",
@@ -2570,7 +2590,7 @@
     "count": 10,
     "lastDate": "2026-12-01",
     "byHour": 7,
-    "byFlight": 17
+    "byFlight": 18
    },
    {
     "origin": "RJTT",
@@ -2706,7 +2726,7 @@
     "count": 2,
     "lastDate": "2026-11-29",
     "byHour": 24,
-    "byFlight": 16
+    "byFlight": 17
    },
    {
     "origin": "LEMD",
@@ -2743,10 +2763,10 @@
    {
     "origin": "KRDU",
     "destination": "SBGL",
-    "count": 4,
-    "lastDate": "2026-11-21",
+    "count": 5,
+    "lastDate": "2026-12-01",
     "byHour": 29,
-    "byFlight": 18
+    "byFlight": 16
    },
    {
     "origin": "ENTC",
