@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-01T21:28:51.298Z",
+ "capturedAt": "2026-12-01T21:50:44.048Z",
  "total": 216,
  "stands": [
   {
@@ -2390,7 +2390,7 @@
    "size": "large"
   },
   {
-   "airport": "ZYTL",
+   "airport": "UUWW",
    "cargo": {
     "max": 90000,
     "pct": 0,
@@ -2398,8 +2398,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Ganjingzi, Dalian, CN",
-   "code": "ZYTL-C-06",
+   "city": "Moscow, RU",
+   "code": "UUWW-C-05",
    "expires": "2026-12-26",
    "pax": {
     "max": 1500,
@@ -2417,7 +2417,7 @@
    "size": "large"
   },
   {
-   "airport": "UUWW",
+   "airport": "ZYTL",
    "cargo": {
     "max": 90000,
     "pct": 0,
@@ -2425,8 +2425,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Moscow, RU",
-   "code": "UUWW-C-05",
+   "city": "Ganjingzi, Dalian, CN",
+   "code": "ZYTL-C-06",
    "expires": "2026-12-26",
    "pax": {
     "max": 1500,
@@ -4779,6 +4779,33 @@
    "size": "large"
   },
   {
+   "airport": "SBCT",
+   "cargo": {
+    "max": 90000,
+    "pct": 94,
+    "text": "84.705 lbs / 90.000 lbs 94%",
+    "unit": "lb",
+    "value": 84705
+   },
+   "city": "Curitiba, BR",
+   "code": "SBCT-C-02",
+   "expires": "2027-10-03",
+   "pax": {
+    "max": 1500,
+    "pct": 98,
+    "text": "1469 / 1500 Passageiros 98%",
+    "value": 1469
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
    "airport": "LTAI",
    "cargo": {
     "max": 90000,
@@ -4822,33 +4849,6 @@
     "pct": 98,
     "text": "1468 / 1500 Passageiros 98%",
     "value": 1468
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "SBCT",
-   "cargo": {
-    "max": 90000,
-    "pct": 94,
-    "text": "84.705 lbs / 90.000 lbs 94%",
-    "unit": "lb",
-    "value": 84705
-   },
-   "city": "Curitiba, BR",
-   "code": "SBCT-C-02",
-   "expires": "2027-10-03",
-   "pax": {
-    "max": 1500,
-    "pct": 98,
-    "text": "1469 / 1500 Passageiros 98%",
-    "value": 1469
    },
    "routes": {
     "codes": [],
