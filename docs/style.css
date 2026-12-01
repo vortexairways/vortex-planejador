@@ -44,14 +44,14 @@
 .pilot-alert { color: #951c2b; background: #fff0f2; border: 1px solid #d4939c; }
 .pilot-approved { color: #145c32; background: #e3f6ea; border: 1px solid #83b99a; }
 .operation-route .plan-actions { margin-top: .7rem; }
-.weekly-ranking { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
-.weekly-ranking th, .weekly-ranking td { text-align: left; border-bottom: 1px solid #e4eaf3; padding: .5rem .6rem; }
-.weekly-ranking th { background: #f3f6fd; color: #253a61; font-size: .75rem; }
-.weekly-ranking tbody tr:first-child { background: #eef4ff; font-weight: 700; }
-.weekly-ranking td:first-child { color: #173b94; font-weight: 750; }
-.weekly-ranking td:nth-child(2) { overflow-wrap: anywhere; }
-#operation-ranking { margin: .55rem 0; max-height: 16rem; }
-.weekly-ranking thead { position: sticky; top: 0; }
+.monthly-ranking { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.monthly-ranking th, .monthly-ranking td { text-align: left; border-bottom: 1px solid #e4eaf3; padding: .5rem .6rem; }
+.monthly-ranking th { background: #f3f6fd; color: #253a61; font-size: .75rem; }
+.monthly-ranking tbody tr:first-child { background: #eef4ff; font-weight: 700; }
+.monthly-ranking td:first-child { color: #173b94; font-weight: 750; }
+.monthly-ranking td:nth-child(2) { overflow-wrap: anywhere; }
+#monthly-standings { margin: .55rem 0; max-height: 16rem; }
+.monthly-ranking thead { position: sticky; top: 0; }
 .activity-panel { background: #f4f7ff; border-bottom: 1px solid var(--border); }
 #ranking td.activity-zero { color: #951c2b; background: #fff0f2; font-weight: 700; }
 .activity-zero .meta { color: #951c2b; }
@@ -743,7 +743,9 @@ main.shell > section, main.shell > aside, .card { scroll-margin-top: 3.6rem; }
 .selos { display: inline-flex; gap: .2rem; margin-left: .35rem; vertical-align: middle; }
 .selo { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; padding: 0 .2rem; box-sizing: border-box; border-radius: 999px;
   font-size: .72rem; font-weight: 800; line-height: 1; color: #0b1220; background: #e5ebf5; border: 1px solid #c7d3e6; }
-.selo-campeao { background: #fde68a; border-color: #f2c94c; color: #5b3a00; }
+.selo-campeao, .selo-mes-ouro { background: #fde68a; border-color: #f2c94c; color: #5b3a00; }
+.selo-mes-prata { background: #e2e8f0; border-color: #a9b6ca; color: #29364f; }
+.selo-mes-bronze { background: #f4dcc9; border-color: #c99770; color: #5f351b; }
 .selo-desafio { background: #bbf7d0; border-color: #6fd69b; color: #0f4d2a; }
 .selo-grupo { background: #e9d5ff; border-color: #c4a1f0; color: #4a1d7a; }
 .selo-desbravador { background: #a5f3fc; border-color: #5fd3e6; color: #0b4a57; }

@@ -31,7 +31,7 @@ const VortexCommunity = (() => {
   const hoursRankingStart = "2026-11-04";
   function hoursRankingFlights(flights, today) {
     return flights.filter(flight => {
-      if (!done(flight) || !Number.isInteger(flight.minutes) || !/^\d{4}-\d{2}-\d{2}$/.test(flight.date) ||
+      if (!done(flight) || !text(flight.pilot, 40) || !Number.isInteger(flight.minutes) || !/^\d{4}-\d{2}-\d{2}$/.test(flight.date) ||
         flight.date < hoursRankingStart || flight.date > today) return false;
       const stamp = Date.parse(flight.date + "T00:00:00Z");
       return Number.isFinite(stamp) && new Date(stamp).toISOString().slice(0, 10) === flight.date;
@@ -39,6 +39,42 @@ const VortexCommunity = (() => {
   }
   const compareHoursRanking = (a, b) => b.minutes - a.minutes || b.flights - a.flights ||
     a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" }) || a.name.localeCompare(b.name, "pt-BR");
+
+  const firstMonthlyRanking = "2026-12";
+  const monthBadgeIds = ["mes-ouro", "mes-prata", "mes-bronze"];
+  const validMonth = month => typeof month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month >= firstMonthlyRanking;
+
+  function monthlyRanking(flights, today, month = today.slice(0, 7)) {
+    if (!validMonth(month) || month > today.slice(0, 7)) return null;
+    const [year, number] = month.split("-").map(Number);
+    const start = month + "-01", end = new Date(Date.UTC(year, number, 0)).toISOString().slice(0, 10);
+    const pilots = new Map();
+    for (const flight of hoursRankingFlights(flights, today < end ? today : end)) {
+      if (flight.date < start) continue;
+      const row = pilots.get(flight.pilot) || { name: flight.pilot, minutes: 0, flights: 0 };
+      row.minutes += flight.minutes;
+      row.flights++;
+      pilots.set(row.name, row);
+    }
+    return { month, start, end, ranking: [...pilots.values()].sort(compareHoursRanking)
+      .map((row, index) => ({ ...row, position: index + 1 })) };
+  }
+
+  // Somente pódios publicados geram selos permanentes. Coletas tardias não alteram um resultado registrado.
+  function monthlyPodiums(config, today) {
+    if (config?.version !== 1 || !Array.isArray(config.months)) return null;
+    const results = new Map();
+    for (const entry of config.months) {
+      const { month, podium } = entry || {};
+      if (!validMonth(month) || month >= today.slice(0, 7) || results.has(month) ||
+          !Array.isArray(podium) || podium.length < 1 || podium.length > 3) continue;
+      if (!podium.every(row => text(row?.name, 40) && Number.isInteger(row.flights) && row.flights > 0 &&
+          Number.isInteger(row.minutes) && row.minutes >= row.flights) ||
+          new Set(podium.map(row => row.name.toLowerCase())).size !== podium.length) continue;
+      results.set(month, { month, podium: podium.map(({ name, minutes, flights }, index) => ({ name, minutes, flights, position: index + 1 })) });
+    }
+    return [...results.values()].sort((a, b) => b.month.localeCompare(a.month));
+  }
 
   // Patentes por horas na Vortex (total do PilOps). Faixas da pesquisa do Codex: 0–10 h, 10–50 h, 50–150 h, 150 h+.
   const ranks = [
@@ -92,8 +128,8 @@ const VortexCommunity = (() => {
   }
 
   // Selos. Só contam voos concluídos lidos pelo planejador (desde a data do histórico); detalhe vai no cartão do piloto.
-  const badgeOrder = ["campeao", "desafio", "grupo", "desbravador", "explorador", "primeiro"];
-  function badges(flights, routes, { operation = null, winners = [], event = null } = {}) {
+  const badgeOrder = [...monthBadgeIds, "campeao", "desafio", "grupo", "desbravador", "explorador", "primeiro"];
+  function badges(flights, routes, { operation = null, winners = [], podiums = [], event = null } = {}) {
     const registered = new Set(routes.map(pair));
     const result = new Map();
     const give = (name, id, detail) => {
@@ -123,6 +159,10 @@ const VortexCommunity = (() => {
     const titles = new Map();
     for (const week of winners) for (const name of week.winners) titles.set(name, [...(titles.get(name) || []), week.start]);
     for (const [name, weeks] of titles) give(name, "campeao", weeks);
+    for (const { month, podium } of podiums) for (const { name, position } of podium) {
+      const id = monthBadgeIds[position - 1];
+      give(name, id, [...(result.get(name)?.get(id) || []), month]);
+    }
     if (event && event.past) for (const name of eventPilots(event, flights)) give(name, "grupo", event.day);
     return result;
   }
@@ -262,6 +302,6 @@ const VortexCommunity = (() => {
     return "https://dispatch.simbrief.com/options/custom?" + params;
   }
 
-  return { ranks, rankOf, hoursRankingStart, hoursRankingFlights, compareHoursRanking, weeklyWinners, challengeFinishers, badges, sortedBadges, badgeOrder, pick, dailyRoute, starterRoutes,
+  return { ranks, rankOf, hoursRankingStart, hoursRankingFlights, compareHoursRanking, firstMonthlyRanking, monthlyRanking, monthlyPodiums, monthBadgeIds, weeklyWinners, challengeFinishers, badges, sortedBadges, badgeOrder, pick, dailyRoute, starterRoutes,
     weeklySuggestion, suggestionProgress, months, monthRecap, readEvent, eventPilots, simbriefType, simbriefUrl, dayIn };
 })();

@@ -40,12 +40,12 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="./style.css?v=34">
+  <link rel="stylesheet" href="./style.css?v=35">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./aeroportos-rede.js?v=1"></script>
   <script defer src="./aeronaves.js?v=3"></script>
   <script defer src="./operacao.js?v=9"></script>
-  <script defer src="./comunidade.js?v=4"></script>
+  <script defer src="./comunidade.js?v=5"></script>
   <script defer src="./atividade.js?v=4"></script>
   <script defer src="./movimentacoes.js?v=3"></script>
   <script defer src="./tempos.js?v=3"></script>
@@ -56,7 +56,7 @@
   <script defer src="./frota-mapa.js?v=7"></script>
   <script defer src="./reservas.js?v=3"></script>
   <script defer src="./escala.js?v=2"></script>
-  <script defer src="./planner.js?v=52"></script>
+  <script defer src="./planner.js?v=53"></script>
 </head>
 <body>
   <header class="top">
@@ -95,7 +95,7 @@
       <a href="#board-card" data-en="Spotlight">Destaques</a>
       <a id="nav-group" href="#group-card" data-en="Group flight" hidden>Voo em grupo</a>
       <a href="#operation-card" data-en="Challenge">Desafio</a>
-      <a href="#weekly-ranking-card" data-en="This week">Semana</a>
+      <a href="#ranking-mensal" data-en="Monthly ranking">Ranking mensal</a>
       <a href="#planejar" data-en="Find a departure">Buscar partida</a>
       <a href="#load-card" data-en="Loads">Cargas</a>
       <a href="#alerts-card" data-en="Movements">Movimentações</a>
@@ -175,21 +175,21 @@
           <div id="weekly-suggestion" class="weekly-suggestion" hidden></div>
         </div>
       </section>
-      <section id="weekly-ranking-card" class="card" aria-labelledby="weekly-heading">
-        <div class="section-heading">
-          <h2 id="weekly-heading" data-en="Weekly ranking">Ranking semanal</h2>
+      <section id="ranking-mensal" class="card" aria-labelledby="monthly-heading">
+        <div id="weekly-ranking-card" class="section-heading">
+          <h2 id="monthly-heading" data-en="Monthly ranking">Ranking mensal</h2>
         </div>
         <div class="pad">
-          <p id="weekly-period" class="meta"></p>
-          <div id="operation-ranking" class="table-wrap"></div>
-          <p id="weekly-note" class="meta"></p>
+          <p id="monthly-period" class="meta"></p>
+          <div id="monthly-standings" class="table-wrap"></div>
+          <p id="monthly-note" class="meta"></p>
           <div class="ranking-actions">
-            <button id="weekly-image" class="secondary small" type="button" data-en="Save as image" hidden>Salvar como imagem</button>
-            <span id="weekly-feedback" class="meta" role="status"></span>
+            <button id="monthly-image" class="secondary small" type="button" data-en="Save as image" hidden>Salvar como imagem</button>
+            <span id="monthly-feedback" class="meta" role="status"></span>
           </div>
-          <details id="weekly-winners" class="explain" hidden>
-            <summary data-en="Champions of past weeks">Campeões das semanas anteriores</summary>
-            <ul id="weekly-winners-list" class="winners"></ul>
+          <details id="monthly-podiums" class="explain" hidden>
+            <summary data-en="Monthly podium history">Histórico dos pódios mensais</summary>
+            <ul id="monthly-podium-list" class="winners"></ul>
           </details>
         </div>
       </section>

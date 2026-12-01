@@ -110,7 +110,7 @@ let returnRoute = null;
 let simulatedRoute = null;
 let activityConfig = null;
 let activityDay = null;
-let weeklyPeriod = null;
+let monthlyArchive = [];
 // Cobertura de cada rota pela frota atual (preenchida em start()).
 let coverage = new Map();
 // Circuitos fechados formados por rotas cadastradas (preenchidos em start()).
@@ -2841,7 +2841,7 @@ async function start() {
       const response = await fetch(dataUrl("atividade.json"), { cache: "no-store" });
       if (response.ok) activityConfig = VortexActivity.read(await response.json());
     } catch { /* Sem configuração válida, não se atribui alerta de inatividade. */ }
-  })(), loadStands(), loadReservations()]);
+  })(), loadStands(), loadReservations(), loadMonthlyArchive()]);
   coverage = new Map(routes.map(route => [route, routeCoverage(route)]));
   // Só entram no filtro e no mapa os aeroportos que a Vortex usa: posição da frota, rotas e hubs.
   airportCodes = [...new Set([
@@ -2934,7 +2934,7 @@ function paintAll() {
   renderRouteBoard();
   renderScale();
   renderOperation();
-  renderWeeklyRanking();
+  renderMonthlyRanking();
   renderGroupEvent();
   renderUpcoming();
   renderRecap();
@@ -3510,19 +3510,30 @@ function renderRouteBoard() {
 
 // ---------- Operação da semana e compartilhamento ----------
 
+async function loadMonthlyArchive() {
+  try {
+    const response = await fetch(dataUrl("podios-mensais.json"), { cache: "no-store" });
+    if (!response.ok) return false;
+    const archive = VortexCommunity.monthlyPodiums(await response.json(), VortexActivity.today());
+    if (!archive || JSON.stringify(monthlyArchive) === JSON.stringify(archive)) return false;
+    monthlyArchive = archive;
+    return true;
+  } catch { return false; }
+}
+
 async function refreshData() {
   if (!fleet.length || refreshingData || document.hidden || document.querySelector("dialog[open]")) return;
   refreshingData = true;
   try {
     if (await loadStands()) { renderStandsStatus(); renderLoadReference(); }
     // As reservas valem mesmo quando o dados.json falha (quarta revisão do Codex).
-    const booked = await loadReservations();
+    const [booked, newPodiums] = await Promise.all([loadReservations(), loadMonthlyArchive()]);
     let applied = false;
     try {
       const response = await fetch(dataUrl("dados.json"), { cache: "no-store" });
       if (response.ok) applied = applyData(await response.json());
     } catch { /* Mantém a coleta anterior, seu horário e o aviso de dados antigos. */ }
-    if (!applied && booked) paintAll();
+    if (!applied && (booked || newPodiums)) paintAll();
   } catch { /* Idem. */ }
   finally { refreshingData = false; }
 }
@@ -3658,21 +3669,19 @@ function renderOperation() {
   }
 }
 
-function renderWeeklyRanking(today = VortexActivity.today()) {
-  const period = VortexOperation.weekWindow(today);
-  weeklyPeriod = period;
-  const { ranking } = VortexOperation.weekly(period, flightLog, routes);
-  weeklyShown = { period, ranking };
-  const weeklyImage = document.querySelector("#weekly-image");
-  if (weeklyImage) weeklyImage.hidden = !ranking.length;
-  document.querySelector("#weekly-period").textContent = dayText(period.start) + " → " + dayText(period.end) +
-    T(" · datas de Brasília", " · Brasília dates");
-  const standings = document.querySelector("#operation-ranking");
+function renderMonthlyRanking(today = VortexActivity.today()) {
+  monthlyShown = VortexCommunity.monthlyRanking(flightLog, today);
+  const ranking = monthlyShown?.ranking ?? [];
+  document.querySelector("#monthly-image").hidden = !ranking.length;
+  document.querySelector("#monthly-period").textContent = monthlyShown
+    ? dayText(monthlyShown.start) + " → " + dayText(monthlyShown.end) + T(" · datas de Brasília", " · Brasília dates")
+    : T("A primeira edição começa em ", "The first edition starts in ") + recapLabel(VortexCommunity.firstMonthlyRanking) + ".";
+  const standings = document.querySelector("#monthly-standings");
   standings.replaceChildren();
   if (ranking.length) {
-    const table = element("table", "weekly-ranking");
+    const table = element("table", "monthly-ranking");
     const head = element("tr");
-    for (const text of [T("Posição", "Place"), T("Piloto", "Pilot"), T("Voos", "Flights"), T("Rotas diferentes", "Different routes")]) {
+    for (const text of [T("Posição", "Place"), T("Piloto", "Pilot"), T("Pontos", "Points"), T("Horas", "Hours"), T("Voos", "Flights")]) {
       const th = element("th", "", text);
       th.scope = "col";
       head.append(th);
@@ -3684,29 +3693,25 @@ function renderWeeklyRanking(today = VortexActivity.today()) {
       const row = element("tr");
       const nameCell = element("td");
       nameCell.append(pilotLink(pilot.name));
-      row.append(element("td", "", String(pilot.rank)), nameCell,
-        element("td", "", String(pilot.flights)), element("td", "", String(pilot.routes)));
+      row.append(element("td", "", String(pilot.position)), nameCell, element("td", "", pointsText(pilot.minutes)),
+        element("td", "", hoursText(pilot.minutes)), element("td", "", number.format(pilot.flights)));
       tbody.append(row);
     }
     table.append(thead, tbody);
     standings.append(table);
-  } else standings.append(element("p", "meta", T("Nenhum voo remunerado concluído e sincronizado nas rotas da Vortex neste período.",
-    "No completed and synced paid flights on Vortex routes in this period.")));
-  const winners = document.querySelector("#weekly-winners");
-  winners.hidden = !weekWinners.length;
-  document.querySelector("#weekly-winners-list").replaceChildren(...weekWinners.map(week => {
+  } else if (monthlyShown) standings.append(element("p", "meta", T("Nenhum voo pontuado na coleta deste mês.", "No scored flights in this month's sync.")));
+  document.querySelector("#monthly-podiums").hidden = !monthlyArchive.length;
+  document.querySelector("#monthly-podium-list").replaceChildren(...monthlyArchive.flatMap(({ month, podium }) => podium.map(pilot => {
     const item = element("li");
-    const names = element("strong");
-    names.append(...pilotLinks(week.winners));
-    item.append(badgeIcon("campeao"), names,
-      element("span", "meta", dayText(week.start) + " → " + dayText(week.end) + " · " + plural(week.flights, T("voo", "flight"), T("voos", "flights")) +
-        " · " + plural(week.routes, T("rota diferente", "different route"), T("rotas diferentes", "different routes")) +
-        (week.winners.length > 1 ? T(" · empate", " · tie") : "")));
+    const known = pilots.some(row => row.name === pilot.name) || flightLog.some(flight => flight.pilot === pilot.name);
+    item.append(badgeIcon(VortexCommunity.monthBadgeIds[pilot.position - 1]),
+      known ? pilotLink(pilot.name) : element("strong", "", "@" + pilot.name),
+      element("span", "meta", recapLabel(month) + " · " + pointsText(pilot.minutes) + " · " + hoursText(pilot.minutes)));
     return item;
-  }));
-  document.querySelector("#weekly-note").textContent = T(
-    "Conta voos remunerados concluídos nas rotas da Vortex, de segunda a domingo. A classificação é parcial e usa a última coleta. Desempate por rotas diferentes e ordem alfabética.",
-    "Counts completed paid flights on Vortex routes from Monday through Sunday. Results are partial and use the last sync. Route variety and then alphabetical order break ties.");
+  })));
+  document.querySelector("#monthly-note").textContent = T(
+    "Cada minuto concluído e sincronizado vale 1 ponto, incluindo traslados. No empate, valem mais voos e depois a ordem alfabética. A classificação do mês é parcial. Os selos permanentes aparecem após a publicação do pódio.",
+    "Every completed and synced minute earns one point, including ferry flights. More flights and then alphabetical order break ties. Standings are provisional. Permanent badges appear after the podium is published.");
 }
 
 function openShare(legs, preferredPlane) {
@@ -3770,7 +3775,7 @@ document.querySelector("#share-copy").addEventListener("click", async () => {
 // Nada aqui mostra P$: das rentáveis só entra a ordem, como no quadro de destaques.
 const siteUrl = "https://vortexairways.github.io/vortex-planejador/";
 const discordUrl = "https://discord.com/channels/1567263892584005743/1567263893485658144";
-let eventConfig = null, groupEvent = null, badgeMap = new Map(), weekWinners = [], recapMonth = null;
+let eventConfig = null, groupEvent = null, badgeMap = new Map(), recapMonth = null;
 const pairKey = item => item.origin + "-" + item.destination;
 const uniqueRoutes = () => {
   const seen = new Set();
@@ -3779,8 +3784,9 @@ const uniqueRoutes = () => {
 
 function computeCommunity() {
   groupEvent = eventConfig ? VortexCommunity.readEvent(eventConfig, routes) : null;
-  weekWinners = VortexCommunity.weeklyWinners(flightLog, routes, VortexActivity.today(), flightsSince);
-  badgeMap = VortexCommunity.badges(flightLog, routes, { operation: operationConfig, winners: weekWinners, event: groupEvent });
+  const today = VortexActivity.today(), monthlyStart = VortexCommunity.firstMonthlyRanking + "-01";
+  const winners = VortexCommunity.weeklyWinners(flightLog, routes, today < monthlyStart ? today : monthlyStart, flightsSince);
+  badgeMap = VortexCommunity.badges(flightLog, routes, { operation: operationConfig, winners, podiums: monthlyArchive, event: groupEvent });
 }
 
 // SimBrief já preenchido (ideia 26): origem, destino, tipo e matrícula do avião, número do voo. Login e plano com o piloto.
@@ -3827,6 +3833,9 @@ function renderRanksLegend() {
 // Selos (ideia 24): poucos no ranking, todos no cartão do piloto (com o que falta para ganhar).
 const sinceText = () => flightsSince ? dayText(flightsSince) : T("o início do histórico", "the start of the history");
 const badgeInfo = id => ({
+  "mes-ouro": ["🥇", T("Ouro do mês", "Monthly gold"), T("Ficar em 1º no pódio oficial do mês.", "Finish first on the official monthly podium.")],
+  "mes-prata": ["🥈", T("Prata do mês", "Monthly silver"), T("Ficar em 2º no pódio oficial do mês.", "Finish second on the official monthly podium.")],
+  "mes-bronze": ["🥉", T("Bronze do mês", "Monthly bronze"), T("Ficar em 3º no pódio oficial do mês.", "Finish third on the official monthly podium.")],
   campeao: ["★", T("Campeão da semana", "Weekly champion"), T("Fechar uma semana (segunda a domingo) em 1º no ranking semanal.",
     "Finish a week (Monday to Sunday) first in the weekly ranking.")],
   desafio: ["✓", T("Desafio concluído", "Challenge completed"), T("Voar todas as rotas de um desafio oficial dentro do prazo.",
@@ -3838,6 +3847,7 @@ const badgeInfo = id => ({
   primeiro: ["1º", T("Primeiro voo", "First flight"), T("Concluir um voo lido pelo planejador.", "Complete a flight read by the planner.")],
 })[id];
 function badgeDetail(id, detail) {
+  if (VortexCommunity.monthBadgeIds.includes(id)) return detail.map(month => recapLabel(month)).join(" · ");
   if (id === "campeao") return (detail.length === 1 ? T("semana de ", "week of ") : T("semanas de ", "weeks of ")) + detail.map(dayText).join(", ");
   if (id === "desafio") return detail?.[lang] || detail?.pt || "";
   if (id === "grupo") return T("voo em grupo de ", "group flight on ") + dayText(detail);
@@ -4750,7 +4760,7 @@ document.querySelector("#recap-image")?.addEventListener("click", async () => {
 });
 
 // Ranking como imagem (pedido do Rafael, 30/11): mesmo visual da retrospectiva, para postar no Discord.
-let rankingShown = null, weeklyShown = null;
+let rankingShown = null, monthlyShown = null;
 function canvasLogo() {
   return new Promise(resolve => {
     const image = new Image();
@@ -4851,8 +4861,9 @@ async function rankingImage() {
     rows, footer: T("Desde ", "Since ") + rankingStartText() + T(" · 1 minuto = 1 ponto · Histórico parcial", " · 1 minute = 1 point · Partial history"),
     fileName: "vortex-ranking-" + today + ".png" });
 }
-async function weeklyImage(period = null) {
-  const shown = period ? { period, ranking: VortexOperation.weekly(period, flightLog, routes).ranking } : weeklyShown;
+// A extensão Admin ainda usa esta imagem para o fechamento operacional da semana.
+async function weeklyImage(period = VortexOperation.weekWindow(VortexActivity.today())) {
+  const shown = { period, ranking: VortexOperation.weekly(period, flightLog, routes).ranking };
   if (!shown?.ranking.length) throw new Error("vazio");
   const rows = shown.ranking.slice(0, 15).map(pilot => {
     const stats = pilotStats().find(item => item.name === pilot.name);
@@ -4865,7 +4876,20 @@ async function weeklyImage(period = null) {
       { title: T("Rotas diferentes", "Different routes"), width: 182, align: "right" }],
     rows, footer: siteUrl.replace("https://", ""), fileName: "vortex-ranking-semanal-" + shown.period.start + ".png" });
 }
-for (const [buttonId, feedbackId, make] of [["#ranking-image", "#ranking-feedback", rankingImage], ["#weekly-image", "#weekly-feedback", weeklyImage]]) {
+async function monthlyImage() {
+  const shown = monthlyShown;
+  if (!shown?.ranking.length) throw new Error("vazio");
+  const rows = shown.ranking.slice(0, 15).map(pilot => ({ cells: [pilot.position + "º", "@" + pilot.name,
+    number.format(pilot.minutes), hoursText(pilot.minutes), number.format(pilot.flights)] }));
+  await tableImage({ eyebrow: T("RANKING MENSAL", "MONTHLY RANKING"), title: T("Ranking do mês", "Monthly ranking"),
+    subtitle: dayText(shown.start) + " → " + dayText(shown.end) + T(" · Brasília", " · Brasília time"),
+    columns: [{ title: "#", width: 70 }, { title: T("Piloto", "Pilot"), width: 440 },
+      { title: T("Pontos", "Points"), width: 150, align: "right" }, { title: T("Horas", "Hours"), width: 140, align: "right" },
+      { title: T("Voos", "Flights"), width: 135, align: "right" }],
+    rows, footer: T("1 minuto = 1 ponto · Classificação parcial", "1 minute = 1 point · Provisional standings"),
+    fileName: "vortex-ranking-mensal-" + shown.month + ".png" });
+}
+for (const [buttonId, feedbackId, make] of [["#ranking-image", "#ranking-feedback", rankingImage], ["#monthly-image", "#monthly-feedback", monthlyImage]]) {
   document.querySelector(buttonId)?.addEventListener("click", async () => {
     const feedback = document.querySelector(feedbackId);
     try {
@@ -5036,9 +5060,9 @@ function refreshActivityDay() {
     renderRanking();
     renderRouteBoard();
     renderOperation();
+    renderMonthlyRanking(today);
     renderRecap();
   }
-  if (weeklyPeriod && (today < weeklyPeriod.start || today > weeklyPeriod.end)) renderWeeklyRanking(today);
 }
 function updatePage() {
   if (document.hidden || !fleet.length) return;

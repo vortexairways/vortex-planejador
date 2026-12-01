@@ -103,6 +103,40 @@ test("diário do piloto mostra o crédito de cada voo e zero antes da primeira p
   assert.match(list.children[1].children[1].text, /125 min · 0 pts · fora da pontuação$/);
 });
 
+test("ranking mensal começa em dezembro, pontua traslados e vira no calendário de Brasília", () => {
+  const flights = [flight("ana", "2026-11-30", routes[0], { minutes: 1000 }),
+    flight("ana", "2026-12-01", routes[0], { minutes: 90, paid: false }),
+    flight("bia", "2026-12-01", routes[0], { minutes: 50 }),
+    flight("bia", "2026-12-01", routes[1], { minutes: 40 }),
+    flight("caio", "2026-12-31", routes[0], { minutes: 125 }),
+    flight("ana", "2027-01-01", routes[0], { minutes: 200 })];
+  assert.equal(community.monthlyRanking(flights, "2026-11-30"), null);
+  const before = community.dayIn("2027-01-01T02:59:59Z");
+  const after = community.dayIn("2027-01-01T03:00:00Z");
+  const partial = community.monthlyRanking(flights, "2026-12-01");
+  assert.deepEqual([partial.start, partial.end], ["2026-12-01", "2026-12-31"]);
+  assert.deepEqual(partial.ranking, [{ name: "bia", minutes: 90, flights: 2, position: 1 },
+    { name: "ana", minutes: 90, flights: 1, position: 2 }]);
+  assert.equal(community.monthlyRanking(flights, before).ranking[0].name, "caio");
+  assert.deepEqual(community.monthlyRanking(flights, after).ranking, [{ name: "ana", minutes: 200, flights: 1, position: 1 }]);
+  assert.equal(community.monthlyRanking(flights, after, "2026-12").ranking[0].name, "caio");
+  assert.equal(community.monthlyRanking(flights, "2028-02-12").end, "2028-02-29");
+});
+
+test("selos e pódios oficiais são permanentes e só aparecem após o mês encerrar", () => {
+  const config = { version: 1, months: [{ month: "2026-12", podium: [{ name: "ana", minutes: 95, flights: 1 },
+    { name: "bia", minutes: 88, flights: 1 }, { name: "caio", minutes: 83, flights: 1 }] },
+  { month: "2027-01", podium: [{ name: "ana", minutes: 90, flights: 1 }] },
+  { month: "2027-02", podium: [{ name: "bia", minutes: 50, flights: 1 }, { name: "BIA", minutes: 40, flights: 1 }] }] };
+  assert.deepEqual(community.monthlyPodiums(config, "2026-12-31"), []);
+  const archive = community.monthlyPodiums(config, "2027-03-01");
+  assert.deepEqual(archive.map(entry => entry.month), ["2027-01", "2026-12"]);
+  const badges = community.badges([flight("caio", "2026-12-01", routes[0], { minutes: 500 })], routes, { podiums: archive });
+  assert.deepEqual(badges.get("ana").get("mes-ouro"), ["2027-01", "2026-12"]);
+  assert.deepEqual(badges.get("bia").get("mes-prata"), ["2026-12"]);
+  assert.deepEqual(badges.get("caio").get("mes-bronze"), ["2026-12"]);
+});
+
 test("selos: primeiro voo, explorador, desbravador com empate no dia e só rotas cadastradas", () => {
   const flights = [
     flight("ana", "2026-11-03", routes[0]), flight("bia", "2026-11-03", routes[0]),
