@@ -2625,12 +2625,14 @@ const hoursText = minutes => Math.floor(minutes / 60) + "h" + String(minutes % 6
 const dayText = iso => !iso ? "—" : lang === "en"
   ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(iso + "T12:00:00Z"))
   : iso.split("-").reverse().join("/");
-const ranking = { key: "companyMinutes", desc: true };
+const ranking = { key: "points", desc: true };
+const rankingStartText = () => dayText(VortexCommunity.hoursRankingStart);
+const pointsText = points => number.format(points) + " pts";
 
-function pilotStats() {
+function pilotStats(flights = flightLog) {
   const registered = new Set(routes.map(route => route.origin + "-" + route.destination));
   const rows = new Map(pilots.map(p => [p.name, { ...p, flights: 0, minutes: 0, nm: 0, vtx: new Set(), last: null, member: true }]));
-  for (const flight of flightLog) {
+  for (const flight of flights) {
     if (!rows.has(flight.pilot)) {
       rows.set(flight.pilot, { name: flight.pilot, role: null, level: null, totalMinutes: null, companyMinutes: null,
         joined: null, flights: 0, minutes: 0, nm: 0, vtx: new Set(), last: null, member: false });
@@ -2646,15 +2648,21 @@ function pilotStats() {
   return [...rows.values()].map(row => ({ ...row, vtxCount: row.vtx.size }));
 }
 
+function hoursRankingRows(today) {
+  return pilotStats(VortexCommunity.hoursRankingFlights(flightLog, today))
+    .sort(VortexCommunity.compareHoursRanking)
+    .map((row, index) => ({ ...row, points: row.minutes, position: index + 1 }));
+}
+
 const rankingColumns = () => [
   ["name", T("Piloto", "Pilot")],
+  ["points", T("Pontos", "Points")],
+  ["minutes", T("Horas no ranking", "Ranking hours")],
+  ["flights", T("Voos pontuados", "Scored flights")],
   ["cycleFlights", T("Voos na janela de 30 dias*", "Flights in the 30-day window*")],
-  ["companyMinutes", T("Total na Vortex (PilOps)", "Vortex total (PilOps)")],
-  ["flights", T("Voos lidos*", "Flights read*")],
-  ["minutes", T("Horas nesses voos*", "Hours in these flights*")],
-  ["nm", T("Distância*", "Distance*")],
-  ["vtxCount", T("Rotas VTX*", "VTX routes*")],
-  ["last", T("Último voo*", "Last flight*")],
+  ["nm", T("Distância", "Distance")],
+  ["vtxCount", T("Rotas VTX", "VTX routes")],
+  ["last", T("Último voo pontuado", "Last scored flight")],
 ];
 
 function renderRanking() {
@@ -2664,14 +2672,14 @@ function renderRanking() {
   const window = VortexActivity.period(activityConfig, currentDay);
   const cycleCounts = VortexActivity.counts(window, flightLog, currentDay);
   renderActivity(window, cycleCounts);
-  const rows = pilotStats().map(row => ({ ...row,
+  const rows = hoursRankingRows(currentDay).map(row => ({ ...row,
     cycleFlights: row.member && window?.active ? cycleCounts.get(row.name) || 0 : null,
   })).sort((a, b) => {
     const [x, y] = [a[ranking.key], b[ranking.key]];
     const result = typeof x === "string" || typeof y === "string"
       ? String(x ?? "").localeCompare(String(y ?? ""), locale())
       : (x ?? -1) - (y ?? -1);
-    return (ranking.desc ? -result : result) || (b.companyMinutes ?? -1) - (a.companyMinutes ?? -1);
+    return (ranking.desc ? -result : result) || a.position - b.position;
   });
   const head = element("tr");
   const columns = rankingColumns();
@@ -2685,13 +2693,13 @@ function renderRanking() {
     }));
     head.append(th);
   }
-  const body = rows.map((row, index) => {
+  const body = rows.map(row => {
     const tr = element("tr", row.member ? "" : "former");
     const name = element("td");
     const pilotButton = button("@" + row.name, "pilot-link", () => openPilot(row.name));
     pilotButton.setAttribute("aria-haspopup", "dialog");
     pilotButton.title = T("Ver o cartão do piloto", "Open the pilot card");
-    name.append(element("span", "rank", String(index + 1)), pilotButton);
+    name.append(element("span", "rank", String(row.position)), pilotButton);
     if (row.role) name.append(element("span", "tag neutral", row.role));
     const patente = rankTag(row.companyMinutes);
     if (patente) name.append(patente);
@@ -2702,10 +2710,10 @@ function renderRanking() {
     if (row.cycleFlights === null) activityCell.textContent = "—";
     else activityCell.append(element("strong", "", number.format(row.cycleFlights)), element("span", "tag " + (row.cycleFlights ? "ok" : "bad"),
       row.cycleFlights ? T("Ativo na janela", "Active this window") : T("Nenhum voo registrado", "No flights recorded")));
-    tr.append(name, activityCell,
-      element("td", "", row.companyMinutes === null ? "—" : hoursText(row.companyMinutes)),
-      element("td", "", number.format(row.flights)),
+    tr.append(name,
+      element("td", "", pointsText(row.points)),
       element("td", "", hoursText(row.minutes)),
+      element("td", "", number.format(row.flights)), activityCell,
       element("td", "", row.flights ? nm(row.nm) : "—"),
       element("td", "", row.flights ? String(row.vtxCount) : "—"),
       element("td", "", dayText(row.last)));
@@ -2728,14 +2736,10 @@ function renderRanking() {
   tbody.append(...body);
   table.replaceChildren(thead, tbody);
 
-  const readPeriod = flightsSince ? T("desde ", "since ") + dayText(flightsSince) : T("nas sincronizações", "during syncs");
   document.querySelector("#ranking-note").textContent =
-    T("O total na Vortex é o acumulado na companhia informado pelo PilOps. ",
-      "The Vortex total is the lifetime company total reported by PilOps. ") +
-    T("* Voos lidos e Horas nesses voos usam os mesmos registros coletados ",
-      "* Flights read and Hours in these flights use the same records collected ") + readPeriod +
-    T(". A coleta é parcial. A janela de 30 dias usa apenas os registros que caem nela.",
-      ". The collected history is partial. The 30-day window only uses records from that window.");
+    T("O ranking começa em ", "The ranking starts on ") + rankingStartText() +
+    T(", data da primeira publicação do planejador. 1 minuto de voo vale 1 ponto. O histórico coletado é parcial. * A janela de 30 dias usa o próprio período.",
+      ", when the planner was first published. One flight minute is worth one point. The collected history is partial. * The 30-day window has its own dates.");
   const pilotsStamp = pilotsCapturedAt && Number.isFinite(Date.parse(pilotsCapturedAt))
     ? new Intl.DateTimeFormat(locale(), { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(new Date(pilotsCapturedAt))
     : null;
@@ -3810,14 +3814,14 @@ function rankTag(minutes) {
 function renderRanksLegend() {
   const box = document.querySelector("#ranks-legend");
   if (!box) return;
-  box.replaceChildren(element("strong", "", T("Patentes", "Ranks")), document.createTextNode(T(" pelas horas na Vortex: ", " by hours at Vortex: ")));
+  box.replaceChildren(element("strong", "", T("Patentes", "Ranks")), document.createTextNode(T(" pelas horas da companhia registradas no PilOps: ", " by company hours recorded in PilOps: ")));
   VortexCommunity.ranks.forEach((rank, index) => {
     const next = VortexCommunity.ranks[index + 1];
     box.append(rankTag(rank.min), document.createTextNode(" " + (next ? rank.min / 60 + "–" + next.min / 60 + " h · "
       : T(rank.min / 60 + " h ou mais. ", rank.min / 60 + " h or more. "))));
   });
-  box.append(document.createTextNode(T("Toque no nome de um piloto para ver o cartão dele, com selos e rotas voadas.",
-    "Tap a pilot's name to open their card, with badges and routes flown.")));
+  box.append(document.createTextNode(T("Toque no nome de um piloto para conferir os pontos de cada voo.",
+    "Tap a pilot's name to check how many points each flight earned.")));
 }
 
 // Selos (ideia 24): poucos no ranking, todos no cartão do piloto (com o que falta para ganhar).
@@ -3878,6 +3882,8 @@ function openPilot(name) {
   if (!dialog || !row) return;
   const flights = flightLog.filter(flight => flight.pilot === name && flight.minutes > 0)
     .sort((a, b) => b.date.localeCompare(a.date));
+  const scored = new Set(VortexCommunity.hoursRankingFlights(flights, VortexActivity.today()));
+  const score = [...scored].reduce((sum, flight) => sum + flight.minutes, 0);
   const head = document.querySelector("#pilot-head");
   const title = element("h2", "", "@" + name);
   title.id = "pilot-title";
@@ -3889,8 +3895,7 @@ function openPilot(name) {
   head.replaceChildren(title, tags);
   const rank = VortexCommunity.rankOf(row.companyMinutes);
   if (rank) {
-    head.append(element("p", "meta", T("Horas na Vortex (total do PilOps): ", "Hours at Vortex (PilOps total): ") + hoursText(row.companyMinutes) +
-      (row.joined ? T(" · na Vortex desde ", " · at Vortex since ") + dayText(row.joined) : "")));
+    if (row.joined) head.append(element("p", "meta", T("Na Vortex desde ", "At Vortex since ") + dayText(row.joined)));
     const track = element("div", "bar rank-bar");
     const fill = element("i");
     fill.style.width = Math.max(2, Math.min(1, rank.progress) * 100) + "%";
@@ -3902,8 +3907,8 @@ function openPilot(name) {
   const visited = new Set(flights.flatMap(flight => [flight.origin, flight.destination]));
   const stats = document.querySelector("#pilot-stats");
   stats.replaceChildren();
-  for (const [value, label] of [[number.format(flights.length), T("Voos lidos", "Flights read")],
-    [flights.length ? hoursText(row.minutes) : "—", T("Horas nesses voos", "Hours in those flights")],
+  for (const [value, label] of [[pointsText(score), T("Pontuação no ranking", "Ranking score")],
+    [hoursText(score), T("Horas no ranking", "Ranking hours")], [number.format(scored.size), T("Voos pontuados", "Scored flights")],
     [flights.length ? number.format(Math.round(row.nm)) + " nm" : "—", T("Distância", "Distance")],
     [String(row.vtxCount), T("Rotas VTX diferentes", "Different VTX routes")], [String(visited.size), T("Aeroportos", "Airports")]]) {
     const tile = element("div", "stat");
@@ -3924,11 +3929,11 @@ function openPilot(name) {
     return item;
   }));
   Object.assign(pilotLog, { name, family: "", airport: "" });
-  renderPilotLog(flights);
-  document.querySelector("#pilot-note").textContent = T("Voos, horas, selos e mapa contam os voos que o planejador leu desde " + sinceText() +
-    " (o PilOps mostra só os 10 mais recentes de cada vez). As horas na Vortex e a patente vêm do total do PilOps.",
-    "Flights, hours, badges and map count the flights the planner has read since " + sinceText() +
-    " (PilOps only shows the 10 most recent at a time). Hours at Vortex and the rank come from the PilOps total.");
+  renderPilotLog(flights, scored);
+  document.querySelector("#pilot-note").textContent = T("O diário mostra os voos que o planejador conseguiu ler desde ",
+    "The logbook shows flights collected by the planner since ") + sinceText() + ". " +
+    T("Para o ranking, cada minuto concluído vale 1 ponto a partir de ", "For the ranking, every completed minute is worth one point starting on ") +
+    rankingStartText() + ".";
   if (!dialog.open) dialog.showModal();
   drawPilotMap(flights);
 }
@@ -4362,7 +4367,7 @@ function renderScale() {
 // Diário de bordo (30/11, "Escala e diário"): todos os voos lidos do piloto, filtro por família (horas e voos em cada
 // uma) e por aeroporto, e a escala dele guardada neste navegador.
 const pilotLog = { name: "", family: "", airport: "" };
-function renderPilotLog(flights) {
+function renderPilotLog(flights, scored) {
   const tools = document.querySelector("#pilot-log-tools");
   const list = document.querySelector("#pilot-flights");
   if (!list) return;
@@ -4389,7 +4394,7 @@ function renderPilotLog(flights) {
     for (const item of stats) {
       const chip = button(item.family + " · " + plural(item.flights, T("voo", "flight"), T("voos", "flights")) + " · " + hoursText(item.minutes), "chip", () => {
         pilotLog.family = pilotLog.family === item.family ? "" : item.family;
-        renderPilotLog(flights);
+        renderPilotLog(flights, scored);
       });
       chip.setAttribute("aria-pressed", String(pilotLog.family === item.family));
       chip.title = item.models.join(", ");
@@ -4403,7 +4408,7 @@ function renderPilotLog(flights) {
     select.add(new Option(T("Todos os aeroportos", "All airports"), ""));
     for (const code of visited) select.add(new Option(code + " · " + placeName(code), code));
     select.value = pilotLog.airport;
-    select.addEventListener("change", () => { pilotLog.airport = select.value; renderPilotLog(flights); document.querySelector("#pilot-log-tools select")?.focus(); });
+    select.addEventListener("change", () => { pilotLog.airport = select.value; renderPilotLog(flights, scored); document.querySelector("#pilot-log-tools select")?.focus(); });
     const field = element("label", "pilot-log-filter");
     field.append(element("span", "", T("Aeroporto", "Airport")), select);
     parts.push(field);
@@ -4412,15 +4417,17 @@ function renderPilotLog(flights) {
     (!pilotLog.airport || flight.origin === pilotLog.airport || flight.destination === pilotLog.airport));
   const filtered = Boolean(pilotLog.family || pilotLog.airport);
   if (flights.length) {
+    const score = shown.reduce((sum, flight) => sum + (scored.has(flight) ? flight.minutes : 0), 0);
     parts.push(element("p", "meta", (filtered ? T(shown.length + " de " + flights.length + " voos", shown.length + " of " + flights.length + " flights")
-      : plural(flights.length, T("voo", "flight"), T("voos", "flights"))) + (shown.length ? " · " + hoursText(shown.reduce((sum, flight) => sum + flight.minutes, 0)) : "") +
-      T(" · do mais recente ao mais antigo", " · newest first")));
+      : plural(flights.length, T("voo", "flight"), T("voos", "flights"))) + " · " + pointsText(score) +
+      T(" no ranking · do mais recente ao mais antigo", " in the ranking · newest first")));
   }
   tools?.replaceChildren(...parts);
   list.replaceChildren(...(shown.length ? shown.map(flight => {
     const item = element("li");
+    const credit = scored.has(flight) ? "+" + pointsText(flight.minutes) : T("0 pts · fora da pontuação", "0 pts · not scored");
     item.append(element("strong", "", flight.origin + " → " + flight.destination),
-      element("span", "meta", [dayText(flight.date), flight.model, flight.prefix, hoursText(flight.minutes), flight.paid ? null : T("traslado", "ferry")].filter(Boolean).join(" · ")));
+      element("span", "meta", [dayText(flight.date), flight.model, flight.prefix, hoursText(flight.minutes), flight.paid ? null : T("traslado", "ferry"), credit].filter(Boolean).join(" · ")));
     return item;
   }) : [element("li", "meta", flights.length ? T("Nenhum voo com esse filtro.", "No flight with this filter.")
     : T("Nenhum voo lido desde ", "No flight read since ") + sinceText() + ".")]));
@@ -4829,20 +4836,19 @@ async function tableImage({ eyebrow, title, subtitle, columns, rows, footer, fil
 async function rankingImage() {
   const shown = rankingShown;
   if (!shown?.rows.length) throw new Error("vazio");
-  const rows = shown.rows.slice(0, 15).map((row, index) => ({
-    cells: [index + 1 + "º", "@" + row.name, row.companyMinutes === null ? "—" : hoursText(row.companyMinutes), number.format(row.flights),
-      hoursText(row.minutes), row.flights ? String(row.vtxCount) : "—"],
+  const rows = shown.rows.slice(0, 15).map(row => ({
+    cells: [row.position + "º", "@" + row.name, number.format(row.points), hoursText(row.minutes), number.format(row.flights),
+      row.flights ? String(row.vtxCount) : "—"],
     tag: VortexCommunity.rankOf(row.companyMinutes)?.[lang === "en" ? "en" : "pt"] ?? "" }));
   const today = VortexActivity.today();
   await tableImage({ eyebrow: T("RANKING DOS PILOTOS", "PILOT RANKING"), title: T("Ranking da Vortex", "Vortex ranking"),
     subtitle: dayText(today) + " · " + T("ordem: ", "order: ") + shown.sortTitle + (shown.rows.length > 15 ? T(" · 15 primeiros", " · top 15") : ""),
     columns: [{ title: "#", width: 48 }, { title: T("Piloto", "Pilot"), width: 314 },
-      { title: T("Total na Vortex (PilOps)", "Vortex total (PilOps)"), width: 246, align: "right" },
-      { title: T("Voos lidos*", "Flights read*"), width: 145, align: "right" },
-      { title: T("Horas nesses voos*", "Hours read*"), width: 193, align: "right" },
-      { title: T("Rotas VTX", "VTX routes"), width: 126, align: "right" }],
-    rows, footer: siteUrl.replace("https://", "") + T(" · * Histórico parcial", " · * Partial history") +
-      (flightsSince ? T(" · voos lidos desde ", " · flights read since ") + dayText(flightsSince) : ""),
+      { title: T("Pontos", "Points"), width: 135, align: "right" },
+      { title: T("Horas no ranking", "Ranking hours"), width: 201, align: "right" },
+      { title: T("Voos pontuados", "Scored flights"), width: 186, align: "right" },
+      { title: T("Rotas VTX", "VTX routes"), width: 138, align: "right" }],
+    rows, footer: T("Desde ", "Since ") + rankingStartText() + T(" · 1 minuto = 1 ponto · Histórico parcial", " · 1 minute = 1 point · Partial history"),
     fileName: "vortex-ranking-" + today + ".png" });
 }
 async function weeklyImage(period = null) {

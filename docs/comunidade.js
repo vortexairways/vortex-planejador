@@ -27,6 +27,19 @@ const VortexCommunity = (() => {
   const pair = item => item.origin + "-" + item.destination;
   const done = flight => flight && flight.minutes > 0 && typeof flight.date === "string";
 
+  // Data da primeira publicação do planejador (commit 91e7011), inclusive.
+  const hoursRankingStart = "2026-11-04";
+  function hoursRankingFlights(flights, today) {
+    return flights.filter(flight => {
+      if (!done(flight) || !Number.isInteger(flight.minutes) || !/^\d{4}-\d{2}-\d{2}$/.test(flight.date) ||
+        flight.date < hoursRankingStart || flight.date > today) return false;
+      const stamp = Date.parse(flight.date + "T00:00:00Z");
+      return Number.isFinite(stamp) && new Date(stamp).toISOString().slice(0, 10) === flight.date;
+    });
+  }
+  const compareHoursRanking = (a, b) => b.minutes - a.minutes || b.flights - a.flights ||
+    a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" }) || a.name.localeCompare(b.name, "pt-BR");
+
   // Patentes por horas na Vortex (total do PilOps). Faixas da pesquisa do Codex: 0–10 h, 10–50 h, 50–150 h, 150 h+.
   const ranks = [
     { min: 0, pt: "Cadete", en: "Cadet" },
@@ -249,6 +262,6 @@ const VortexCommunity = (() => {
     return "https://dispatch.simbrief.com/options/custom?" + params;
   }
 
-  return { ranks, rankOf, weeklyWinners, challengeFinishers, badges, sortedBadges, badgeOrder, pick, dailyRoute, starterRoutes,
+  return { ranks, rankOf, hoursRankingStart, hoursRankingFlights, compareHoursRanking, weeklyWinners, challengeFinishers, badges, sortedBadges, badgeOrder, pick, dailyRoute, starterRoutes,
     weeklySuggestion, suggestionProgress, months, monthRecap, readEvent, eventPilots, simbriefType, simbriefUrl, dayIn };
 })();

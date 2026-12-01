@@ -46,17 +46,19 @@ test("patentes seguem as faixas de horas na Vortex", () => {
   assert.equal(community.rankOf(null), null);
 });
 
-test("ranking exportado separa o total do PilOps das horas nos mesmos voos lidos", async () => {
+test("ranking e imagem somam um ponto por minuto desde a primeira publicação", async () => {
   const page = source("planner.js");
   const pilotStats = page.slice(page.indexOf("const hoursText = "), page.indexOf("function renderRanking("));
   const rankingImage = page.slice(page.indexOf("async function rankingImage("), page.indexOf("async function weeklyImage("));
   const context = vm.createContext({
     routes,
     lang: "pt",
-    pilots: [{ name: "ana", companyMinutes: 130383 }, { name: "bia", companyMinutes: 218 }],
+    pilots: [{ name: "ana", companyMinutes: 130383 }, { name: "bia", companyMinutes: 218 }, { name: "dani", companyMinutes: 218 }],
     flightLog: [flight("ana", "2026-11-03", routes[0], { minutes: 599 }),
-      flight("ana", "2026-11-04", routes[1], { minutes: 65 })],
-    flightsSince: "2026-11-02",
+      flight("ana", "2026-11-04", routes[1], { minutes: 65, paid: false }),
+      flight("bia", "2026-11-05", routes[0], { minutes: 60 }), flight("bia", "2026-11-28", routes[1], { minutes: 5 }),
+      flight("caio", "2026-11-28", routes[0], { minutes: 65 }), flight("dani", "2026-11-28", routes[0], { minutes: 0 }),
+      flight("dani", "2026-11-29", routes[1], { minutes: "250" }), flight("dani", "2026-11-30", routes[0], { minutes: 125 })],
     T: (pt, en) => context.lang === "pt" ? pt : en,
     number: new Intl.NumberFormat("pt-BR"),
     VortexActivity: { today: () => "2026-11-29" },
@@ -65,19 +67,40 @@ test("ranking exportado separa o total do PilOps das horas nos mesmos voos lidos
     siteUrl: "https://vortexairways.github.io/vortex-planejador/",
   });
   vm.runInContext(pilotStats + rankingImage +
-    "\nthis.rows = pilotStats(); this.rankingShown = { rows, sortTitle: 'Total na Vortex (PilOps)' };", context);
+    "\nthis.rows = hoursRankingRows(VortexActivity.today()); this.rankingShown = { rows, sortTitle: 'Pontos' };", context);
+  assert.deepEqual(Array.from(context.rows, row => [row.name, row.position, row.points, row.flights]),
+    [["bia", 1, 65, 2], ["ana", 2, 65, 1], ["caio", 3, 65, 1], ["dani", 4, 0, 0]]);
+  assert.equal(context.rows.find(row => row.name === "ana").last, "2026-11-04");
+  assert.deepEqual(community.hoursRankingFlights([flight("ana", "2026-11-31", routes[0])], "2026-12-01"), []);
   await context.rankingImage();
   const exported = context.exported;
   assert.deepEqual(Array.from(exported.columns.slice(2, 5), column => column.title),
-    ["Total na Vortex (PilOps)", "Voos lidos*", "Horas nesses voos*"]);
-  assert.deepEqual(Array.from(exported.rows[0].cells.slice(2)), ["2173h03", "2", "11h04", "2"]);
-  assert.deepEqual(Array.from(exported.rows[1].cells.slice(2)), ["3h38", "0", "0h00", "—"]);
-  assert.match(exported.footer, /Histórico parcial · voos lidos desde 02\/11\/2026/);
-  context.flightsSince = null;
+    ["Pontos", "Horas no ranking", "Voos pontuados"]);
+  assert.deepEqual(Array.from(exported.rows[0].cells.slice(2)), ["65", "1h05", "2", "2"]);
+  assert.deepEqual(Array.from(exported.rows[1].cells.slice(2)), ["65", "1h05", "1", "1"]);
+  assert.deepEqual(Array.from(exported.rows[3].cells.slice(2)), ["0", "0h00", "0", "—"]);
+  assert.match(exported.footer, /Desde 04\/11\/2026 · 1 minuto = 1 ponto · Histórico parcial/);
   context.lang = "en";
   await context.rankingImage();
-  assert.match(context.exported.footer, /Partial history$/);
-  assert.doesNotMatch(context.exported.footer, /29/);
+  assert.match(context.exported.footer, /Since 4 Nov 2026 · 1 minute = 1 point · Partial history/);
+});
+
+test("diário do piloto mostra o crédito de cada voo e zero antes da primeira publicação", () => {
+  const page = source("planner.js");
+  const log = page.slice(page.indexOf("function renderPilotLog("), page.indexOf("// Rota do dia (ideia 29)"));
+  const node = (_tag, _class, text) => ({ text, children: [], append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; } });
+  const list = node(), tools = node();
+  const context = vm.createContext({ T: pt => pt, document: { querySelector: id => id === "#pilot-flights" ? list : tools },
+    element: node, readScale: () => null, VortexScale: { familyStats: () => [] }, pilotLog: { family: "", airport: "" },
+    dayText: value => value, hoursText: minutes => minutes + " min", pointsText: points => points + " pts",
+    plural: (count, _one, many) => count + " " + many });
+  vm.runInContext(log, context);
+  const flights = [flight("ana", "2026-11-04", routes[0], { minutes: 90 }), flight("ana", "2026-11-03", routes[0], { minutes: 125 })];
+  context.renderPilotLog(flights, new Set(community.hoursRankingFlights(flights, "2026-11-29")));
+  assert.match(tools.children[0].text, /2 voos · 90 pts no ranking/);
+  assert.match(list.children[0].children[1].text, /90 min · \+90 pts$/);
+  assert.match(list.children[1].children[1].text, /125 min · 0 pts · fora da pontuação$/);
 });
 
 test("selos: primeiro voo, explorador, desbravador com empate no dia e só rotas cadastradas", () => {

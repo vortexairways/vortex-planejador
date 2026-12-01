@@ -45,7 +45,7 @@
   <script defer src="./aeroportos-rede.js?v=1"></script>
   <script defer src="./aeronaves.js?v=3"></script>
   <script defer src="./operacao.js?v=9"></script>
-  <script defer src="./comunidade.js?v=3"></script>
+  <script defer src="./comunidade.js?v=4"></script>
   <script defer src="./atividade.js?v=4"></script>
   <script defer src="./movimentacoes.js?v=3"></script>
   <script defer src="./tempos.js?v=3"></script>
@@ -56,7 +56,7 @@
   <script defer src="./frota-mapa.js?v=7"></script>
   <script defer src="./reservas.js?v=3"></script>
   <script defer src="./escala.js?v=2"></script>
-  <script defer src="./planner.js?v=51"></script>
+  <script defer src="./planner.js?v=52"></script>
 </head>
 <body>
   <header class="top">
@@ -434,6 +434,19 @@
         <p id="activity-note" class="meta"></p>
       </div>
       <p id="ranking-note" class="detail pad"></p>
+      <div class="pad">
+        <details class="explain">
+          <summary data-en="How scoring works">Como funciona a pontuação</summary>
+          <div class="explain-body">
+            <ul class="steps">
+              <li data-en="The date in the PilOps history determines eligibility. Flights on the start date count.">Vale a data no histórico do PilOps. Voos na data de início já pontuam.</li>
+              <li data-en="Each minute of a completed flight recorded in the history earns one point. For example, 1 h 30 min earns 90 points.">Cada minuto de voo concluído no histórico vale 1 ponto. Um voo de 1h30 rende 90 pontos.</li>
+              <li data-en="Paid flights and ferry flights earn points at the same rate.">Voos pagos e traslados pontuam pela mesma regra.</li>
+              <li data-en="Ties are broken by the number of scored flights, then alphabetically by pilot name.">No empate, fica à frente quem tem mais voos pontuados. Se o empate continuar, vale a ordem alfabética.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
       <p id="ranks-legend" class="meta pad ranks-legend"></p>
       <p id="ranking-order" class="meta pad ranking-order"></p>
       <div class="pad ranking-actions">
