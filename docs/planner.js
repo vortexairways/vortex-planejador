@@ -781,19 +781,32 @@ const durationText = minutes => {
   return Math.floor(total / 60) + " h " + String(total % 60).padStart(2, "0") + " min";
 };
 const brasiliaClock = stamp => new Intl.DateTimeFormat(locale(), { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(stamp);
+const liveArrivalText = (arrival, read) => {
+  const day = new Intl.DateTimeFormat(locale(), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Sao_Paulo" });
+  const arrivalDay = day.format(arrival);
+  if (arrivalDay === day.format(read)) return "≈ " + brasiliaClock(arrival);
+  const date = new Intl.DateTimeFormat(locale(), { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" }).format(arrival);
+  return "≈ " + date + " · " + brasiliaClock(arrival);
+};
 const liveMember = flight => flight.pilot ? pilots.find(pilot => pilot.name.toLowerCase() === flight.pilot.toLowerCase()) || null : null;
 
 function liveFacts(flight) {
   const air = flight.state === "IN_FLIGHT";
   const progress = VortexFleetMap.progress(flight, airports);
-  const move = flight.motion || liveMotion.get(flight.id) || null;
-  const rate = air ? move?.rate ?? null : null;
-  // Velocidade sobre o solo: a do PilOps quando ele manda; senão, a medida entre as leituras.
-  const ground = air ? flight.groundSpeed ?? move?.ground ?? null : null;
-  const phase = VortexFleetMap.phase(flight, rate, progress?.remaining ?? null);
   const read = Date.parse(liveState.at);
-  // A chegada sai da velocidade sobre o solo (medida ou do PilOps); a do ar erraria por muito em altitude.
-  const arrival = air && progress && ground ? VortexFleetMap.eta(progress.remaining, ground, Number.isFinite(read) ? read : Date.now()) : null;
+  const fresh = at => Number.isFinite(at) && read - at >= -30000 && read - at <= 180000;
+  const trackMotion = fresh(flight.telemetryAt) ? flight.motion : null;
+  const polledMotion = liveMotion.get(flight.id);
+  const recentPoll = fresh(polledMotion?.at) ? polledMotion : null;
+  const rate = air ? trackMotion?.rate ?? recentPoll?.rate ?? null : null;
+  const ground = air ? VortexFleetMap.validGroundSpeed(flight.groundSpeed, trackMotion?.ground, recentPoll?.ground) : null;
+  const phase = VortexFleetMap.phase(flight, rate, progress?.remaining ?? null);
+  let arrival = null;
+  if (air && flight.placed && progress && Number.isFinite(read)) {
+    const { total, remaining } = progress;
+    const { minutes } = blockEstimate(total, { model: flight.aircraft }, flight.origin, flight.destination);
+    arrival = VortexFleetMap.eta(remaining, ground, read, { total, minutes, phase });
+  }
   // Última leitura válida da trilha com mais de 3 min (revisão do Codex, 30/11): a altitude vem com a idade dela.
   const age = air && Number.isFinite(flight.telemetryAt) && Number.isFinite(read) ? (read - flight.telemetryAt) / 60000 : null;
   const old = age !== null && age > 3 ? T(" · leitura de há " + Math.round(age) + " min", " · read " + Math.round(age) + " min ago") : "";
@@ -807,7 +820,7 @@ function liveFacts(flight) {
     // Tempo de voo: o do PilOps; sem ele (ou zerado), desde a decolagem lida na trilha.
     time: flight.minutes ? durationText(flight.minutes) : air && flight.takeoff && Number.isFinite(read) && read > flight.takeoff
       ? durationText((read - flight.takeoff) / 60000) : "",
-    arrival: arrival ? "≈ " + brasiliaClock(arrival) : "",
+    arrival: arrival !== null ? liveArrivalText(arrival, read) : "",
     waiting: air && progress && progress.remaining > 0 && !arrival,
     load: [flight.pax ? number.format(flight.pax) + " pax" : "", flight.cargo ? number.format(Math.round(flight.cargo)) + " lbs" : ""].filter(Boolean).join(" · "),
   };
@@ -1121,7 +1134,7 @@ const fleetLive = {
       liveSamples.set(flight.id, list);
       if (list.at(-1) !== sample) continue;
       const measured = VortexFleetMap.trend(list, sample);
-      if (measured) liveMotion.set(flight.id, measured);
+      if (measured) liveMotion.set(flight.id, { ...measured, at: read });
       else if (list.length < 2) liveMotion.delete(flight.id);
     }
     for (const id of [...liveSamples.keys()]) if (!current.has(id)) { liveSamples.delete(id); liveMotion.delete(id); }

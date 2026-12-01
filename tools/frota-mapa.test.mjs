@@ -238,6 +238,40 @@ test("painel do voo: chegada estimada pela velocidade sobre o solo", () => {
   assert.equal(fleetMap.eta(100, 40, 0), null);
   assert.equal(fleetMap.eta(null, 450, 0), null);
   assert.equal(fleetMap.eta(0, 300, 5), 5);
+  assert.equal(fleetMap.eta(4053, 5900, 0), null);
+  assert.equal(fleetMap.validGroundSpeed(5900, 0, 475), 475);
+});
+
+test("chegada de um 787 no início de KRDU → SBGL usa a referência da rota", () => {
+  const read = Date.parse("2026-12-01T12:38:00Z");
+  const leg = { total: 4061, minutes: 530 };
+  const byRoute = read + 4053 / 4061 * 530 * 60000;
+  for (const speed of [164, 245, 5900, null]) {
+    assert.ok(Math.abs(fleetMap.eta(4053, speed, read, { ...leg, phase: "subida" }) - byRoute) < 1);
+  }
+  assert.equal(fleetMap.eta(2000, 500, read, { ...leg, phase: "cruzeiro" }), read + 4 * 3600000);
+  assert.ok(Math.abs(fleetMap.eta(4053, 164, read, { ...leg, phase: "cruzeiro" }) - byRoute) < 1);
+  assert.equal(fleetMap.eta(100, 200, read, { ...leg, phase: "aproximacao" }), read + 30 * 60000);
+});
+
+test("painel do voo: horário de Brasília inclui o dia se a chegada for após a meia-noite", () => {
+  const planner = readFileSync(new URL("../docs/planner.js", import.meta.url), "utf8");
+  const panel = planner.slice(planner.indexOf("const livePhaseText"), planner.indexOf("// \"Próxima perna prevista:"));
+  const liveState = { at: "2026-12-01T12:38:00Z" };
+  const { liveFacts, liveArrivalText } = vm.runInNewContext(panel + "\n({ liveFacts, liveArrivalText });", {
+    T: pt => pt, locale: () => "pt-BR", VortexFleetMap: fleetMap, airports, liveState, liveMotion: new Map(),
+    blockEstimate: () => ({ minutes: 530 }), flightLevel: altitude => altitude, number: new Intl.NumberFormat("pt-BR"),
+  });
+  const flight = { id: "f1", aircraft: "Boeing 787-10 Dreamliner", origin: "KRDU", destination: "SBGL",
+    lat: 35.77, lon: -78.77, placed: true, state: "IN_FLIGHT", altitude: 3500, heading: 173, speed: 245,
+    motion: { ground: 164, rate: 1000 }, telemetryAt: Date.parse(liveState.at) };
+  const facts = liveFacts(flight);
+  assert.match(facts.arrival, /^≈ 18:2[67]$/);
+  assert.equal(facts.speed, "245 kts");
+  assert.equal(liveFacts({ ...flight, telemetryAt: flight.telemetryAt - 181000 }).phase, "voo");
+  assert.equal(liveFacts({ ...flight, placed: false }).arrival, "");
+  liveState.at = "2026-12-02T02:50:00Z";
+  assert.equal(liveArrivalText(Date.parse("2026-12-02T03:15:00Z"), Date.parse(liveState.at)), "≈ 02/12 · 00:15");
 });
 
 test("escala manda no destino ao vivo, não o PilOps (30/11)", () => {

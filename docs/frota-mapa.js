@@ -263,10 +263,18 @@ const VortexFleetMap = (() => {
     return (finite(flight.altitude) ?? 0) >= 10000 ? "cruzeiro" : "nivelado";
   }
 
-  // Chegada estimada (em ms): o que falta na velocidade sobre o solo, acima de 60 nós. Sem as duas, null.
-  function eta(remaining, speed, now) {
-    if (!Number.isFinite(remaining) || remaining < 0 || !Number.isFinite(speed) || speed <= 60 || !Number.isFinite(now)) return null;
-    return now + remaining / speed * 3600000;
+  const validGroundSpeed = (...speeds) => speeds.find(speed => Number.isFinite(speed) && speed > 60 && speed < 800) ?? null;
+
+  // Até a aproximação, a chegada parte do tempo esperado para a rota e o modelo. Em cruzeiro, a velocidade
+  // recente sobre o solo ajusta a previsão quando é compatível com essa referência.
+  function eta(remaining, speed, now, { total, minutes, phase } = {}) {
+    if (!Number.isFinite(remaining) || remaining < 0 || !Number.isFinite(now)) return null;
+    const reference = total > 0 && minutes > 0 ? validGroundSpeed(total / minutes * 60) : null;
+    const ground = validGroundSpeed(speed);
+    const compatible = reference !== null && ground >= reference * 0.65 && ground <= reference * 1.5;
+    const useGround = ground !== null && (reference === null || remaining <= 120 || phase === "cruzeiro" && compatible);
+    const knots = useGround ? ground : reference;
+    return knots === null ? null : now + remaining / knots * 3600000;
   }
 
   // A escala manda, não o PilOps (30/11): num voo com paradas o PilOps informa o destino final (LEMD → OTHH) enquanto a
@@ -352,5 +360,5 @@ const VortexFleetMap = (() => {
   }
 
   return { groups, pairs, flights, follow, track, altitudeRuns, altitudeColor, bounds, greatCircle, miles, inUse, progress, motion,
-    remember, trend, phase, eta };
+    remember, trend, phase, validGroundSpeed, eta };
 })();
