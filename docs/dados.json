@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-01T10:53:38.875Z",
+ "capturedAt": "2026-12-01T11:06:43.105Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -98,7 +98,7 @@
    "model": "Douglas MD-11",
    "airport": "LEMD",
    "base": "SBGL",
-   "status": "Sem alerta no cartão"
+   "status": "EM USO"
   },
   {
    "prefix": "NE2XUQ",
@@ -134,16 +134,6 @@
    "code": "VTX0000"
   },
   {
-   "origin": "RJTT",
-   "destination": "EFHK",
-   "code": "VTX0002"
-  },
-  {
-   "origin": "LEMD",
-   "destination": "OTHH",
-   "code": "VTX0001"
-  },
-  {
    "origin": "OTHH",
    "destination": "LEMD",
    "code": "VTX0092"
@@ -169,19 +159,9 @@
    "code": "VTX0000"
   },
   {
-   "origin": "LPPT",
-   "destination": "LPMT",
-   "code": "VTX0005"
-  },
-  {
    "origin": "SBKP",
    "destination": "KRDU",
    "code": "VTX3333"
-  },
-  {
-   "origin": "SBEG",
-   "destination": "SBRF",
-   "code": "VTX0093"
   },
   {
    "origin": "UUWW",
@@ -202,11 +182,6 @@
    "origin": "HLLM",
    "destination": "GCTS",
    "code": "VTX0000"
-  },
-  {
-   "origin": "KMKE",
-   "destination": "SBSP",
-   "code": "VTX2222"
   },
   {
    "origin": "LEMD",
@@ -230,6 +205,11 @@
   },
   {
    "origin": "LEMD",
+   "destination": "OTHH",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "LEMD",
    "destination": "KRDU",
    "code": "VTX0001"
   },
@@ -237,6 +217,11 @@
    "origin": "GCTS",
    "destination": "CYYT",
    "code": "VTX2222"
+  },
+  {
+   "origin": "RJTT",
+   "destination": "EFHK",
+   "code": "VTX0002"
   },
   {
    "origin": "SBGL",
@@ -249,19 +234,9 @@
    "code": "VTX0002"
   },
   {
-   "origin": "LEMD",
-   "destination": "EFHK",
-   "code": "VTX0090"
-  },
-  {
    "origin": "SABE",
    "destination": "SBCT",
    "code": "VTX0082"
-  },
-  {
-   "origin": "OMDM",
-   "destination": "RJTT",
-   "code": "VTX5555"
   },
   {
    "origin": "HLLM",
@@ -279,29 +254,14 @@
    "code": "VTX0001"
   },
   {
-   "origin": "SBMA",
-   "destination": "SBRF",
-   "code": "VTX0003"
-  },
-  {
-   "origin": "RJTT",
-   "destination": "OMDM",
-   "code": "VTX4444"
-  },
-  {
-   "origin": "CYYT",
-   "destination": "KMKE",
-   "code": "VTX2222"
-  },
-  {
    "origin": "SBCP",
    "destination": "OMDM",
    "code": "VTX3331"
   },
   {
-   "origin": "SBSP",
-   "destination": "EFHK",
-   "code": "VTX0001"
+   "origin": "LPPT",
+   "destination": "LPMT",
+   "code": "VTX0005"
   },
   {
    "origin": "OTHH",
@@ -309,9 +269,9 @@
    "code": "VTX0007"
   },
   {
-   "origin": "LTAI",
-   "destination": "OTHH",
-   "code": "VTX5555"
+   "origin": "SBSP",
+   "destination": "EFHK",
+   "code": "VTX0001"
   },
   {
    "origin": "SBSP",
@@ -319,19 +279,14 @@
    "code": "VTX2222"
   },
   {
-   "origin": "LPMT",
-   "destination": "LPPT",
-   "code": "VTX0006"
-  },
-  {
    "origin": "SUMU",
    "destination": "SBCG",
    "code": "VTX0099"
   },
   {
-   "origin": "EFHK",
-   "destination": "SBSP",
-   "code": "VTX0002"
+   "origin": "CYYT",
+   "destination": "KMKE",
+   "code": "VTX2222"
   },
   {
    "origin": "UUWW",
@@ -339,9 +294,49 @@
    "code": "VTX0000"
   },
   {
+   "origin": "LPMT",
+   "destination": "LPPT",
+   "code": "VTX0006"
+  },
+  {
+   "origin": "SBEG",
+   "destination": "SBRF",
+   "code": "VTX0093"
+  },
+  {
+   "origin": "LTAI",
+   "destination": "OTHH",
+   "code": "VTX5555"
+  },
+  {
+   "origin": "SBMA",
+   "destination": "SBRF",
+   "code": "VTX0003"
+  },
+  {
    "origin": "SBCT",
    "destination": "SBCF",
    "code": "VTX0087"
+  },
+  {
+   "origin": "KMKE",
+   "destination": "SBSP",
+   "code": "VTX2222"
+  },
+  {
+   "origin": "EFHK",
+   "destination": "SBSP",
+   "code": "VTX0002"
+  },
+  {
+   "origin": "RJTT",
+   "destination": "OMDM",
+   "code": "VTX4444"
+  },
+  {
+   "origin": "OMDM",
+   "destination": "RJTT",
+   "code": "VTX5555"
   },
   {
    "origin": "OMDM",
@@ -357,6 +352,11 @@
    "origin": "SBKP",
    "destination": "SBGL",
    "code": "VTX0006"
+  },
+  {
+   "origin": "LEMD",
+   "destination": "EFHK",
+   "code": "VTX0090"
   }
  ],
  "hubs": [
@@ -493,7 +493,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-12-01T10:53:38.875Z",
+ "pilotsCapturedAt": "2026-12-01T11:06:43.105Z",
  "flights": [
   {
    "pilot": "astronauta",
