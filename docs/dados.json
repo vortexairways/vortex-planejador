@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-01T15:06:31.188Z",
+ "capturedAt": "2026-12-01T15:14:05.752Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -77,7 +77,7 @@
    "model": "Airbus A330",
    "airport": "LEMD",
    "base": "SBGL",
-   "status": "Sem alerta no cartão"
+   "status": "EM USO"
   },
   {
    "prefix": "NTXJ5N",
@@ -137,6 +137,11 @@
    "origin": "OTHH",
    "destination": "LEMD",
    "code": "VTX0092"
+  },
+  {
+   "origin": "SBRF",
+   "destination": "SBGL",
+   "code": "VTX0001"
   },
   {
    "origin": "ENTC",
@@ -199,11 +204,6 @@
    "code": "VTX0009"
   },
   {
-   "origin": "EFHK",
-   "destination": "OTHH",
-   "code": "VTX0091"
-  },
-  {
    "origin": "UUWW",
    "destination": "GCTS",
    "code": "VTX0000"
@@ -215,11 +215,6 @@
   },
   {
    "origin": "LEMD",
-   "destination": "OTHH",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "LEMD",
    "destination": "KRDU",
    "code": "VTX0001"
   },
@@ -234,14 +229,34 @@
    "code": "VTX0002"
   },
   {
+   "origin": "KMKE",
+   "destination": "SBSP",
+   "code": "VTX2222"
+  },
+  {
    "origin": "SUMU",
    "destination": "SBCG",
    "code": "VTX0099"
   },
   {
+   "origin": "SBSP",
+   "destination": "LTAI",
+   "code": "VTX2222"
+  },
+  {
    "origin": "UUWW",
    "destination": "HLLM",
    "code": "VTX0000"
+  },
+  {
+   "origin": "SBMA",
+   "destination": "SBRF",
+   "code": "VTX0003"
+  },
+  {
+   "origin": "SABE",
+   "destination": "SBCT",
+   "code": "VTX0082"
   },
   {
    "origin": "LTAI",
@@ -254,9 +269,29 @@
    "code": "VTX0001"
   },
   {
+   "origin": "OMDM",
+   "destination": "RJTT",
+   "code": "VTX5555"
+  },
+  {
    "origin": "CYYT",
    "destination": "KMKE",
    "code": "VTX2222"
+  },
+  {
+   "origin": "SBEG",
+   "destination": "SBRF",
+   "code": "VTX0093"
+  },
+  {
+   "origin": "EFHK",
+   "destination": "SBSP",
+   "code": "VTX0002"
+  },
+  {
+   "origin": "LPPT",
+   "destination": "LPMT",
+   "code": "VTX0005"
   },
   {
    "origin": "RJTT",
@@ -269,44 +304,9 @@
    "code": "VTX0001"
   },
   {
-   "origin": "SBSP",
-   "destination": "LTAI",
-   "code": "VTX2222"
-  },
-  {
-   "origin": "LPPT",
-   "destination": "LPMT",
-   "code": "VTX0005"
-  },
-  {
-   "origin": "OMDM",
+   "origin": "OTHH",
    "destination": "RJTT",
-   "code": "VTX5555"
-  },
-  {
-   "origin": "EFHK",
-   "destination": "SBSP",
-   "code": "VTX0002"
-  },
-  {
-   "origin": "SBEG",
-   "destination": "SBRF",
-   "code": "VTX0093"
-  },
-  {
-   "origin": "KMKE",
-   "destination": "SBSP",
-   "code": "VTX2222"
-  },
-  {
-   "origin": "SBCG",
-   "destination": "SBMA",
-   "code": "VTX0099"
-  },
-  {
-   "origin": "SBMA",
-   "destination": "SBRF",
-   "code": "VTX0003"
+   "code": "VTX0007"
   },
   {
    "origin": "SBCT",
@@ -314,9 +314,14 @@
    "code": "VTX0087"
   },
   {
-   "origin": "SABE",
-   "destination": "SBCT",
-   "code": "VTX0082"
+   "origin": "LTAI",
+   "destination": "OTHH",
+   "code": "VTX5555"
+  },
+  {
+   "origin": "SBCG",
+   "destination": "SBMA",
+   "code": "VTX0099"
   },
   {
    "origin": "OMDM",
@@ -324,29 +329,24 @@
    "code": "VTX4444"
   },
   {
-   "origin": "OTHH",
-   "destination": "RJTT",
-   "code": "VTX0007"
-  },
-  {
-   "origin": "SBRF",
-   "destination": "SBGL",
-   "code": "VTX0001"
-  },
-  {
    "origin": "SBCP",
    "destination": "OMDM",
    "code": "VTX3331"
   },
   {
-   "origin": "LTAI",
-   "destination": "OTHH",
-   "code": "VTX5555"
-  },
-  {
    "origin": "LEMD",
    "destination": "EFHK",
    "code": "VTX0090"
+  },
+  {
+   "origin": "EFHK",
+   "destination": "OTHH",
+   "code": "VTX0091"
+  },
+  {
+   "origin": "LEMD",
+   "destination": "OTHH",
+   "code": "VTX0001"
   },
   {
    "origin": "KRDU",
@@ -493,7 +493,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-12-01T15:06:31.188Z",
+ "pilotsCapturedAt": "2026-12-01T15:14:05.752Z",
  "flights": [
   {
    "pilot": "astronauta",
