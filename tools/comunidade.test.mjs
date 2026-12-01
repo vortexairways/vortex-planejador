@@ -46,6 +46,40 @@ test("patentes seguem as faixas de horas na Vortex", () => {
   assert.equal(community.rankOf(null), null);
 });
 
+test("ranking exportado separa o total do PilOps das horas nos mesmos voos lidos", async () => {
+  const page = source("planner.js");
+  const pilotStats = page.slice(page.indexOf("const hoursText = "), page.indexOf("function renderRanking("));
+  const rankingImage = page.slice(page.indexOf("async function rankingImage("), page.indexOf("async function weeklyImage("));
+  const context = vm.createContext({
+    routes,
+    lang: "pt",
+    pilots: [{ name: "ana", companyMinutes: 130383 }, { name: "bia", companyMinutes: 218 }],
+    flightLog: [flight("ana", "2026-11-03", routes[0], { minutes: 599 }),
+      flight("ana", "2026-11-04", routes[1], { minutes: 65 })],
+    flightsSince: "2026-11-02",
+    T: (pt, en) => context.lang === "pt" ? pt : en,
+    number: new Intl.NumberFormat("pt-BR"),
+    VortexActivity: { today: () => "2026-11-29" },
+    VortexCommunity: community,
+    tableImage: async data => { context.exported = data; },
+    siteUrl: "https://vortexairways.github.io/vortex-planejador/",
+  });
+  vm.runInContext(pilotStats + rankingImage +
+    "\nthis.rows = pilotStats(); this.rankingShown = { rows, sortTitle: 'Total na Vortex (PilOps)' };", context);
+  await context.rankingImage();
+  const exported = context.exported;
+  assert.deepEqual(Array.from(exported.columns.slice(2, 5), column => column.title),
+    ["Total na Vortex (PilOps)", "Voos lidos*", "Horas nesses voos*"]);
+  assert.deepEqual(Array.from(exported.rows[0].cells.slice(2)), ["2173h03", "2", "11h04", "2"]);
+  assert.deepEqual(Array.from(exported.rows[1].cells.slice(2)), ["3h38", "0", "0h00", "—"]);
+  assert.match(exported.footer, /Histórico parcial · voos lidos desde 02\/11\/2026/);
+  context.flightsSince = null;
+  context.lang = "en";
+  await context.rankingImage();
+  assert.match(context.exported.footer, /Partial history$/);
+  assert.doesNotMatch(context.exported.footer, /29/);
+});
+
 test("selos: primeiro voo, explorador, desbravador com empate no dia e só rotas cadastradas", () => {
   const flights = [
     flight("ana", "2026-11-03", routes[0]), flight("bia", "2026-11-03", routes[0]),

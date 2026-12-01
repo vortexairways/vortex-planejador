@@ -2636,9 +2636,9 @@ function pilotStats() {
 const rankingColumns = () => [
   ["name", T("Piloto", "Pilot")],
   ["cycleFlights", T("Voos na janela de 30 dias*", "Flights in the 30-day window*")],
-  ["companyMinutes", T("Horas na Vortex (total)", "Hours at Vortex (total)")],
+  ["companyMinutes", T("Total na Vortex (PilOps)", "Vortex total (PilOps)")],
   ["flights", T("Voos lidos*", "Flights read*")],
-  ["minutes", T("Horas nos voos lidos*", "Hours in flights read*")],
+  ["minutes", T("Horas nesses voos*", "Hours in these flights*")],
   ["nm", T("Distância*", "Distance*")],
   ["vtxCount", T("Rotas VTX*", "VTX routes*")],
   ["last", T("Último voo*", "Last flight*")],
@@ -2692,7 +2692,7 @@ function renderRanking() {
     tr.append(name, activityCell,
       element("td", "", row.companyMinutes === null ? "—" : hoursText(row.companyMinutes)),
       element("td", "", number.format(row.flights)),
-      element("td", "", row.flights ? hoursText(row.minutes) : "—"),
+      element("td", "", hoursText(row.minutes)),
       element("td", "", row.flights ? nm(row.nm) : "—"),
       element("td", "", row.flights ? String(row.vtxCount) : "—"),
       element("td", "", dayText(row.last)));
@@ -2715,16 +2715,14 @@ function renderRanking() {
   tbody.append(...body);
   table.replaceChildren(thead, tbody);
 
-  document.querySelector("#ranking-note").textContent = T((pilots.length ? pilots.length + " pilotos no painel do PilOps. " : "") +
-    "\"Horas na Vortex (total)\" vem do PilOps e soma tudo desde a entrada do piloto na companhia. " +
-    "* As colunas com asterisco contam só os voos que o planejador já leu " +
-    (flightsSince ? "desde " + dayText(flightsSince) : "nas sincronizações") + " (" + flightLog.length + " voos), " +
-    "por isso são bem menores: o PilOps mostra só os 10 voos mais recentes, e elas crescem a cada sincronização.",
-    (pilots.length ? pilots.length + " pilots on the PilOps roster. " : "") +
-    "\"Hours at Vortex (total)\" comes from PilOps and adds up everything since the pilot joined the company. " +
-    "* Columns with an asterisk only count the flights the planner has already read " +
-    (flightsSince ? "since " + dayText(flightsSince) : "in the syncs") + " (" + flightLog.length + " flights), " +
-    "so they are much smaller: PilOps only shows the 10 most recent flights, and these columns grow with every sync.");
+  const readPeriod = flightsSince ? T("desde ", "since ") + dayText(flightsSince) : T("nas sincronizações", "during syncs");
+  document.querySelector("#ranking-note").textContent =
+    T("O total na Vortex é o acumulado na companhia informado pelo PilOps. ",
+      "The Vortex total is the lifetime company total reported by PilOps. ") +
+    T("* Voos lidos e Horas nesses voos usam os mesmos registros coletados ",
+      "* Flights read and Hours in these flights use the same records collected ") + readPeriod +
+    T(". A coleta é parcial. A janela de 30 dias usa apenas os registros que caem nela.",
+      ". The collected history is partial. The 30-day window only uses records from that window.");
   const pilotsStamp = pilotsCapturedAt && Number.isFinite(Date.parse(pilotsCapturedAt))
     ? new Intl.DateTimeFormat(locale(), { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(new Date(pilotsCapturedAt))
     : null;
@@ -4775,7 +4773,7 @@ async function tableImage({ eyebrow, title, subtitle, columns, rows, footer, fil
   ctx.fillText(title, 184, 136);
   ctx.fillStyle = "#c7d5ea";
   ctx.font = font(500, 22);
-  ctx.fillText(subtitle, 184, 172);
+  ctx.fillText(subtitle, 184, 172, 952);
   // Cabeçalho da tabela.
   let x = 64;
   const starts = columns.map(column => { const start = x; x += column.width; return start; });
@@ -4783,7 +4781,8 @@ async function tableImage({ eyebrow, title, subtitle, columns, rows, footer, fil
   ctx.fillStyle = "#fbbf24";
   columns.forEach((column, index) => {
     ctx.textAlign = column.align === "right" ? "right" : "left";
-    ctx.fillText(column.title.toUpperCase(), column.align === "right" ? starts[index] + column.width - 12 : starts[index], top + 20);
+    ctx.fillText(column.title.toUpperCase(), column.align === "right" ? starts[index] + column.width - 12 : starts[index],
+      top + 20, column.width - 20);
   });
   rows.forEach((row, rowIndex) => {
     const y = top + 52 + rowIndex * rowHeight;
@@ -4794,20 +4793,24 @@ async function tableImage({ eyebrow, title, subtitle, columns, rows, footer, fil
       ctx.fillStyle = index === 0 ? (rowIndex < 3 ? "#fbbf24" : "#8fb3e8") : index === 1 ? "#ffffff" : "#dce7f7";
       ctx.font = font(index <= 1 ? 700 : 500, index === 1 ? 24 : 22);
       const left = column.align === "right" ? starts[index] + column.width - 12 : starts[index];
-      ctx.fillText(String(cell), left, y);
       if (index === 1 && row.tag) {
-        const width = ctx.measureText(String(cell)).width;
+        const nameFont = ctx.font;
+        ctx.font = font(600, 16);
+        const tagWidth = Math.min(ctx.measureText(row.tag).width, (column.width - 26) / 2);
+        ctx.font = nameFont;
+        const nameWidth = Math.min(ctx.measureText(String(cell)).width, column.width - 26 - tagWidth);
+        ctx.fillText(String(cell), left, y, nameWidth);
         ctx.font = font(600, 16);
         ctx.fillStyle = "#fbbf24";
         ctx.textAlign = "left";
-        ctx.fillText(row.tag, left + width + 14, y - 2);
-      }
+        ctx.fillText(row.tag, left + nameWidth + 14, y - 2, tagWidth);
+      } else ctx.fillText(String(cell), left, y, column.width - 20);
     });
   });
   ctx.textAlign = "left";
   ctx.fillStyle = "#6f86a8";
   ctx.font = font(500, 20);
-  ctx.fillText(footer, 64, canvas.height - 40);
+  ctx.fillText(footer, 64, canvas.height - 40, 1072);
   await saveCanvas(canvas, fileName);
 }
 async function rankingImage() {
@@ -4815,14 +4818,18 @@ async function rankingImage() {
   if (!shown?.rows.length) throw new Error("vazio");
   const rows = shown.rows.slice(0, 15).map((row, index) => ({
     cells: [index + 1 + "º", "@" + row.name, row.companyMinutes === null ? "—" : hoursText(row.companyMinutes), number.format(row.flights),
-      row.flights ? String(row.vtxCount) : "—"],
+      hoursText(row.minutes), row.flights ? String(row.vtxCount) : "—"],
     tag: VortexCommunity.rankOf(row.companyMinutes)?.[lang === "en" ? "en" : "pt"] ?? "" }));
   const today = VortexActivity.today();
   await tableImage({ eyebrow: T("RANKING DOS PILOTOS", "PILOT RANKING"), title: T("Ranking da Vortex", "Vortex ranking"),
     subtitle: dayText(today) + " · " + T("ordem: ", "order: ") + shown.sortTitle + (shown.rows.length > 15 ? T(" · 15 primeiros", " · top 15") : ""),
-    columns: [{ title: "#", width: 70 }, { title: T("Piloto", "Pilot"), width: 560 }, { title: T("Horas na Vortex", "Hours at Vortex"), width: 200, align: "right" },
-      { title: T("Voos lidos", "Flights read"), width: 160, align: "right" }, { title: T("Rotas VTX", "VTX routes"), width: 82 + 30, align: "right" }],
-    rows, footer: siteUrl.replace("https://", "") + T(" · voos lidos desde ", " · flights read since ") + dayText(flightsSince || today),
+    columns: [{ title: "#", width: 48 }, { title: T("Piloto", "Pilot"), width: 314 },
+      { title: T("Total na Vortex (PilOps)", "Vortex total (PilOps)"), width: 246, align: "right" },
+      { title: T("Voos lidos*", "Flights read*"), width: 145, align: "right" },
+      { title: T("Horas nesses voos*", "Hours read*"), width: 193, align: "right" },
+      { title: T("Rotas VTX", "VTX routes"), width: 126, align: "right" }],
+    rows, footer: siteUrl.replace("https://", "") + T(" · * Histórico parcial", " · * Partial history") +
+      (flightsSince ? T(" · voos lidos desde ", " · flights read since ") + dayText(flightsSince) : ""),
     fileName: "vortex-ranking-" + today + ".png" });
 }
 async function weeklyImage(period = null) {
