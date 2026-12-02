@@ -2208,10 +2208,8 @@ function renderLoadFleet() {
   box.hidden = !route || !fleet.length;
   if (box.hidden) return;
   box.append(element("h3", "", T("Toda a frota em ", "Whole fleet on ") + loadPair(route)),
-    element("p", "meta", full ? full.fleetIntro() : T("Aeronaves na origem primeiro. Tempo: mediana dos voos da Vortex (ou catálogo). Combustível previsto: consumo de referência do modelo × tempo, + 15 min de táxi e subida e " +
-      VortexFuel.reserveMinutes + " min de folga (calibrado pelo SimBrief); o histórico da Vortex só entra quando gastou mais. Para projetar o lucro, use o cálculo abaixo com as ofertas do PilOps.",
-    "Aircraft at the departure first. Time: median of Vortex flights (or catalogue). Planned fuel: the model's reference burn × time, + 15 min for taxi and climb and a " +
-      VortexFuel.reserveMinutes + " min margin (calibrated against SimBrief); Vortex history only counts when it burnt more. To project the profit, use the calculator below with the PilOps offers.")));
+    element("p", "meta", full ? full.fleetIntro() : T("Aeronaves na origem primeiro. Tempo: mediana dos voos da Vortex (ou catálogo). Combustível previsto: consumo de referência do modelo × (tempo + 15 min de táxi e subida), mais 1,5% de folga, no mínimo 1.000 lb (sem alternado, para levar o máximo de carga); o histórico da Vortex só entra quando gastou mais. Para projetar o lucro, use o cálculo abaixo com as ofertas do PilOps.",
+    "Aircraft at the departure first. Time: median of Vortex flights (or catalogue). Planned fuel: the model's reference burn × (time + 15 min for taxi and climb), plus a 1.5% margin, at least 1,000 lb (no alternate, to carry the most load); Vortex history only counts when it burnt more. To project the profit, use the calculator below with the PilOps offers.")));
   full?.fleetNotes(box);
   const stands = VortexStands.forRoute(standsData, route);
   box.append(element("p", "meta stands-line", standsLine(route, stands)));

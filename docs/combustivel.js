@@ -11,9 +11,12 @@
 // publicado em fuelStats); o lb/h de catálogo abaixo só vale para modelo que ainda não voou. O abastecimento
 // real é decidido no planejamento do voo (PilOps/MSFS), com vento, altitude e alternado.
 const VortexFuel = (() => {
-  // Folga além do que o voo queima (30/11: era 45 min de "reserva"; o Rafael calibrou pelo SimBrief e quer 70 mil lb no
-  // MD-11 LEMD → EFHK, que queima 68.783). O nome continua reserveMinutes para a Admin antiga.
-  const reserveMinutes = 25;
+  // Regra do combustível da Vortex (02/12/2026, pedido do Rafael): o que o voo queima, táxi + viagem, mais uma folga de
+  // 1,5% dessa queima, no mínimo 1.000 lb. Sem alternado nem reserva final: no PilOps não há espera nem desvio, e o foco
+  // é levar o máximo de carga. Vale para o plano do SimBrief e para esta estimativa. Até 02/12 a folga era de 25 min de
+  // voo; reserveMinutes fica em 0 só para a Admin antiga.
+  const reserveMinutes = 0;
+  const margin = burn => Math.max(1000, Math.round(burn * 0.015));
   // Modelo | consumo de catálogo lb/h | tanque no PilOps | limite combinado no PilOps
   const sheet = `Airbus A220-300|4600|38565|67250
 Airbus A320neo|5300|42145|76414
@@ -40,10 +43,9 @@ Airbus A380|25000|559937|639340`.split("\n").map(line => {
   // até o corte dos motores): o "combustível utilizado" que o PilOps registra vem baixo em alguns modelos (MD-11
   // 12.650 lb/h, A380 19.500 lb/h, A320neo 2.350 lb/h, contra 17.500, 25.000 e 5.300 de referência). Por isso o
   // histórico só SOBE a previsão, nunca a deixa abaixo do consumo de referência do modelo:
-  //   consumo = o maior entre a referência e o medido; viagem = o maior entre o gasto da rota e consumo × (tempo de
-  //   voo + 15 min de táxi e subida quando a duração vem do PilOps); + 25 min de folga; arredondado para cima de 100 lb.
-  // No caso do Rafael (200 min no histórico): 17.500 × (200 + 15 + 25)/60 = 70.000 lb, o número que ele pediu; o voo
-  // queima 68.783 até o corte dos motores. Uma primeira versão com 45 min de reserva dava 75.900: "exagerado".
+  //   consumo = o maior entre a referência e o medido; queima = o maior entre o gasto da rota e consumo × (tempo de
+  //   voo + 15 min de táxi e subida quando a duração vem do PilOps); total = queima + folga (1,5%, no mínimo 1.000 lb).
+  // A estimativa vale o que vale o tempo de voo; com o plano do SimBrief importado na Admin, vale o plano.
   const taxiMinutes = 15;
   function estimate(model, minutes, history = {}) {
     const item = info(model);
@@ -56,16 +58,15 @@ Airbus A380|25000|559937|639340`.split("\n").map(line => {
     const extraTaxi = history.timeSource === "catalog" ? 0 : taxiMinutes;
     const byTime = timed ? burn * (minutes + extraTaxi) / 60 : 0;
     const trip = Math.max(route?.fuel ?? 0, byTime);
-    // Arredonda para a libra antes de subir para o cento (17.500 × 240/60 dá 70.000,000…01 na conta de ponto flutuante).
-    const fuel = Math.ceil(Math.round(trip + burn * reserveMinutes / 60) / 100) * 100;
+    const burnt = Math.round(trip), fuel = burnt + margin(burnt);
     const tank = item?.tank ?? null;
     const source = route && route.fuel >= byTime ? "route" : measured && (!item || measured.perHour > item.burn) ? "model" : "catalogue";
     // below: havia histórico, mas ele ficou abaixo da referência e não foi usado.
     const below = source === "catalogue" && Boolean(route || measured);
-    return { fuel, trip: Math.round(trip), burn, tank, limit: item?.limit ?? null, overTank: tank !== null && fuel > tank,
+    return { fuel, trip: burnt, margin: fuel - burnt, burn, tank, limit: item?.limit ?? null, overTank: tank !== null && fuel > tank,
       reserveMinutes, taxiMinutes: extraTaxi, source, below,
       count: source === "route" ? route.count : source === "model" ? measured.count : below ? (route ?? measured).count : 0 };
   }
 
-  return { info, estimate, reserveMinutes, taxiMinutes };
+  return { info, estimate, margin, reserveMinutes, taxiMinutes };
 })();
