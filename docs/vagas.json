@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-02T16:39:35.662Z",
+ "capturedAt": "2026-12-02T16:49:38.634Z",
  "total": 225,
  "stands": [
   {
@@ -2388,7 +2388,7 @@
    "size": "large"
   },
   {
-   "airport": "ZYTL",
+   "airport": "UUWW",
    "cargo": {
     "max": 90000,
     "pct": 0,
@@ -2396,8 +2396,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Ganjingzi, Dalian, CN",
-   "code": "ZYTL-C-06",
+   "city": "Moscow, RU",
+   "code": "UUWW-C-05",
    "expires": "2026-12-26",
    "pax": {
     "max": 1500,
@@ -2415,7 +2415,7 @@
    "size": "large"
   },
   {
-   "airport": "UUWW",
+   "airport": "ZYTL",
    "cargo": {
     "max": 90000,
     "pct": 0,
@@ -2423,8 +2423,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Moscow, RU",
-   "code": "UUWW-C-05",
+   "city": "Ganjingzi, Dalian, CN",
+   "code": "ZYTL-C-06",
    "expires": "2026-12-26",
    "pax": {
     "max": 1500,
@@ -5517,34 +5517,6 @@
   {
    "airport": "RJTT",
    "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "88.660 lbs / 90.000 lbs 99%",
-    "unit": "lb",
-    "value": 88660
-   },
-   "city": "Tokyo, JP",
-   "code": "RJTT-C-01",
-   "expires": "2027-10-29",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "RJTT",
-   "cargo": {
     "full": true,
     "max": 90000,
     "pct": 100,
@@ -5611,6 +5583,34 @@
    },
    "city": "Tokyo, JP",
    "code": "RJTT-C-07",
+   "expires": "2027-10-29",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
+   "airport": "RJTT",
+   "cargo": {
+    "max": 90000,
+    "pct": 99,
+    "text": "88.660 lbs / 90.000 lbs 99%",
+    "unit": "lb",
+    "value": 88660
+   },
+   "city": "Tokyo, JP",
+   "code": "RJTT-C-01",
    "expires": "2027-10-29",
    "pax": {
     "full": true,
