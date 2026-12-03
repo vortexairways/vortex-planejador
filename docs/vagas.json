@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-03T18:20:01.773Z",
+ "capturedAt": "2026-12-03T18:35:14.842Z",
  "total": 225,
  "stands": [
   {
@@ -3879,6 +3879,33 @@
    "size": "large"
   },
   {
+   "airport": "KSTL",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "St Louis, US",
+   "code": "KSTL-C-04",
+   "expires": "2027-01-02",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large"
+  },
+  {
    "airport": "RODN",
    "cargo": {
     "max": 90000,
@@ -3999,33 +4026,6 @@
    },
    "city": "Kadena Air Base, JP",
    "code": "RODN-C-05",
-   "expires": "2027-01-02",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "KSTL",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "St Louis, US",
-   "code": "KSTL-C-04",
    "expires": "2027-01-02",
    "pax": {
     "max": 1500,
@@ -5027,33 +5027,6 @@
    "size": "large"
   },
   {
-   "airport": "LTAI",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Antalya, TR",
-   "code": "LTAI-C-05",
-   "expires": "2027-10-03",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
    "airport": "SBCT",
    "cargo": {
     "max": 90000,
@@ -5077,6 +5050,33 @@
     "destinations": [],
     "limit": 10,
     "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
+   "airport": "LTAI",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Antalya, TR",
+   "code": "LTAI-C-05",
+   "expires": "2027-10-03",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
    },
    "size": "large"
   },
@@ -6025,19 +6025,20 @@
    "cargo": {
     "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.994 lbs / 90.000 lbs 100%",
+    "pct": 111,
+    "text": "100.088 lbs / 90.000 lbs 111%",
     "unit": "lb",
-    "value": 89994
+    "value": 100088
    },
    "city": "Madrid, ES",
-   "code": "LEMD-C-01",
+   "code": "LEMD-C-03",
    "expires": "2028-01-18",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 99,
-    "text": "1492 / 1500 Passageiros 99%",
-    "value": 1492
+    "pct": 104,
+    "text": "1566 / 1500 Passageiros 104%",
+    "value": 1566
    },
    "routes": {
     "codes": [],
@@ -6053,20 +6054,19 @@
    "cargo": {
     "full": true,
     "max": 90000,
-    "pct": 111,
-    "text": "100.088 lbs / 90.000 lbs 111%",
+    "pct": 100,
+    "text": "89.994 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 100088
+    "value": 89994
    },
    "city": "Madrid, ES",
-   "code": "LEMD-C-03",
+   "code": "LEMD-C-01",
    "expires": "2028-01-18",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 104,
-    "text": "1566 / 1500 Passageiros 104%",
-    "value": 1566
+    "pct": 99,
+    "text": "1492 / 1500 Passageiros 99%",
+    "value": 1492
    },
    "routes": {
     "codes": [],
