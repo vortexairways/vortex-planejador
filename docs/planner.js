@@ -223,13 +223,25 @@ function worldMinZoom() {
 }
 
 // Celular (pente fino de 29/11, pesquisa do Codex): um dedo rola a página; dois dedos movem e aproximam o mapa.
-// PC, com wheel (pedido do Astro, 30/11: zoom no mapa ao vivo): a roda do mouse continua rolando a página, mas com Ctrl
-// (ou a pinça do touchpad, que chega como Ctrl + roda) ou depois de clicar no mapa ela aproxima e afasta. Sem isso, a
-// dica aparece por cima do mapa. Os botões + e − do canto seguem valendo nos dois.
+// PC, com wheel (pedido do Rafael, 03/12): basta o mouse estar sobre o mapa para a roda aproximar e afastar, sem clicar.
+// Só a rolagem da página que já vinha de fora e encontrou o mapa no caminho continua rolando a página, até uma pausa.
 function cooperativeTouch(target, box, { wheel = false } = {}) {
   if (!target || !box) return;
   const mobile = L.Browser.mobile;
   if (!mobile && !wheel) return;
+  if (!mobile) {
+    const pause = 300;
+    let scrolling = -Infinity;
+    target.scrollWheelZoom.enable();
+    window.addEventListener("wheel", event => { if (!box.contains(event.target)) scrolling = event.timeStamp; }, { capture: true, passive: true });
+    // Antes do Leaflet (fase de captura): a roda que ainda é da página não chega a ele.
+    box.addEventListener("wheel", event => {
+      if (event.ctrlKey || event.timeStamp - scrolling > pause) return;
+      scrolling = event.timeStamp;
+      event.stopImmediatePropagation();
+    }, { capture: true, passive: true });
+    return;
+  }
   const hint = element("div", "map-hint");
   hint.setAttribute("aria-hidden", "true");
   box.append(hint);
@@ -240,20 +252,6 @@ function cooperativeTouch(target, box, { wheel = false } = {}) {
     clearTimeout(timer);
     timer = setTimeout(() => hint.classList.remove("show"), 1300);
   };
-  if (!mobile) {
-    let active = false;
-    target.scrollWheelZoom.enable();
-    box.addEventListener("pointerdown", event => { if (event.pointerType === "mouse") active = true; }, { passive: true });
-    box.addEventListener("mouseleave", () => { active = false; });
-    // Antes do Leaflet (fase de captura): roda sem Ctrl e sem clique não chega a ele e rola a página.
-    box.addEventListener("wheel", event => {
-      if (event.ctrlKey || active) { hint.classList.remove("show"); return; }
-      event.stopImmediatePropagation();
-      show(T("Segure Ctrl e use a roda do mouse para dar zoom (ou clique no mapa antes)",
-        "Hold Ctrl and use the mouse wheel to zoom (or click the map first)"));
-    }, { capture: true, passive: true });
-    return;
-  }
   target.dragging.disable();
   box.addEventListener("touchmove", event => {
     if (event.touches.length !== 1) { hint.classList.remove("show"); return; }
