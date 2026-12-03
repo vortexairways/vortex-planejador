@@ -18,6 +18,63 @@ const amount = (value, min, max) => typeof value === "number" && Number.isFinite
 const flightKey = f => [f.date, f.pilot, f.prefix, f.origin, f.destination, f.minutes, f.revenue].join("|");
 const operationalKey = f => [f.date, f.pilot, f.prefix, f.origin, f.destination, f.minutes, f.nm].join("|");
 const maxStoredFlights = 20000;
+// Dia em que cada rota apareceu pela primeira vez no dados.json (pedido do Rafael, 03/12: etiqueta "Nova"). As datas das
+// rotas cadastradas até 03/12 saíram do histórico do site; as seguintes ganham o dia da sincronização que as leu.
+const routesSeenSeed = Object.freeze({
+  "CYYT-KMKE": "2026-11-11",
+  "EFHK-OTHH": "2026-11-04",
+  "EFHK-RJTT": "2026-11-04",
+  "EFHK-SBSP": "2026-11-04",
+  "ENTC-GCTS": "2026-11-27",
+  "ENTC-HLLM": "2026-11-27",
+  "ENTC-UUWW": "2026-11-27",
+  "FALE-UTAA": "2026-12-02",
+  "GCTS-CYYT": "2026-11-11",
+  "GCTS-ENTC": "2026-11-27",
+  "GCTS-SBRF": "2026-12-02",
+  "HLLM-ENTC": "2026-11-27",
+  "HLLM-GCTS": "2026-11-27",
+  "KMKE-SBSP": "2026-11-11",
+  "KRDU-SBGL": "2026-11-04",
+  "KSTL-GCTS": "2026-12-02",
+  "LEMD-EFHK": "2026-11-04",
+  "LEMD-KRDU": "2026-11-04",
+  "LEMD-OTHH": "2026-11-04",
+  "LEMD-RJTT": "2026-11-04",
+  "LEMD-SBGL": "2026-11-04",
+  "LPMT-LPPT": "2026-11-04",
+  "LPPT-LPMT": "2026-11-04",
+  "LTAI-GCTS": "2026-11-11",
+  "LTAI-OTHH": "2026-11-18",
+  "OMDM-RJTT": "2026-11-06",
+  "OMDM-SBCP": "2026-11-04",
+  "OTHH-LEMD": "2026-11-04",
+  "OTHH-RJTT": "2026-11-04",
+  "RJTT-EFHK": "2026-11-04",
+  "RJTT-KRDU": "2026-11-04",
+  "RJTT-LEMD": "2026-11-04",
+  "RJTT-OMDM": "2026-11-06",
+  "RODN-KSTL": "2026-12-02",
+  "SABE-SBCT": "2026-11-04",
+  "SBCG-SBMA": "2026-11-04",
+  "SBCP-OMDM": "2026-11-04",
+  "SBCT-SBCF": "2026-11-04",
+  "SBEG-SBRF": "2026-11-04",
+  "SBGL-KRDU": "2026-11-30",
+  "SBGL-LEMD": "2026-11-04",
+  "SBKP-KRDU": "2026-11-04",
+  "SBKP-SBGL": "2026-11-06",
+  "SBMA-SBRF": "2026-11-04",
+  "SBRF-FALE": "2026-12-02",
+  "SBSP-EFHK": "2026-11-04",
+  "SBSP-LTAI": "2026-11-11",
+  "SUMU-SBCG": "2026-11-04",
+  "UTAA-RODN": "2026-12-02",
+  "UUWW-ENTC": "2026-11-27",
+  "UUWW-GCTS": "2026-11-27",
+  "UUWW-HLLM": "2026-11-27"
+});
+const seenKey = r => r.origin + "-" + r.destination;
 
 function cleanPilots(pilots) {
   if (!Array.isArray(pilots) || pilots.length < 1 || pilots.length > 500) return null;
@@ -56,8 +113,10 @@ export function withPublished(previous, published) {
     count(f.minutes, 3000) && amount(f.nm, 0, 20000) && !known.has(operationalKey(f)))
     .map(({ pilot, prefix, model, origin, destination, date, minutes, nm, paid }) =>
       ({ pilot, prefix, model, origin, destination, date, minutes, nm, paid: paid === true }));
-  if (!extra.length) return base;
-  return { ...base, flights: [...(base.flights || []), ...extra], flightsSince: base.flightsSince || published.flightsSince || null };
+  const routesSeen = base.routesSeen || published.routesSeen || null;
+  if (!extra.length) return routesSeen ? { ...base, routesSeen } : base;
+  return { ...base, flights: [...(base.flights || []), ...extra], flightsSince: base.flightsSince || published.flightsSince || null,
+    ...(routesSeen ? { routesSeen } : {}) };
 }
 
 // Rotas incompletas (segunda revisão do Codex, 28/11/2026; substitui a regra da "metade" da primeira revisão, que
@@ -167,6 +226,12 @@ export function buildSnapshot(input, previous, now = new Date()) {
   }
   const flights = [...merged.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, maxStoredFlights);
   const today = now.toISOString().slice(0, 10);
+  const oldSeen = isRecord(previous?.routesSeen) ? previous.routesSeen : {};
+  const routesSeen = {};
+  for (const r of finalRoutes) {
+    const key = seenKey(r), known = [oldSeen[key], routesSeenSeed[key]].find(day => typeof day === "string" && isoDay.test(day));
+    routesSeen[key] = known || today;
+  }
 
   return {
     snapshot: {
@@ -180,6 +245,7 @@ export function buildSnapshot(input, previous, now = new Date()) {
       flights,
       // Primeiro dia em que o histórico de voos foi lido: o ranking por voos vale a partir daqui.
       flightsSince: previous?.flightsSince || (newFlights ? (flights.at(-1)?.date || today) : null),
+      routesSeen,
     },
     report: { pilotsRead: Boolean(pilots), pilotsInvalid: data.pilots != null && !pilots,
       flightsRead: Boolean(newFlights), flightsInvalid: data.flights != null && !newFlights, flightsAdded: added,

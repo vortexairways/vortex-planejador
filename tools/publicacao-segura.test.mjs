@@ -263,3 +263,17 @@ test("rotas mais rentáveis: o público recebe só a posição (por hora e por v
   // Sem voos pagos (sincronização sem a chave), a lista vem vazia: quem sincroniza mantém a anterior.
   assert.deepEqual(profitRanking(flights.map(({ revenue, ...rest }) => rest)), { readCount: 0, routes: [] });
 });
+
+test("rotas novas: cada rota guarda o dia em que apareceu; a data antiga segue e a rota nova ganha o dia da leitura", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+  const reading = { ...base, routes: [{ origin: "LEMD", destination: "KRDU", code: "VTX0001" }, { origin: "UUWW", destination: "GCTS", code: "VTX0000" },
+    { origin: "SBGL", destination: "SBKP", code: "VTX0009" }], routesConfirmed: true };
+  const first = buildSnapshot(reading, { ...base, routesSeen: { "LEMD-KRDU": "2026-11-20" } }, now).snapshot;
+  assert.deepEqual(first.routesSeen, { "LEMD-KRDU": "2026-11-20", "UUWW-GCTS": "2026-11-27", "SBGL-SBKP": "2026-12-10" });
+  // Sem datas anteriores (publicação antiga), as rotas da malha de 03/12 voltam com a data do histórico do site.
+  const fresh = buildSnapshot(reading, base, now).snapshot;
+  assert.equal(fresh.routesSeen["LEMD-KRDU"], "2026-11-04");
+  const safe = publicSnapshot(first);
+  assert.deepEqual(safe.routesSeen, first.routesSeen);
+  assert.deepEqual(publicSnapshot({ ...first, routesSeen: { "LEMD-KRDU": "ontem", "XXXX-YYYY": "2026-12-01" } }).routesSeen, {});
+});

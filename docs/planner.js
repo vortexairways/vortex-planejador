@@ -78,6 +78,18 @@ let pilots = [];
 let flightLog = [];
 let flightsSince = null;
 let capturedAt = null;
+// Dia em que cada rota apareceu na malha ("ORIG-DEST": "AAAA-MM-DD"), gravado pela sincronização dos admins.
+let routesSeen = {};
+const newRouteDays = 14;
+// Rota nova = apareceu nos últimos 14 dias, contados até a última sincronização (pedido do Rafael, 03/12).
+function routeSeenDay(route) {
+  const day = routesSeen[route.origin + "-" + route.destination];
+  return typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;
+}
+function isNewRoute(route) {
+  const day = routeSeenDay(route), end = Date.parse(capturedAt) || Date.now();
+  return Boolean(day) && end - Date.parse(day + "T00:00:00Z") <= newRouteDays * 864e5;
+}
 let pilotsCapturedAt = null;
 let revenueMonitor = { readCount: 0, groups: [] };
 let fuelStats = { routes: [], models: [] };
@@ -635,9 +647,33 @@ function crowdedText(item) {
   return T("Vagas lotadas: ", "Full stands: ") + item.full + T(" de ", " of ") + item.stands + T(" · precisa de voo saindo daqui", " · needs flights out of here") +
     " (" + T("leitura de ", "read on ") + standsDate(standsData.capturedAt) + ")";
 }
+// Lotação das vagas de um aeroporto em duas barras, carga e passageiros (pedido do Rafael, 03/12): total parado ÷
+// capacidade somada das vagas. Mostra qual dos dois está cheio, já que a vaga conta como lotada por qualquer um deles.
+function standLoadBars(code) {
+  if (!standsData) return null;
+  const load = VortexStands.forRoute(standsData, { origin: code, destination: "", code: "" });
+  if (!load?.atAirport) return null;
+  const box = element("div", "stand-bars");
+  const bar = (label, part, unit) => {
+    const pct = part.value !== null && part.max ? Math.min(100, Math.round(part.value / part.max * 100)) : part.pct;
+    if (pct === null || pct === undefined) return;
+    const row = element("div", "stand-bar" + (pct >= 95 ? " full" : pct >= 80 ? " high" : ""));
+    const track = element("span", "stand-bar-track"), fill = element("i");
+    fill.style.width = Math.max(2, pct) + "%";
+    track.append(fill);
+    row.append(element("span", "stand-bar-label", label), track,
+      element("span", "stand-bar-value", pct + "%" + (part.value !== null ? " · " + number.format(Math.round(part.value)) + unit : "")));
+    box.append(row);
+  };
+  bar(T("Carga", "Cargo"), load.cargo, " lb");
+  bar(T("Passageiros", "Passengers"), load.pax, "");
+  return box.childElementCount ? box : null;
+}
 function crowdedPopup(item) {
   const box = element("div", "fleet-pop");
   box.append(element("strong", "", item.code + " · " + airportName(item.code)), element("p", "stand-full-text", crowdedText(item)));
+  const bars = standLoadBars(item.code);
+  if (bars) box.append(bars);
   return box;
 }
 function parkPopup(group) {
@@ -647,6 +683,8 @@ function parkPopup(group) {
     element("p", "", plural(group.planes.length, T("aeronave", "aircraft"), T("aeronaves", "aircraft")) +
       (group.inUse ? " · " + group.inUse + T(" em uso", " in use") : "")));
   if (crowd) box.append(element("p", "stand-full-text", crowdedText(crowd)));
+  const bars = standLoadBars(group.code);
+  if (bars) box.append(bars);
   const list = element("ul");
   for (const plane of group.planes) {
     const line = element("li", VortexFleetMap.inUse(plane) ? "busy" : "");
@@ -2416,7 +2454,8 @@ async function syncStands() {
     const result = await askStandsExtension({ type: "sync" }, 240000);
     if (result.ok) {
       if (result.vagas) standsData = VortexStands.read(result.vagas) || standsData;
-      if (!applyData(result.dados)) { renderStandsStatus(); renderLoadReference(); }
+      // Vagas novas com a frota no mesmo horário: o mapa também redesenha (revisão do Codex, 03/12, caso RJTT).
+      if (!applyData(result.dados)) { renderStandsStatus(); renderLoadReference(); renderFleetMap(); }
       feedback.textContent = T("Pronto. ", "Done. ") + result.message +
         T(" Os outros pilotos veem em 1 a 2 minutos.", " Other pilots see it in 1 to 2 minutes.");
     } else {
@@ -2826,6 +2865,7 @@ async function start() {
   flightLog = data.flights || [];
   VortexNetwork.setFlown(flightLog);
   flightsSince = data.flightsSince || null;
+  routesSeen = data.routesSeen && typeof data.routesSeen === "object" ? data.routesSeen : {};
   capturedAt = data.capturedAt || null;
   pilotsCapturedAt = data.pilotsCapturedAt || null;
   revenueMonitor = data.revenueMonitor || { readCount: 0, groups: [] };
@@ -3400,6 +3440,11 @@ function boardRow(route, { rank = null, tag = null, lines = [], money = null, fr
   title.append(button(route.origin + " → " + route.destination, "item-heading", () => showRouteOnMap(route)));
   head.append(title);
   if (tag) head.append(element("span", "tag " + tag[1], tag[0]));
+  if (isNewRoute(route)) {
+    const badge = element("span", "tag board-new", T("Nova", "New"));
+    badge.title = T("Cadastrada em ", "Added on ") + dayText(routeSeenDay(route));
+    head.append(badge);
+  }
   row.append(head);
   if (bar !== null) {
     const track = element("div", "bar");
@@ -3451,7 +3496,8 @@ function renderRouteBoard() {
   const order = { pronta: 0, reposicionar: 1, indisponivel: 2, comprar: 3, aeroporto: 4 };
   const fresh = registered.filter(route => !flown.has(route.origin + "-" + route.destination))
     .map(route => { const cover = coverage.get(route) ?? routeCoverage(route); return { route, cover, problem: routeProblem(route, cover) }; })
-    .sort((a, b) => Number(!!a.problem) - Number(!!b.problem) || order[a.cover.status] - order[b.cover.status] || (b.cover.miles ?? 0) - (a.cover.miles ?? 0));
+    .sort((a, b) => Number(!!a.problem) - Number(!!b.problem) || Number(isNewRoute(b.route)) - Number(isNewRoute(a.route)) ||
+      order[a.cover.status] - order[b.cover.status] || (b.cover.miles ?? 0) - (a.cover.miles ?? 0));
   const freshRows = fresh.map(({ route, cover, problem }) => boardRow(route, { fresh: !problem, review: !!problem,
     tag: boardCover()[problem ? "revisao" : cover.status],
     lines: [route.code + " · " + nm(cover.miles) + " · " + scopeOf([route.origin, route.destination]).label,
@@ -3500,11 +3546,14 @@ function renderRouteBoard() {
 
   let clickHint = null;
   try { clickHint = money?.clickHint?.() ?? null; } catch { clickHint = null; }
+  const added = registered.filter(isNewRoute).length;
+  const addedText = added ? T(" " + added + (added === 1 ? " nova" : " novas") + " nos últimos " + newRouteDays + " dias (etiqueta Nova).",
+    " " + added + " new in the last " + newRouteDays + " days (New tag).") : "";
   document.querySelector("#board-summary").textContent = T(
     registered.length + " rotas cadastradas: " + (registered.length - fresh.length) + " já voadas e " + fresh.length + " ainda sem nenhum voo" + since +
-    ". " + (clickHint ?? "Clique numa rota para vê-la no mapa.") + (money ? " Valores em P$ só nesta versão dos admins; são o total pago pelo voo, e a Vortex fica com 50%." : ""),
+    "." + addedText + " " + (clickHint ?? "Clique numa rota para vê-la no mapa.") + (money ? " Valores em P$ só nesta versão dos admins; são o total pago pelo voo, e a Vortex fica com 50%." : ""),
     registered.length + " registered routes: " + (registered.length - fresh.length) + " already flown and " + fresh.length + " with no flight yet" + since +
-    ". " + (clickHint ?? "Click a route to see it on the map.") + (money ? " P$ values only in this admin version; they are the total paid for the flight, and Vortex keeps 50%." : ""));
+    "." + addedText + " " + (clickHint ?? "Click a route to see it on the map.") + (money ? " P$ values only in this admin version; they are the total paid for the flight, and Vortex keeps 50%." : ""));
   renderDailyRoute(new Set(ranked.filter(solid).slice(0, 10).map(entry => pairKey(entry.route))));
   renderStarterRoutes();
   grid.replaceChildren(
@@ -3553,6 +3602,7 @@ function applyData(data) {
       !Number.isFinite(Date.parse(data.capturedAt)) || Date.parse(data.capturedAt) <= Date.parse(capturedAt)) return false;
   fleet = data.fleet; routes = data.routes; hubs = new Set(data.hubs);
   pilots = data.pilots || []; flightLog = data.flights || []; flightsSince = data.flightsSince || null;
+  routesSeen = data.routesSeen && typeof data.routesSeen === "object" ? data.routesSeen : {};
   VortexNetwork.setFlown(flightLog);
   capturedAt = data.capturedAt; pilotsCapturedAt = data.pilotsCapturedAt || null;
   revenueMonitor = data.revenueMonitor || { readCount: 0, groups: [] };

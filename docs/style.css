@@ -813,3 +813,17 @@ a.secondary.simbrief-link { text-decoration: none; display: inline-flex; align-i
 .stand-full-text { color: #b4232f; font-weight: 700; }
 @keyframes stand-full { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .fleet-park.stand-full::before { animation: none; } }
+
+/* Rota nova (03/12): cadastrada nos últimos 14 dias. */
+.tag.board-new { color: white; background: #2f7de1; border-color: #2f7de1; }
+
+/* Barras de lotação das vagas (03/12): carga e passageiros por aeroporto. */
+.stand-bars { display: grid; gap: .25rem; margin: .35rem 0; }
+.stand-bar { display: grid; grid-template-columns: 5.6rem 1fr auto; align-items: center; gap: .4rem; font-size: .76rem; }
+.stand-bar-label { color: var(--muted, #5b6b82); font-weight: 650; }
+.stand-bar-track { height: .5rem; overflow: hidden; background: #e7edf5; border-radius: 999px; }
+.stand-bar-track i { display: block; height: 100%; background: #2f9e5c; border-radius: 999px; }
+.stand-bar.high .stand-bar-track i { background: #e8a317; }
+.stand-bar.full .stand-bar-track i { background: #d92536; }
+.stand-bar-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stand-bar.full .stand-bar-value { color: #b4232f; font-weight: 700; }
