@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-03T15:31:26.860Z",
+ "capturedAt": "2026-12-03T15:36:31.966Z",
  "total": 225,
  "stands": [
   {
@@ -5036,6 +5036,35 @@
    "size": "large"
   },
   {
+   "airport": "SBCT",
+   "cargo": {
+    "full": true,
+    "max": 90000,
+    "pct": 100,
+    "text": "89.737 lbs / 90.000 lbs 100%",
+    "unit": "lb",
+    "value": 89737
+   },
+   "city": "Curitiba, BR",
+   "code": "SBCT-C-02",
+   "expires": "2027-10-03",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1495 / 1500 Passageiros 100%",
+    "value": 1495
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
    "airport": "LTAI",
    "cargo": {
     "max": 90000,
@@ -5114,35 +5143,6 @@
     "destinations": [],
     "limit": 10,
     "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "SBCT",
-   "cargo": {
-    "full": true,
-    "max": 90000,
-    "pct": 100,
-    "text": "89.737 lbs / 90.000 lbs 100%",
-    "unit": "lb",
-    "value": 89737
-   },
-   "city": "Curitiba, BR",
-   "code": "SBCT-C-02",
-   "expires": "2027-10-03",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1495 / 1500 Passageiros 100%",
-    "value": 1495
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
    },
    "size": "large"
   },
@@ -5233,21 +5233,20 @@
   {
    "airport": "OTHH",
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.992 lbs / 90.000 lbs 100%",
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
     "unit": "lb",
-    "value": 89992
+    "value": 0
    },
    "city": "Doha, QA",
    "code": "OTHH-C-03",
    "expires": "2027-10-18",
    "pax": {
     "max": 1500,
-    "pct": 99,
-    "text": "1491 / 1500 Passageiros 99%",
-    "value": 1491
+    "pct": 74,
+    "text": "1115 / 1500 Passageiros 74%",
+    "value": 1115
    },
    "routes": {
     "codes": [],

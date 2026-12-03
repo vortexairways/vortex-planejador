@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-03T15:31:26.860Z",
+ "capturedAt": "2026-12-03T15:36:31.966Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -172,11 +172,6 @@
    "origin": "EFHK",
    "destination": "RJTT",
    "code": "VTX0001"
-  },
-  {
-   "origin": "OTHH",
-   "destination": "LEMD",
-   "code": "VTX0092"
   },
   {
    "origin": "UUWW",
@@ -382,6 +377,11 @@
    "origin": "SBKP",
    "destination": "SBGL",
    "code": "VTX0006"
+  },
+  {
+   "origin": "OTHH",
+   "destination": "LEMD",
+   "code": "VTX0092"
   }
  ],
  "hubs": [
@@ -518,7 +518,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-12-03T15:31:26.860Z",
+ "pilotsCapturedAt": "2026-12-03T15:36:31.966Z",
  "flights": [
   {
    "pilot": "astronauta",
