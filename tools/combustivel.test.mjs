@@ -77,6 +77,22 @@ test("carga toda no simulador: sempre mais combustível, perto dos planos cheios
   }
 });
 
+test("por peso, voo longo demais: o peso dos passageiros não é cortado e o tanque estourado aparece (Codex, 03/12)", () => {
+  const long = fuel.estimate("Airbus A330", 795, { timeSource: "catalog" });
+  assert.equal(long.fuel, 177193); assert.equal(long.overTank, true); assert.equal(long.overTakeoff, true); // antes 167.062, dentro do tanque
+  assert.ok(long.fullFuel >= long.fuel);
+  const normal = fuel.estimate("Airbus A330", 579);
+  assert.equal(normal.overTank, false); assert.equal(normal.overTakeoff, false);
+  for (const name of ["Airbus A330", "Boeing 787-10 Dreamliner", "Douglas MD-11"]) {
+    let last = 0;
+    for (let minutes = 30; minutes < 1100; minutes += 10) {
+      const row = fuel.estimate(name, minutes);
+      assert.ok(row.fuel > last && row.fullFuel >= row.fuel, name + " " + minutes);
+      last = row.fuel;
+    }
+  }
+});
+
 test("por peso, a rota que gastou mais ainda sobe a previsão e a que gastou menos não baixa", () => {
   const free = fuel.estimate("Douglas MD-11", 315);
   const up = fuel.estimate("Douglas MD-11", 315, { route: { fuel: 120000, count: 5 } });

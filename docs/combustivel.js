@@ -65,8 +65,10 @@ Boeing 787-10 Dreamliner|0.000444|0.003|1100|301227|390|10000|425000|560000`.spl
     const growth = Math.exp(profile.rate * minutes + profile.climb);
     const burnFor = weight => Math.round(weight * (growth - 1) + profile.taxi);
     const full = Math.min(profile.maxZero + profile.landing, profile.maxTakeoff / growth);
-    const light = Math.min(profile.empty + profile.seats * 230 + profile.landing, full);
-    return { light: burnFor(light), full: burnFor(full) };
+    // O peso com todos os passageiros não é cortado: quando não cabe na decolagem máxima, a conta continua com ele e
+    // avisa (overTakeoff). Cortar escondia combustível acima do tanque (revisão do Codex, 03/12).
+    const light = profile.empty + profile.seats * 230 + profile.landing;
+    return { light: burnFor(light), full: burnFor(Math.max(full, light)), overTakeoff: light * growth > profile.maxTakeoff };
   }
   function estimate(model, minutes, history = {}) {
     const item = info(model);
@@ -85,7 +87,7 @@ Boeing 787-10 Dreamliner|0.000444|0.003|1100|301227|390|10000|425000|560000`.spl
       const heavy = Math.max(burnt, weighed.full);
       return { fuel, trip: burnt, margin: fuel - burnt, burn, tank: item.tank, limit: item.limit, overTank: fuel > item.tank,
         reserveMinutes, taxiMinutes: 0, source: byRoute ? "route" : "weight", below: false, count: byRoute ? route.count : 0,
-        fullFuel: heavy + margin(heavy) };
+        fullFuel: heavy + margin(heavy), overTakeoff: weighed.overTakeoff };
     }
     const extraTaxi = history.timeSource === "catalog" ? 0 : taxiMinutes;
     const byTime = timed ? burn * (minutes + extraTaxi) / 60 : 0;

@@ -2176,7 +2176,8 @@ const flightCount = count => count + (count === 1 ? T(" voo", " flight") : T(" v
 function fuelNote(fuel) {
   if (!fuel) return T("modelo sem ficha", "no fuel sheet");
   const basis = fuel.source === "route" ? T("gasto nesta rota · ", "burnt on this route · ") + flightCount(fuel.count)
-    : fuel.source === "weight" ? T("só passageiros no simulador; com a carga toda, até ", "passengers only in the simulator; with all the cargo, up to ") + weightText(fuel.fullFuel)
+    : fuel.source === "weight" ? fuel.overTakeoff ? T("com todos os passageiros passa da decolagem máxima do avião real", "with all passengers it exceeds the real aircraft's maximum takeoff weight")
+      : T("só passageiros no simulador; com a carga toda, até ", "passengers only in the simulator; with all the cargo, up to ") + weightText(fuel.fullFuel)
     : fuel.source === "model" ? T("consumo do modelo · ", "model's burn · ") + flightCount(fuel.count)
       : fuel.below ? T("consumo de referência · o histórico (" + flightCount(fuel.count) + ") ficou abaixo dele", "reference burn · the history (" +
         flightCount(fuel.count) + ") came out lower")

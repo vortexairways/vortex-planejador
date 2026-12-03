@@ -237,6 +237,21 @@ test("chegada de um 787 no início de KRDU → SBGL usa a referência da rota", 
   assert.equal(fleetMap.eta(100, 200, read, { ...leg, phase: "aproximacao" }), read + 30 * 60000);
 });
 
+test("chegada prevista não salta ao cruzar 240 e 120 nm em descida (Codex, 03/12)", () => {
+  const leg = { total: 5000, minutes: 600, phase: "descida" };
+  for (const speed of [220, 480]) {
+    for (let remaining = 300; remaining > 5; remaining--) {
+      const before = fleetMap.eta(remaining, speed, 0, leg), after = fleetMap.eta(remaining - 1, speed, 0, leg);
+      assert.ok(Math.abs(after - before) < 60000, speed + " kt a " + remaining + " nm: " + (after - before) / 60000 + " min");
+    }
+  }
+  assert.ok(Math.abs(fleetMap.eta(120, 220, 0, leg) - 120 / 220 * 3600000) < 1);
+  assert.ok(Math.abs(fleetMap.eta(240, 220, 0, leg) - 240 / 500 * 3600000) < 1);
+  assert.ok(Math.abs(fleetMap.eta(200, 220, 0, { ...leg, phase: "subida" }) - 200 / 500 * 3600000) < 1);
+  assert.ok(Math.abs(fleetMap.eta(200, null, 0, leg) - 200 / 500 * 3600000) < 1);
+  assert.ok(Math.abs(fleetMap.eta(200, 400, 0) - 200 / 400 * 3600000) < 1);
+});
+
 test("painel do voo: horário de Brasília inclui o dia se a chegada for após a meia-noite", () => {
   const planner = readFileSync(new URL("../docs/planner.js", import.meta.url), "utf8");
   const panel = planner.slice(planner.indexOf("const livePhaseText"), planner.indexOf("// \"Próxima perna prevista:"));

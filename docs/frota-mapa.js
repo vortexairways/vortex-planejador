@@ -249,15 +249,19 @@ const VortexFleetMap = (() => {
   const validGroundSpeed = (...speeds) => speeds.find(speed => Number.isFinite(speed) && speed > 60 && speed < 800) ?? null;
 
   // Até a aproximação, a chegada parte do tempo esperado para a rota e o modelo. Em cruzeiro, a velocidade
-  // recente sobre o solo ajusta a previsão quando é compatível com essa referência.
+  // recente sobre o solo ajusta a previsão quando é compatível com essa referência. Entre 240 e 120 nm do destino a
+  // velocidade medida entra aos poucos (fora da subida), para a chegada não saltar ao cruzar 120 nm (Codex, 03/12).
   function eta(remaining, speed, now, { total, minutes, phase } = {}) {
     if (!Number.isFinite(remaining) || remaining < 0 || !Number.isFinite(now)) return null;
     const reference = total > 0 && minutes > 0 ? validGroundSpeed(total / minutes * 60) : null;
     const ground = validGroundSpeed(speed);
     const compatible = reference !== null && ground >= reference * 0.65 && ground <= reference * 1.5;
-    const useGround = ground !== null && (reference === null || remaining <= 120 || phase === "cruzeiro" && compatible);
-    const knots = useGround ? ground : reference;
-    return knots === null ? null : now + remaining / knots * 3600000;
+    if (ground === null && reference === null) return null;
+    const share = ground === null ? 0
+      : reference === null || remaining <= 120 || phase === "cruzeiro" && compatible ? 1
+        : phase === "subida" ? 0 : Math.max(0, (240 - remaining) / 120);
+    const hours = (share > 0 ? share / ground : 0) + (share < 1 ? (1 - share) / reference : 0);
+    return now + remaining * hours * 3600000;
   }
 
   // A escala manda, não o PilOps (30/11): num voo com paradas o PilOps informa o destino final (LEMD → OTHH) enquanto a
