@@ -803,3 +803,13 @@ a.secondary.simbrief-link { text-decoration: none; display: inline-flex; align-i
   #ranking .patente { margin: .2rem 0 0 1.9rem; }
   #ranking .selos { margin-left: .3rem; }
 }
+
+/* Vaga lotada (03/12): anel vermelho pulsando em volta do aeroporto. */
+.fleet-park.stand-full::before { content: ""; position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; border-radius: 50%;
+  box-sizing: border-box; border: 2.5px solid #ff4d5e; box-shadow: 0 0 10px #ff4d5e99; pointer-events: none; animation: stand-full 1.6s ease-in-out infinite; }
+.fleet-park.stand-only i { background: #3a0d14; border-color: #ff4d5e; }
+.fleet-park.stand-full b { border-color: #ff4d5e; }
+.efb-legend .park-dot.stand-full { border-color: #ff4d5e; box-shadow: 0 0 0 2px #ff4d5e55; }
+.stand-full-text { color: #b4232f; font-weight: 700; }
+@keyframes stand-full { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .fleet-park.stand-full::before { animation: none; } }

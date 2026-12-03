@@ -72,5 +72,22 @@ const VortexStands = (() => {
     };
   }
 
-  return { read, forRoute, fill };
+  // Vagas lotadas (pedido do Rafael, 03/12): a carga ou os passageiros da vaga em 95% ou mais. Vaga cheia não junta mais
+  // nada, então o aeroporto precisa de voo saindo. Um item por aeroporto, o mais lotado primeiro.
+  const crowdedAt = 95;
+  const isFull = stand => [stand.cargo, stand.pax].some(item => item && (item.full || (item.pct ?? -1) >= crowdedAt));
+  function crowded(data) {
+    if (!data) return [];
+    const by = new Map();
+    for (const stand of data.stands) {
+      const item = by.get(stand.airport) ?? { code: stand.airport, stands: 0, full: 0 };
+      item.stands++;
+      if (isFull(stand)) item.full++;
+      by.set(stand.airport, item);
+    }
+    return [...by.values()].filter(item => item.full > 0)
+      .sort((a, b) => b.full / b.stands - a.full / a.stands || b.full - a.full || a.code.localeCompare(b.code));
+  }
+
+  return { read, forRoute, fill, crowded, isFull };
 })();

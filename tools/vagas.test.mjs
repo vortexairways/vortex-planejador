@@ -107,3 +107,16 @@ test("a extensão do dono usa as mesmas regras de leitura e publicação do cole
   same("coletor/extensao-astro/publicacao.js", "coletor/publicacao.mjs");
   same("coletor/extensao-astro/publicacao-github.js", "coletor/publicacao-github.mjs");
 });
+
+test("vagas lotadas: carga ou passageiros em 95% ou mais, por aeroporto, o mais lotado primeiro", () => {
+  const bar = (pct, full) => ({ max: 100, value: pct, pct, ...(full ? { full: true } : {}) });
+  const data = stands.read({ capturedAt: "2026-12-03T03:21:26Z", stands: [
+    { code: "LEMD-1", airport: "LEMD", cargo: bar(100), pax: bar(40) },
+    { code: "LEMD-2", airport: "LEMD", cargo: bar(10), pax: bar(96) },
+    { code: "OTHH-1", airport: "OTHH", cargo: bar(97), pax: bar(0) },
+    { code: "OTHH-2", airport: "OTHH", cargo: bar(0), pax: bar(0) },
+    { code: "SBGL-1", airport: "SBGL", cargo: bar(94), pax: bar(94) },
+  ] });
+  assert.deepEqual(plain(stands.crowded(data)), [{ code: "LEMD", stands: 2, full: 2 }, { code: "OTHH", stands: 2, full: 1 }]);
+  assert.deepEqual(plain(stands.crowded(null)), []);
+});

@@ -617,6 +617,7 @@ function paintFleetLegend() {
     item("sym hub", "Hub"),
     item("park-dot", T("Aviões no aeroporto (quantidade)", "Aircraft at the airport (count)")),
     item("park-dot busy", T("Em uso na sincronização", "In use at the sync")),
+    ...(VortexStands.crowded(standsData).some(item => item.full === item.stands) ? [item("park-dot stand-full", T("Todas as vagas lotadas: precisa de voo saindo", "All stands full: needs flights out"))] : []),
     item("ln", T("Malha: linha mais grossa, mais voos", "Network: thicker line, more flights"), "--c:#5b8db8;height:.32rem"),
     item("ln dashed", T("Rota sem voo", "Route with no flights") + (flightsSince ? T(" desde ", " since ") + dayText(flightsSince) : ""), "--c:#5b8db8"),
     ...(liveState.enabled ? [
@@ -629,11 +630,23 @@ function paintFleetLegend() {
     ] : []));
 }
 
+// "Vagas lotadas: 2 de 3" com a hora da leitura (as vagas vêm da sincronização do dono).
+function crowdedText(item) {
+  return T("Vagas lotadas: ", "Full stands: ") + item.full + T(" de ", " of ") + item.stands + T(" · precisa de voo saindo daqui", " · needs flights out of here") +
+    " (" + T("leitura de ", "read on ") + standsDate(standsData.capturedAt) + ")";
+}
+function crowdedPopup(item) {
+  const box = element("div", "fleet-pop");
+  box.append(element("strong", "", item.code + " · " + airportName(item.code)), element("p", "stand-full-text", crowdedText(item)));
+  return box;
+}
 function parkPopup(group) {
   const box = element("div", "fleet-pop");
+  const crowd = VortexStands.crowded(standsData).find(item => item.code === group.code);
   box.append(element("strong", "", group.code + " · " + airportName(group.code)),
     element("p", "", plural(group.planes.length, T("aeronave", "aircraft"), T("aeronaves", "aircraft")) +
       (group.inUse ? " · " + group.inUse + T(" em uso", " in use") : "")));
+  if (crowd) box.append(element("p", "stand-full-text", crowdedText(crowd)));
   const list = element("ul");
   for (const plane of group.planes) {
     const line = element("li", VortexFleetMap.inUse(plane) ? "busy" : "");
@@ -671,15 +684,28 @@ function drawFleetMap() {
     }
   }
   const { groups } = VortexFleetMap.groups(fleet, airports);
+  // Anel só onde todas as vagas estão cheias; as em parte cheias aparecem no toque do aeroporto.
+  const crowded = new Map(VortexStands.crowded(standsData).filter(item => item.full === item.stands).map(item => [item.code, item]));
   for (const group of groups) {
     const busy = group.inUse === group.planes.length ? " busy" : group.inUse ? " some-busy" : "";
     for (const offset of offsets) {
-      const icon = element("div", "fleet-park" + (hubs.has(group.code) ? " hub" : "") + busy);
+      const icon = element("div", "fleet-park" + (hubs.has(group.code) ? " hub" : "") + busy + (crowded.has(group.code) ? " stand-full" : ""));
       icon.dataset.count = String(group.planes.length);
       icon.append(element("i"), element("b", "", group.code), element("em", "", String(group.planes.length)));
       L.marker([group.lat, group.lon + offset], {
         icon: L.divIcon({ className: "fleet-park-icon", html: icon, iconSize: [0, 0] }), keyboard: false, zIndexOffset: 500,
       }).bindPopup(() => parkPopup(group), { className: "efb-pop", maxWidth: 280 }).addTo(fleetLayers.parked);
+    }
+  }
+  // Vaga lotada sem avião no aeroporto: só o anel vermelho, com o aviso no toque.
+  for (const item of crowded.values()) {
+    if (groups.some(group => group.code === item.code) || !airports[item.code]) continue;
+    for (const offset of offsets) {
+      const icon = element("div", "fleet-park stand-full stand-only");
+      icon.append(element("i"), element("b", "", item.code));
+      L.marker([airports[item.code].lat, airports[item.code].lon + offset], {
+        icon: L.divIcon({ className: "fleet-park-icon", html: icon, iconSize: [0, 0] }), keyboard: false, zIndexOffset: 400,
+      }).bindPopup(() => crowdedPopup(item), { className: "efb-pop", maxWidth: 280 }).addTo(fleetLayers.parked);
     }
   }
   drawLive();
@@ -3508,7 +3534,7 @@ async function refreshData() {
   if (!fleet.length || refreshingData || document.hidden || document.querySelector("dialog[open]")) return;
   refreshingData = true;
   try {
-    if (await loadStands()) { renderStandsStatus(); renderLoadReference(); }
+    if (await loadStands()) { renderStandsStatus(); renderLoadReference(); renderFleetMap(); full?.paint(); }
     // As reservas valem mesmo quando o dados.json falha (quarta revisão do Codex).
     const [booked, newPodiums] = await Promise.all([loadReservations(), loadMonthlyArchive()]);
     let applied = false;
