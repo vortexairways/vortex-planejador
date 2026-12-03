@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-03T11:03:37.873Z",
+ "capturedAt": "2026-12-03T11:04:29.831Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -49,7 +49,7 @@
    "model": "Douglas MD-11",
    "airport": "OTHH",
    "base": "LEMD",
-   "status": "EM USO"
+   "status": "Sem alerta no cartão"
   },
   {
    "prefix": "N4XBCS",
@@ -518,7 +518,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-12-03T11:03:37.873Z",
+ "pilotsCapturedAt": "2026-12-03T11:04:29.831Z",
  "flights": [
   {
    "pilot": "astronauta",
