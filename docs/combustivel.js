@@ -47,6 +47,27 @@ Airbus A380|25000|559937|639340`.split("\n").map(line => {
   //   voo + 15 min de táxi e subida quando a duração vem do PilOps); total = queima + folga (1,5%, no mínimo 1.000 lb).
   // A estimativa vale o que vale o tempo de voo; com o plano do SimBrief importado na Admin, vale o plano.
   const taxiMinutes = 15;
+
+  // Conta por peso e tempo (03/12/2026, Rafael: RJTT → KRDU no MD-11 saía com 212 mil lb e o plano pedia 195 mil). O avião
+  // gasta por hora conforme o peso que leva, e fica mais leve no caminho; um consumo fixo por hora erra nos dois sentidos.
+  // viagem = peso de pouso × (e^(rate × minutos + climb) − 1); táxi à parte. Calibrada com planos do SimBrief.
+  // Modelo | rate por minuto | climb | táxi | vazio | passageiros (230 lb cada) | combustível no pouso | zero combustível máx. | decolagem máx.
+  // O peso é o do plano que o "Planejar no SimBrief" abre: todos os passageiros e nenhuma carga no porão. Com a carga
+  // toda também no simulador, o gasto é maior: fullFuel. Modelo fora desta lista segue no consumo por hora.
+  const profiles = new Map(`Douglas MD-11|0.000584|0.005|2000|269177|381|15000|430000|630500
+Airbus A330|0.000474|0.006|1200|280655|335|14000|386000|513700
+Boeing 787-10 Dreamliner|0.000444|0.003|1100|301227|390|10000|425000|560000`.split("\n").map(line => {
+    const [model, rate, climb, taxi, empty, seats, landing, maxZero, maxTakeoff] = line.split("|");
+    return [key(model), { rate: Number(rate), climb: Number(climb), taxi: Number(taxi), empty: Number(empty),
+      seats: Number(seats), landing: Number(landing), maxZero: Number(maxZero), maxTakeoff: Number(maxTakeoff) }];
+  }));
+  function burnByWeight(profile, minutes) {
+    const growth = Math.exp(profile.rate * minutes + profile.climb);
+    const burnFor = weight => Math.round(weight * (growth - 1) + profile.taxi);
+    const full = Math.min(profile.maxZero + profile.landing, profile.maxTakeoff / growth);
+    const light = Math.min(profile.empty + profile.seats * 230 + profile.landing, full);
+    return { light: burnFor(light), full: burnFor(full) };
+  }
   function estimate(model, minutes, history = {}) {
     const item = info(model);
     const route = history.route?.fuel > 0 ? history.route : null;
@@ -54,7 +75,18 @@ Airbus A380|25000|559937|639340`.split("\n").map(line => {
     if (!item && !measured) return null;
     const timed = Number.isFinite(minutes) && minutes > 0;
     if (!route && !timed) return null;
+    // burn: consumo por hora de referência, usado também na autonomia do modelo.
     const burn = Math.max(item?.burn ?? 0, measured?.perHour ?? 0);
+    const profile = timed ? profiles.get(key(model)) : null;
+    if (profile) {
+      const weighed = burnByWeight(profile, minutes);
+      const byRoute = route !== null && route.fuel > weighed.light;
+      const burnt = Math.round(byRoute ? route.fuel : weighed.light), fuel = burnt + margin(burnt);
+      const heavy = Math.max(burnt, weighed.full);
+      return { fuel, trip: burnt, margin: fuel - burnt, burn, tank: item.tank, limit: item.limit, overTank: fuel > item.tank,
+        reserveMinutes, taxiMinutes: 0, source: byRoute ? "route" : "weight", below: false, count: byRoute ? route.count : 0,
+        fullFuel: heavy + margin(heavy) };
+    }
     const extraTaxi = history.timeSource === "catalog" ? 0 : taxiMinutes;
     const byTime = timed ? burn * (minutes + extraTaxi) / 60 : 0;
     const trip = Math.max(route?.fuel ?? 0, byTime);

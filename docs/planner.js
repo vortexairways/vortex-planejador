@@ -2163,7 +2163,7 @@ function rememberLimit(model, pounds) {
 const sameLeg = (item, route, model) => item.origin === route.origin && item.destination === route.destination &&
   (model === undefined || item.model === model);
 
-// Combustível previsto (calibrado em 30/11, ver combustivel.js): o maior entre o que a Vortex gastou nesta rota, o
+// Combustível previsto (ver combustivel.js): pelo peso e tempo no MD-11, A330 e 787-10; nos demais, o maior entre o que a Vortex gastou nesta rota, o
 // consumo medido do modelo e o de referência por hora. O bloco do catálogo já inclui tempo fora do cruzeiro.
 function planFuel(model, route, minutes, timeSource) {
   return VortexFuel.estimate(model, minutes, {
@@ -2176,6 +2176,7 @@ const flightCount = count => count + (count === 1 ? T(" voo", " flight") : T(" v
 function fuelNote(fuel) {
   if (!fuel) return T("modelo sem ficha", "no fuel sheet");
   const basis = fuel.source === "route" ? T("gasto nesta rota · ", "burnt on this route · ") + flightCount(fuel.count)
+    : fuel.source === "weight" ? T("só passageiros no simulador; com a carga toda, até ", "passengers only in the simulator; with all the cargo, up to ") + weightText(fuel.fullFuel)
     : fuel.source === "model" ? T("consumo do modelo · ", "model's burn · ") + flightCount(fuel.count)
       : fuel.below ? T("consumo de referência · o histórico (" + flightCount(fuel.count) + ") ficou abaixo dele", "reference burn · the history (" +
         flightCount(fuel.count) + ") came out lower")
@@ -2208,8 +2209,8 @@ function renderLoadFleet() {
   box.hidden = !route || !fleet.length;
   if (box.hidden) return;
   box.append(element("h3", "", T("Toda a frota em ", "Whole fleet on ") + loadPair(route)),
-    element("p", "meta", full ? full.fleetIntro() : T("Aeronaves na origem primeiro. Tempo: mediana dos voos da Vortex (ou catálogo). Combustível previsto: consumo de referência do modelo × (tempo + 15 min de táxi e subida), mais 1,5% de folga, no mínimo 1.000 lb (sem alternado, para levar o máximo de carga); o histórico da Vortex só entra quando gastou mais. Para projetar o lucro, use o cálculo abaixo com as ofertas do PilOps.",
-    "Aircraft at the departure first. Time: median of Vortex flights (or catalogue). Planned fuel: the model's reference burn × (time + 15 min for taxi and climb), plus a 1.5% margin, at least 1,000 lb (no alternate, to carry the most load); Vortex history only counts when it burnt more. To project the profit, use the calculator below with the PilOps offers.")));
+    element("p", "meta", full ? full.fleetIntro() : T("Aeronaves na origem primeiro. Tempo: mediana dos voos da Vortex (ou catálogo). Combustível previsto: no MD-11, A330 e 787-10, pelo peso do avião com os passageiros e pelo tempo; nos outros, consumo de referência × (tempo + 15 min de táxi e subida). Mais 1,5% de folga, no mínimo 1.000 lb (sem alternado, para levar o máximo de carga); o histórico da Vortex só entra quando gastou mais. Para projetar o lucro, use o cálculo abaixo com as ofertas do PilOps.",
+    "Aircraft at the departure first. Time: median of Vortex flights (or catalogue). Planned fuel: on the MD-11, A330 and 787-10, from the aircraft weight with passengers and the time; on the others, reference burn × (time + 15 min for taxi and climb). Plus a 1.5% margin, at least 1,000 lb (no alternate, to carry the most load); Vortex history only counts when it burnt more. To project the profit, use the calculator below with the PilOps offers.")));
   full?.fleetNotes(box);
   const stands = VortexStands.forRoute(standsData, route);
   box.append(element("p", "meta stands-line", standsLine(route, stands)));
