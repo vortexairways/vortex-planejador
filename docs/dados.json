@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-03T20:36:58.243Z",
+ "capturedAt": "2026-12-03T20:57:03.332Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -42,12 +42,12 @@
    "model": "Douglas MD-11",
    "airport": "RJTT",
    "base": "KJFK",
-   "status": "Atenção em motor"
+   "status": "EM USO · Atenção em motor"
   },
   {
    "prefix": "N2IUPG",
    "model": "Douglas MD-11",
-   "airport": "OTHH",
+   "airport": "LEMD",
    "base": "LEMD",
    "status": "EM USO"
   },
@@ -401,8 +401,8 @@
    "name": "astronauta",
    "role": "ADMIN",
    "level": null,
-   "totalMinutes": 143576,
-   "companyMinutes": 133275,
+   "totalMinutes": 143890,
+   "companyMinutes": 133590,
    "joined": "2026-05-23"
   },
   {
@@ -518,7 +518,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-12-03T20:36:58.243Z",
+ "pilotsCapturedAt": "2026-12-03T20:57:03.332Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -540,6 +540,17 @@
    "date": "2026-12-03",
    "minutes": 43,
    "nm": 6.45,
+   "paid": true
+  },
+  {
+   "pilot": "astronauta",
+   "prefix": "N2IUPG",
+   "model": "Douglas MD-11",
+   "origin": "OTHH",
+   "destination": "LEMD",
+   "date": "2026-12-03",
+   "minutes": 314,
+   "nm": 2875.87,
    "paid": true
   },
   {
@@ -2063,7 +2074,7 @@
  ],
  "flightsSince": "2026-11-02",
  "revenueMonitor": {
-  "readCount": 137,
+  "readCount": 138,
   "groups": [
    {
     "origin": "LEMD",
@@ -2105,10 +2116,10 @@
     "origin": "OTHH",
     "destination": "LEMD",
     "model": "Douglas MD-11",
-    "count": 12,
-    "lastDate": "2026-12-02",
-    "change": 0.277696,
-    "state": "alta"
+    "count": 13,
+    "lastDate": "2026-12-03",
+    "change": 0.033288,
+    "state": "estavel"
    },
    {
     "origin": "SBRF",
@@ -2531,7 +2542,7 @@
     "destination": "LEMD",
     "model": "Douglas MD-11",
     "count": 10,
-    "fuel": 71600
+    "fuel": 70000
    },
    {
     "origin": "UUWW",
@@ -2746,7 +2757,7 @@
     "origin": "OTHH",
     "destination": "LEMD",
     "count": 10,
-    "lastDate": "2026-12-02",
+    "lastDate": "2026-12-03",
     "byHour": 12,
     "byFlight": 19
    },
