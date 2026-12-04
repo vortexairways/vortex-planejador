@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-04T08:16:01.621Z",
+ "capturedAt": "2026-12-04T08:20:16.987Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -47,9 +47,9 @@
   {
    "prefix": "N2IUPG",
    "model": "Douglas MD-11",
-   "airport": "EFHK",
+   "airport": "LEMD",
    "base": "LEMD",
-   "status": "Sem alerta no cartão"
+   "status": "EM USO"
   },
   {
    "prefix": "N4XBCS",
@@ -518,7 +518,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-12-04T08:16:01.621Z",
+ "pilotsCapturedAt": "2026-12-04T08:20:16.987Z",
  "flights": [
   {
    "pilot": "Titanocs",
