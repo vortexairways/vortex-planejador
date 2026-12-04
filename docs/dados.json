@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-04T08:24:35.507Z",
+ "capturedAt": "2026-12-04T08:28:38.717Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -125,12 +125,12 @@
  "routes": [
   {
    "origin": "LEMD",
-   "destination": "OTHH",
+   "destination": "RJTT",
    "code": "VTX0001"
   },
   {
    "origin": "LEMD",
-   "destination": "RJTT",
+   "destination": "OTHH",
    "code": "VTX0001"
   },
   {
@@ -518,7 +518,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-12-04T08:24:35.507Z",
+ "pilotsCapturedAt": "2026-12-04T08:28:38.717Z",
  "flights": [
   {
    "pilot": "Titanocs",

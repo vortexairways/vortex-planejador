@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-04T08:24:35.507Z",
+ "capturedAt": "2026-12-04T08:28:38.717Z",
  "total": 225,
  "stands": [
   {
@@ -5981,10 +5981,10 @@
    "cargo": {
     "full": true,
     "max": 90000,
-    "pct": 153,
-    "text": "137.337 lbs / 90.000 lbs 153%",
+    "pct": 239,
+    "text": "214.925 lbs / 90.000 lbs 239%",
     "unit": "lb",
-    "value": 137337
+    "value": 214925
    },
    "city": "Madrid, ES",
    "code": "LEMD-C-06",
@@ -5992,9 +5992,9 @@
    "pax": {
     "full": true,
     "max": 1500,
-    "pct": 113,
-    "text": "1701 / 1500 Passageiros 113%",
-    "value": 1701
+    "pct": 138,
+    "text": "2074 / 1500 Passageiros 138%",
+    "value": 2074
    },
    "routes": {
     "codes": [],
