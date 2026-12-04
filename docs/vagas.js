@@ -36,15 +36,17 @@ const VortexStands = (() => {
     return { cargo: cargo.length >= 3 ? median(cargo) : null, pax: pax.length >= 3 ? median(pax) : null, samples: Math.max(cargo.length, pax.length) };
   }
 
-  function read(data) {
+  // saved: docs/vagas-ritmo.json (04/12), o ritmo guardado à parte; vale para a vaga que veio sem ritmo no vagas.json.
+  function read(data, saved = null) {
     if (!data || !Array.isArray(data.stands) || !Number.isFinite(Date.parse(data.capturedAt))) return null;
+    const kept = saved && typeof saved.ritmo === "object" && saved.ritmo ? saved.ritmo : {};
     const stands = data.stands.filter(stand => stand && typeof stand.code === "string" && /^[A-Z0-9]{3,5}$/.test(stand.airport))
       .map(stand => ({
         code: stand.code, airport: stand.airport, size: stand.size ?? null, expires: stand.expires ?? null,
         cargo: reading(stand.cargo), pax: reading(stand.pax),
         routes: stand.routes ? { codes: list(stand.routes.codes), destinations: list(stand.routes.destinations),
           count: Number.isInteger(stand.routes.count) ? stand.routes.count : null } : null,
-        rate: rate(stand.ritmo),
+        rate: rate(stand.ritmo || kept[stand.code]),
       }));
     return { capturedAt: data.capturedAt, stands };
   }

@@ -158,3 +158,19 @@ export function standRates(previous, stands, at) {
     return Object.keys(ritmo).length ? { ...stand, ritmo } : stand;
   });
 }
+
+// ---- Ritmo guardado à parte (04/12/2026) ----
+// A Vortex · Dono antiga grava docs/vagas.json sem o ritmo e apagava as medições a cada sincronização. O ritmo vai também
+// para docs/vagas-ritmo.json, que só as versões novas escrevem: quem sincroniza depois junta as medições guardadas ali
+// (as do vagas.json valem primeiro, quando existem: as Admins 2.0.53 a 2.0.56 só gravam lá).
+export function withSavedRates(previous, saved) {
+  if (!previous || !Array.isArray(previous.stands)) return previous;
+  const kept = saved && typeof saved.ritmo === "object" && saved.ritmo ? saved.ritmo : {};
+  return { ...previous, stands: previous.stands.map(stand => stand && !stand.ritmo && kept[stand.code] && typeof kept[stand.code] === "object"
+    ? { ...stand, ritmo: kept[stand.code] } : stand) };
+}
+export function standRatesFile(stands, at) {
+  const ritmo = {};
+  for (const stand of stands) if (stand && typeof stand.code === "string" && stand.ritmo) ritmo[stand.code] = stand.ritmo;
+  return { version: 1, capturedAt: at, ritmo };
+}

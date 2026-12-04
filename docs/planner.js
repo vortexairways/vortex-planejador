@@ -2373,7 +2373,9 @@ async function loadStands() {
   try {
     const response = await fetch(dataUrl("vagas.json"), { cache: "no-store" });
     if (!response.ok) return false;
-    const data = VortexStands.read(await response.json());
+    // O ritmo guardado à parte (04/12): sem ele, as vagas aparecem do mesmo jeito.
+    const saved = await fetch(dataUrl("vagas-ritmo.json"), { cache: "no-store" }).then(answer => answer.ok ? answer.json() : null).catch(() => null);
+    const data = VortexStands.read(await response.json(), saved);
     // Logo após sincronizar, o site pode ainda servir a versão anterior: a mais nova fica.
     if (!data || (standsData && Date.parse(data.capturedAt) <= Date.parse(standsData.capturedAt))) return false;
     standsData = data;

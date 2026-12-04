@@ -14,7 +14,7 @@
 // tools/empacotar-extensao-vagas.ps1.
 import "./leitura-vortex.js";
 import { buildSnapshot, routesNote } from "./dados.js";
-import { publicFuel, publicSnapshot } from "./publicacao.js";
+import { publicFuel, publicSnapshot, standRates, standRatesFile, withSavedRates } from "./publicacao.js";
 import { newerThan, publishTogether } from "./publicacao-github.js";
 
 const { company, readVortex } = globalThis.VortexReader;
@@ -130,7 +130,14 @@ async function sync() {
         if (stands && stands.withValues) {
           const theirs = await read("docs/vagas.json");
           if (newerThan(theirs, standsStarted)) vagasKept = theirs.capturedAt;
-          else out["docs/vagas.json"] = { version: 1, capturedAt: now.toISOString(), total: stands.total, stands: stands.stands };
+          else {
+            // Ritmo das vagas (04/12/2026): como a Vortex · Admin, mede quanto cada vaga encheu desde a leitura anterior e
+            // guarda também em docs/vagas-ritmo.json (até aqui esta extensão gravava sem ritmo e apagava as medições).
+            const at = now.toISOString();
+            const rated = standRates(withSavedRates(theirs, await read("docs/vagas-ritmo.json")), stands.stands, at);
+            out["docs/vagas.json"] = { version: 1, capturedAt: at, total: stands.total, stands: rated };
+            out["docs/vagas-ritmo.json"] = standRatesFile(rated, at);
+          }
         }
         return out;
       } });
