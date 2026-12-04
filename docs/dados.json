@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-04T22:30:12.194Z",
+ "capturedAt": "2026-12-04T22:35:20.492Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -229,11 +229,6 @@
    "code": "VTX0000"
   },
   {
-   "origin": "RJTT",
-   "destination": "OMDM",
-   "code": "VTX4444"
-  },
-  {
    "origin": "HLLM",
    "destination": "ENTC",
    "code": "VTX0000"
@@ -382,6 +377,11 @@
    "origin": "SBKP",
    "destination": "SBGL",
    "code": "VTX0006"
+  },
+  {
+   "origin": "RJTT",
+   "destination": "OMDM",
+   "code": "VTX4444"
   }
  ],
  "hubs": [
@@ -518,7 +518,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-12-04T22:30:12.194Z",
+ "pilotsCapturedAt": "2026-12-04T22:35:20.492Z",
  "flights": [
   {
    "pilot": "Titanocs",

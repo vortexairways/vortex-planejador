@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-04T22:30:12.194Z",
+ "capturedAt": "2026-12-04T22:35:20.492Z",
  "total": 225,
  "stands": [
   {
@@ -5029,6 +5029,33 @@
    "size": "large"
   },
   {
+   "airport": "SBCT",
+   "cargo": {
+    "max": 90000,
+    "pct": 99,
+    "text": "88.746 lbs / 90.000 lbs 99%",
+    "unit": "lb",
+    "value": 88746
+   },
+   "city": "Curitiba, BR",
+   "code": "SBCT-C-02",
+   "expires": "2027-10-03",
+   "pax": {
+    "max": 1500,
+    "pct": 97,
+    "text": "1459 / 1500 Passageiros 97%",
+    "value": 1459
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
    "airport": "LTAI",
    "cargo": {
     "max": 90000,
@@ -5106,33 +5133,6 @@
     "destinations": [],
     "limit": 10,
     "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "SBCT",
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "88.746 lbs / 90.000 lbs 99%",
-    "unit": "lb",
-    "value": 88746
-   },
-   "city": "Curitiba, BR",
-   "code": "SBCT-C-02",
-   "expires": "2027-10-03",
-   "pax": {
-    "max": 1500,
-    "pct": 97,
-    "text": "1459 / 1500 Passageiros 97%",
-    "value": 1459
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
    },
    "size": "large"
   },
@@ -5555,21 +5555,20 @@
   {
    "airport": "RJTT",
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.962 lbs / 90.000 lbs 100%",
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
     "unit": "lb",
-    "value": 89962
+    "value": 0
    },
    "city": "Tokyo, JP",
    "code": "RJTT-C-06",
    "expires": "2027-10-29",
    "pax": {
     "max": 1500,
-    "pct": 98,
-    "text": "1470 / 1500 Passageiros 98%",
-    "value": 1470
+    "pct": 73,
+    "text": "1089 / 1500 Passageiros 73%",
+    "value": 1089
    },
    "routes": {
     "codes": [],
