@@ -630,7 +630,12 @@ function paintFleetLegend() {
     item("park-dot", T("Aviões no aeroporto (quantidade)", "Aircraft at the airport (count)")),
     item("park-dot busy", T("Em uso na sincronização", "In use at the sync")),
     ...(VortexStands.crowded(standsData).some(item => item.full === item.stands) ? [item("park-dot stand-full", T("Todas as vagas lotadas: precisa de voo saindo", "All stands full: needs flights out"))] : []),
-    item("ln", T("Malha: linha mais grossa, mais voos", "Network: thicker line, more flights"), "--c:#5b8db8;height:.32rem"),
+    ...(mission.panel ? [
+      item("ln", T("Nacional", "Domestic"), "--c:" + missionColors[missionTheme].nacional),
+      item("ln", T("Continental", "Continental"), "--c:" + missionColors[missionTheme].continental),
+      item("ln", T("Intercontinental", "Intercontinental"), "--c:" + missionColors[missionTheme].intercontinental),
+    ] : []),
+    item("ln", T("Linha mais grossa: mais voos", "Thicker line: more flights"), "--c:#5b8db8;height:.32rem"),
     item("ln dashed", T("Rota sem voo", "Route with no flights") + (flightsSince ? T(" desde ", " since ") + dayText(flightsSince) : ""), "--c:#5b8db8"),
     ...(liveState.enabled ? [
       item("live-dot air", T("Em voo", "In flight")),
@@ -694,8 +699,219 @@ function parkPopup(group) {
     list.append(line);
   }
   box.append(list);
+  if (document.querySelector("#mission-inspector")) box.append(button(T("Ver conexões", "See connections"), "secondary small", () => missionAt(group.code)));
   return box;
 }
+
+
+const mission = {
+  airport: "", route: null, scope: "", model: "", screen: "airport",
+  search: document.querySelector("#mission-search"), input: document.querySelector("#mission-query"),
+  names: document.querySelector("#mission-airports"), kind: document.querySelector("#mission-scope"),
+  aircraft: document.querySelector("#mission-model"), panel: document.querySelector("#mission-inspector"),
+  count: document.querySelector("#mission-count"), reset: document.querySelector("#mission-reset"),
+};
+const missionMatch = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+const missionRouteKey = route => route.origin + "-" + route.destination;
+const missionPlaces = () => [...new Set([...routes.flatMap(route => [route.origin, route.destination]), ...fleet.map(plane => plane.airport)])]
+  .filter(code => airports[code]).sort();
+function missionRouteList() {
+  if (!mission.scope && !mission.model && !mission.airport) return routes;
+  return routes.filter(route => (!mission.scope || scopeOf([route.origin, route.destination]).kind === mission.scope) &&
+    (!mission.model || canFly({ model: mission.model }, route.origin, route.destination)) &&
+    (!mission.airport || route.origin === mission.airport || route.destination === mission.airport));
+}
+function paintMissionControls() {
+  if (!mission.panel) return;
+  const visible = missionRouteList();
+  mission.count.textContent = plural(visible.length, T("trecho", "leg"), T("trechos", "legs")) + " / " + routes.length;
+  const codes = missionPlaces();
+  mission.names.replaceChildren(...codes.map(code => new Option(code + " · " + placeName(code), code)));
+  const models = [...new Set(fleet.map(plane => plane.model))].sort();
+  if (!models.includes(mission.model)) mission.model = "";
+  mission.aircraft.replaceChildren(new Option(T("Toda a frota", "All aircraft"), ""), ...models.map(model => new Option(model, model)));
+  mission.aircraft.value = mission.model;
+  mission.kind.value = mission.scope;
+  if (mission.airport && !codes.includes(mission.airport)) mission.airport = "";
+  paintMissionInspector();
+}
+function missionDraw() {
+  if (!mission.panel) return;
+  drawFleetMap();
+  paintMissionInspector();
+  mission.count.textContent = plural(missionRouteList().length, T("trecho", "leg"), T("trechos", "legs")) + " / " + routes.length;
+}
+function missionAt(code) {
+  if (!mission.panel || !airports[code]) return;
+  mission.airport = code;
+  mission.route = null;
+  mission.screen = "airport";
+  mission.input.value = code;
+  if (fleetMap && fleetMapBox.offsetWidth) {
+    fleetTouched = true;
+    if (liveState.follow && liveState.selected) setFollow(false);
+    const { lat, lon } = airports[code];
+    fleetMap.setView([lat, lon], Math.max(fleetMap.getZoom(), 4), { animate: false });
+  }
+  missionDraw();
+}
+function missionInspect(route) {
+  mission.route = missionRouteKey(route);
+  mission.screen = "route";
+  missionDraw();
+}
+function missionReset() {
+  Object.assign(mission, { airport: "", route: null, scope: "", model: "", screen: "airport" });
+  mission.input.value = "";
+  mission.kind.value = "";
+  mission.aircraft.value = "";
+  drawFleetMap();
+  paintMissionControls();
+  fleetTouched = false;
+  if (liveState.follow && liveState.selected) setFollow(false);
+  fleetMapFit();
+}
+function selectMissionAirport(event) {
+  event.preventDefault();
+  const query = missionMatch(mission.input.value);
+  if (!query) { missionReset(); return; }
+  const codes = missionPlaces();
+  const exact = codes.find(code => missionMatch(code) === query);
+  const results = codes.filter(code => missionMatch([code, placeName(code), airportName(code)].join(" ")).includes(query));
+  if (exact || results.length === 1) { missionAt(exact || results[0]); return; }
+  mission.panel.replaceChildren(element("h3", "", T("Buscar aeroporto", "Find airport")));
+  if (!results.length) { mission.panel.append(element("p", "mission-muted", T("Nenhum aeroporto da Vortex encontrado.", "No Vortex airport found."))); return; }
+  const list = element("ul", "mission-links");
+  for (const code of results.slice(0, 12)) {
+    const item = element("li");
+    item.append(button(code + " · " + placeName(code), "mission-row", () => missionAt(code)));
+    list.append(item);
+  }
+  mission.panel.append(list);
+}
+function missionStation(code) {
+  const box = element("div", "mission-station");
+  const heading = element("div", "mission-profile-head");
+  const details = element("div");
+  details.append(element("b", "mission-code", code), element("h3", "", placeName(code)));
+  heading.append(details);
+  const weather = element("a", "mission-weather", "METAR ↗");
+  weather.href = "https://aviationweather.gov/api/data/metar?ids=" + encodeURIComponent(code) + "&format=raw";
+  weather.target = "_blank";
+  weather.rel = "noopener noreferrer";
+  weather.setAttribute("aria-label", T("Consultar METAR de ", "Get METAR for ") + code);
+  heading.append(weather);
+  box.append(heading, element("p", "mission-muted", airportName(code)));
+  const here = fleet.filter(plane => plane.airport === code && (!mission.model || plane.model === mission.model));
+  const free = here.filter(plane => !unavailable(plane) && !reservationOf(plane.prefix));
+  const stats = element("div", "mission-stats");
+  stats.append(element("span", "", plural(free.length, T("aeronave livre", "aircraft available"), T("aeronaves livres", "aircraft available"))));
+  const stands = VortexStands.forRoute(standsData, { origin: code, code: "", destination: "" });
+  if (stands?.atAirport) stats.append(element("span", "", plural(stands.atAirport, T("vaga", "stand"), T("vagas", "stands"))));
+  box.append(stats);
+  return box;
+}
+function missionConnectionList(title, rows, origin) {
+  const group = element("section", "mission-connections");
+  group.append(element("h4", "", title + " · " + rows.length));
+  if (!rows.length) return group;
+  const list = element("ul", "mission-links");
+  for (const route of rows) {
+    const code = route.origin === origin ? route.destination : route.origin;
+    const item = element("li");
+    const choose = button("", "mission-row", () => missionInspect(route));
+    choose.append(element("b", "", code), element("span", "", placeName(code)), element("small", "", nm(distance(route.origin, route.destination))));
+    item.append(choose);
+    list.append(item);
+  }
+  group.append(list);
+  return group;
+}
+function paintMissionInspector() {
+  if (!mission.panel) return;
+  const active = missionRouteList();
+  const selected = active.find(route => missionRouteKey(route) === mission.route);
+  mission.panel.replaceChildren();
+  if (mission.screen === "route" && selected) {
+    const { origin, destination } = selected;
+    if (mission.airport) mission.panel.append(button(T("← Aeroporto", "← Airport"), "mission-back", () => missionAt(mission.airport)));
+    else mission.panel.append(button(T("← Visão da malha", "← Network overview"), "mission-back", () => {
+      mission.route = null; mission.screen = "airport"; missionDraw();
+    }));
+    mission.panel.append(element("h3", "mission-leg-title", origin + " → " + destination),
+      element("p", "mission-muted", placeName(origin) + " → " + placeName(destination)));
+    const cover = routeCoverage(selected);
+    const modelMatch = plane => !mission.model || plane.model === mission.model;
+    const ready = cover.here.filter(modelMatch), possible = cover.free.filter(modelMatch);
+    const plane = ready[0] || possible[0] || null;
+    const time = plane ? blockEstimate(cover.miles, plane, origin, destination).minutes : null;
+    const stats = element("div", "mission-stats");
+    stats.append(element("span", "", selected.code), element("span", "", nm(cover.miles)));
+    if (time) stats.append(element("span", "", clock(time)));
+    mission.panel.append(stats);
+    const direct = isRegistered(destination, origin);
+    const linked = VortexStands.routeBinding?.(standsData, selected, routes);
+    mission.panel.append(element("p", "mission-status", ready.length ? T("Livre na origem · ", "Available at departure · ") + ready.map(item => item.prefix).join(", ")
+      : possible.length ? T("Precisa de traslado · ", "Ferry required · ") + possible.map(item => item.prefix + " · " + item.airport).join(", ")
+        : T("Sem aeronave livre compatível", "No compatible free aircraft")),
+      element("p", "mission-muted", direct ? T("Retorno direto cadastrado", "Direct return registered") : T("Sem retorno direto cadastrado", "No direct return registered")),
+      element("p", "mission-muted", linked === "explicit" ? T("Vaga vinculada à rota", "Stand linked to this route")
+        : linked === "inferred" ? T("Vínculo da vaga inferido", "Stand link inferred")
+          : T("Vaga por destino não confirmada", "Destination stand unconfirmed")));
+    if (plane) mission.panel.append(button(T("Comparar cargas", "Compare loads"),
+      "mission-primary", () => openLoad(selected, plane)));
+    mission.panel.append(button(T("Ver próximas saídas em ", "See onward routes at ") + destination, "mission-secondary", () => missionAt(destination)));
+    return;
+  }
+  if (mission.airport) {
+    const code = mission.airport;
+    mission.panel.append(missionStation(code),
+      missionConnectionList(T("Partidas", "Departures"), active.filter(route => route.origin === code), code),
+      missionConnectionList(T("Chegadas", "Arrivals"), active.filter(route => route.destination === code), code));
+    if (!active.length) mission.panel.append(element("p", "mission-muted", T("Nenhum trecho neste aeroporto com os filtros atuais.", "No leg at this airport matches the current filters.")));
+    return;
+  }
+  mission.panel.append(element("h3", "", T("Aeroportos da malha", "Network airports")),
+    element("p", "mission-muted", T("Selecione um aeroporto para consultar conexões, frota e METAR.", "Select an airport to check connections, aircraft and METAR.")));
+  const served = new Set(active.flatMap(route => [route.origin, route.destination]));
+  const choices = [...new Set([...hubs, ...fleet.map(plane => plane.airport)])].filter(code => served.has(code)).slice(0, 9);
+  const list = element("ul", "mission-links");
+  for (const code of choices) {
+    const item = element("li");
+    const choose = button("", "mission-row", () => missionAt(code));
+    choose.append(element("b", "", code), element("span", "", placeName(code)));
+    item.append(choose);
+    list.append(item);
+  }
+  mission.panel.append(list);
+}
+const missionColors = {
+  dark: { nacional: "#60dcc1", continental: "#72c3f2", intercontinental: "#8b9dfb", indefinida: "#9db4ce" },
+  light: { nacional: "#217f72", continental: "#186995", intercontinental: "#526ed1", indefinida: "#607997" },
+};
+mission.search?.addEventListener("submit", selectMissionAirport);
+mission.kind?.addEventListener("change", () => { mission.scope = mission.kind.value; missionDraw(); });
+mission.aircraft?.addEventListener("change", () => { mission.model = mission.aircraft.value; missionDraw(); });
+mission.reset?.addEventListener("click", missionReset);
+const themeButton = document.querySelector("#mission-theme");
+const themeKey = "vortex-tema";
+let missionTheme = "dark";
+try { if (localStorage.getItem(themeKey) === "light") missionTheme = "light"; } catch { /* sem armazenamento */ }
+function paintMissionTheme() {
+  document.documentElement.dataset.vortexTheme = missionTheme;
+  const dark = missionTheme === "dark";
+  themeButton?.setAttribute("aria-checked", String(dark));
+  if (mission.input) mission.input.placeholder = T("Aeroporto ou cidade", "Airport or city");
+}
+themeButton?.addEventListener("click", () => {
+  missionTheme = missionTheme === "dark" ? "light" : "dark";
+  try { localStorage.setItem(themeKey, missionTheme); } catch { /* sem armazenamento */ }
+  paintMissionTheme();
+  drawFleetMap();
+  paintFleetLegend();
+});
+paintMissionTheme();
+
 
 function drawFleetMap() {
   if (!fleetMap) return;
@@ -710,15 +926,26 @@ function drawFleetMap() {
   fleetLayers.parked.clearLayers();
   // Pente fino de 29/11: a linha engrossa com os voos lidos no par (ida e volta somadas) e fica tracejada sem voo nenhum.
   const flown = pairFlights();
-  for (const pair of VortexFleetMap.pairs(routes, airports)) {
+  const visible = missionRouteList();
+  const directions = new Map(visible.map(route => [missionRouteKey(route), route]));
+  for (const pair of VortexFleetMap.pairs(visible, airports)) {
     const points = arc(pair.origin, pair.destination);
     const count = flown.get([pair.origin, pair.destination].sort().join("-")) || 0;
     const style = fleetLineStyle(count);
-    const info = pair.origin + " ⇄ " + pair.destination + " · " + (count ? plural(count, T("voo", "flight"), T("voos", "flights")) : T("sem voo", "no flights")) +
-      (flightsSince ? T(" desde ", " since ") + dayText(flightsSince) : "");
+    const outward = directions.get(pair.origin + "-" + pair.destination);
+    const inward = directions.get(pair.destination + "-" + pair.origin);
+    const choice = outward?.origin === mission.airport ? outward : inward?.origin === mission.airport ? inward : outward || inward;
+    const active = mission.route === missionRouteKey(choice) || (inward && mission.route === missionRouteKey(inward)) ||
+      (outward && mission.route === missionRouteKey(outward));
+    const context = scopeOf([pair.origin, pair.destination]);
+    const label = outward && inward ? pair.origin + " ⇄ " + pair.destination : choice.origin + " → " + choice.destination;
+    const info = label + " · " + nm(distance(pair.origin, pair.destination)) + " · " +
+      (count ? plural(count, T("voo", "flight"), T("voos", "flights")) : T("sem voo", "no flights"));
     for (const offset of offsets) {
-      L.polyline(shifted(points, offset), { color: efb.network, ...style, lineCap: "round" })
-        .bindTooltip(info, { className: "efb-tip", sticky: true }).addTo(fleetLayers.routes);
+      const line = L.polyline(shifted(points, offset), { color: active ? (missionTheme === "dark" ? "#ff8a87" : "#b93248") : missionColors[missionTheme][context.kind],
+        ...style, opacity: active ? 1 : style.opacity, weight: active ? 3.5 : style.weight, lineCap: "round" });
+      line.bindTooltip(info, { className: "efb-tip", sticky: true }).addTo(fleetLayers.routes);
+      if (mission.panel) line.on("click", () => missionInspect(choice));
     }
   }
   const { groups } = VortexFleetMap.groups(fleet, airports);
@@ -744,6 +971,20 @@ function drawFleetMap() {
       L.marker([airports[item.code].lat, airports[item.code].lon + offset], {
         icon: L.divIcon({ className: "fleet-park-icon", html: icon, iconSize: [0, 0] }), keyboard: false, zIndexOffset: 400,
       }).bindPopup(() => crowdedPopup(item), { className: "efb-pop", maxWidth: 280 }).addTo(fleetLayers.parked);
+    }
+  }
+  if (mission.panel) {
+    const occupied = new Set([...groups.map(group => group.code), ...crowded.keys()]);
+    for (const code of new Set(visible.flatMap(route => [route.origin, route.destination]))) {
+      if (occupied.has(code) || !airports[code]) continue;
+      const airport = airports[code];
+      for (const offset of offsets) {
+        const marker = L.marker([airport.lat, airport.lon + offset], { keyboard: offset === 0, title: code + " · " + placeName(code),
+          icon: L.divIcon({ className: "mission-airport-marker" + (hubs.has(code) ? " hub" : "") + (mission.airport === code ? " selected" : ""),
+            html: element("i"), iconSize: [8, 8] }),
+        });
+        marker.on("click", () => missionAt(code)).addTo(fleetLayers.parked);
+      }
     }
   }
   drawLive();
@@ -1202,6 +1443,7 @@ const fleetLive = {
 function renderFleetMap() {
   paintFleetStatus();
   paintFleetLegend();
+  paintMissionControls();
   drawFleetMap();
 }
 
@@ -2952,6 +3194,7 @@ function renderSnapshotStatus() {
 // Tudo o que depende do idioma: textos fixos, cabeçalho da coleta, listas dos filtros e todas as seções.
 function paintAll() {
   applyStaticTexts();
+  paintMissionTheme();
   if (!fleet.length) return;
   renderSnapshotStatus();
   paintTotals();

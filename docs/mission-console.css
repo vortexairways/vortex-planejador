@@ -1,0 +1,299 @@
+
+/* Mission console. Public data panels and the extension share the same palette. */
+:root {
+  --mission-bg: #0a101b;
+  --mission-panel: #111d2d;
+  --mission-raised: #17263a;
+  --mission-line: #283b55;
+  --mission-ink: #eaf3ff;
+  --mission-muted: #a3b5cc;
+  --mission-accent: #82e5f2;
+  --mission-type: "Bahnschrift", "Aptos", "Segoe UI", system-ui, sans-serif;
+  --mission-mono: "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
+}
+:root[data-vortex-theme="light"] {
+  --mission-bg: #e4ecf6;
+  --mission-panel: #f7faff;
+  --mission-raised: #e7effa;
+  --mission-line: #bccde1;
+  --mission-ink: #172943;
+  --mission-muted: #465d77;
+  --mission-accent: #11617d;
+}
+body { background: var(--mission-bg); font-family: var(--mission-type); }
+.shell { width: min(1540px, calc(100% - clamp(1.2rem, 5vw, 5rem))); }
+.top { background: #080e18; border-bottom: 1px solid #263b55; }
+.top-inner { min-height: 4.3rem; }
+.brand { gap: .65rem; }
+.brand img.emblem { width: 2.8rem; height: 2.8rem; filter: none; }
+.brand strong { font-size: 1rem; letter-spacing: .22em; }
+.brand small { color: #a9bdd4; letter-spacing: .26em; font: .62rem/1.3 var(--mission-mono); }
+.mission-theme {
+  color: #bcecf5;
+  border: 1px solid #35516b;
+  background: #152437;
+  display: inline-flex;
+  align-items: center;
+  gap: .12rem;
+  padding: .17rem;
+  border-radius: .45rem;
+  white-space: nowrap;
+}
+.mission-theme span { padding: .24rem .42rem; border-radius: .29rem; }
+.mission-theme[aria-checked="false"] span:first-child { color: #16446b; background: #f5f9ff; }
+.mission-theme[aria-checked="true"] span:last-child { color: #0b2637; background: #9eeaf2; }
+.mission-theme:hover { background: #24405b; }
+.hero {
+  margin-top: clamp(.6rem, 2vw, 1.4rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 30%);
+  padding: clamp(1.1rem, 2.5vw, 2.4rem);
+  gap: 1.25rem;
+  isolation: isolate;
+  border: 1px solid #304764;
+  border-radius: .7rem;
+  background: radial-gradient(ellipse at 61% 110%, #20446a 2%, transparent 56%), linear-gradient(118deg, #0d1728, #101c30 58%, #162741);
+  box-shadow: 0 .7rem 2rem #02071140;
+}
+.hero::after {
+  width: 36rem;
+  height: 15rem;
+  top: -7rem;
+  left: 24%;
+  transform: rotate(-19deg);
+  border: 1px solid #a9dbff30;
+  border-radius: 50%;
+  background: none;
+  box-shadow: 0 0 0 22px #82c3ef0a, 0 0 0 46px #7cb8e00a;
+  pointer-events: none;
+  z-index: -1;
+}
+.hero-logo {
+  position: absolute;
+  top: 50%;
+  left: 60%;
+  transform: translate(-59%, -50%);
+  width: min(20%, 10rem);
+  height: auto;
+  opacity: .48;
+  filter: drop-shadow(0 0 20px #59a4ee55);
+  z-index: -1;
+}
+.hero-text { max-width: 43rem; }
+.hero h1 { margin: .12rem 0 .15rem; font-size: clamp(2.1rem, 4.5vw, 4.2rem); letter-spacing: -.045em; line-height: 1.02; text-shadow: none; }
+.hero .hero-text p { max-width: 30rem; font-size: .92rem; color: #b7cbdf; }
+.hero .hero-text .mission-eyebrow { color: #93dfec; font-family: var(--mission-mono); font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .58rem; margin-top: 1rem; }
+.hero-action, .hero-action.hero-alt { padding: .5rem .75rem; border-radius: .32rem; margin: 0; }
+.hero-action { background: #9eeaf2; color: #0b2637; }
+.hero-action.hero-alt { color: #e0efff; background: #263f5e; border: 1px solid #597595; }
+.hero-action.hero-alt:hover { background: #365576; }
+.hero .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; background: #0b1628d9; border: 1px solid #345070; border-radius: .5rem; }
+.hero .summary div { min-height: 3.5rem; padding: .5rem .65rem; border: 0; border-right: 1px solid #233951; border-bottom: 1px solid #233951; border-radius: 0; background: transparent; }
+.hero .summary div:nth-child(3n) { border-right: 0; }
+.hero .summary div:nth-child(n+4) { border-bottom: 0; }
+.hero .summary strong { font: 600 clamp(1rem, 2.3vw, 1.55rem)/1.22 var(--mission-mono); color: #e5f7ff; }
+.hero .summary span { font-size: .7rem; color: #abc4dc; }
+.section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 850;
+  background: var(--mission-bg);
+  margin-inline: 0;
+  padding: .56rem 0;
+  border-bottom: 1px solid var(--mission-line);
+  flex-wrap: nowrap;
+  gap: .2rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mission-line) transparent;
+}
+.section-nav a {
+  color: var(--mission-muted);
+  border-radius: .3rem;
+  padding: .38rem .52rem;
+  flex-shrink: 0;
+}
+.section-nav a:hover, .section-nav a[aria-current="location"] { color: var(--mission-ink); background: var(--mission-raised); text-decoration: none; }
+section[id], #page-heading { scroll-margin-top: 3.35rem; }
+footer { color: var(--mission-muted); }
+footer .meta, footer a { color: var(--mission-muted); }
+.card { border-radius: .65rem; }
+.card:target { outline: 2px solid #71c8e7; outline-offset: 2px; }
+.section-heading .eyebrow { font-family: var(--mission-mono); letter-spacing: .11em; }
+#fleet-map-card {
+  margin-top: .85rem;
+  color: var(--mission-ink);
+  background: var(--mission-panel);
+  border-color: var(--mission-line);
+  box-shadow: 0 .7rem 2rem #02071133;
+}
+#fleet-map-card h2, #fleet-map-card .eyebrow { color: var(--mission-ink); }
+#fleet-map-card .eyebrow { color: var(--mission-accent); }
+#fleet-map-card .fleet-map-note, #fleet-map-card .legend { color: var(--mission-muted); }
+.mission-toolbar {
+  padding: .62rem 1rem;
+  border-top: 1px solid var(--mission-line);
+  border-bottom: 1px solid var(--mission-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem .65rem;
+  align-items: center;
+  background: var(--mission-raised);
+}
+.mission-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--mission-muted);
+  font-size: .74rem;
+  min-width: 0;
+}
+.mission-search { display: flex; flex: 1 1 17rem; min-width: 0; gap: .32rem; }
+.mission-toolbar input, .mission-toolbar select {
+  font: .84rem var(--mission-type);
+  color: var(--mission-ink);
+  background: var(--mission-panel);
+  border: 1px solid var(--mission-line);
+  border-radius: .32rem;
+  padding: .42rem .55rem;
+  min-height: 2.24rem;
+  margin: 0;
+  width: auto;
+  min-width: 0;
+}
+.mission-toolbar input { flex: 1; width: 100%; }
+.mission-toolbar input::placeholder { color: var(--mission-muted); }
+.mission-primary, .mission-secondary {
+  padding: .48rem .65rem;
+  border: 1px solid var(--mission-line);
+  border-radius: .32rem;
+  font-size: .82rem;
+}
+.mission-primary { background: #9eeaf2; color: #0b2637; border-color: #83d9ea; }
+.mission-primary:hover { background: #c6f4fa; }
+.mission-secondary { background: var(--mission-panel); color: var(--mission-accent); }
+.mission-secondary:hover { background: var(--mission-raised); }
+.mission-viewport { display: grid; grid-template-columns: minmax(0, 1fr) clamp(15rem, 24%, 21rem); }
+#fleet-map { height: clamp(400px, 48vw, 590px); }
+.mission-inspector {
+  border-left: 1px solid var(--mission-line);
+  min-width: 0;
+  max-height: clamp(400px, 48vw, 590px);
+  padding: .9rem 1rem;
+  overflow: auto;
+  scrollbar-color: var(--mission-line) transparent;
+}
+.mission-inspector h3 { margin: 0 0 .2rem; font-size: 1.07rem; color: var(--mission-ink); }
+.mission-inspector .mission-leg-title { font-family: var(--mission-mono); font-size: 1.04rem; }
+.mission-muted { color: var(--mission-muted); font-size: .8rem; margin: .28rem 0 .55rem; }
+.mission-profile-head { display: flex; justify-content: space-between; align-items: start; gap: .5rem; }
+.mission-code, .mission-count, .mission-weather, .mission-back { font: 600 .74rem/1.35 var(--mission-mono); color: var(--mission-accent); }
+.mission-weather, .mission-back { white-space: nowrap; }
+.mission-back { background: transparent; padding: .2rem 0; border: 0; margin: 0 0 .58rem; }
+.mission-back:hover { text-decoration: underline; }
+.mission-stats { display: flex; flex-wrap: wrap; gap: .25rem; margin: .55rem 0; }
+.mission-stats span {
+  background: var(--mission-raised);
+  padding: .22rem .4rem;
+  border: 1px solid var(--mission-line);
+  border-radius: .28rem;
+  font: .7rem/1.4 var(--mission-mono);
+}
+.mission-status { font-size: .84rem; margin: .6rem 0 .4rem; color: var(--mission-accent); overflow-wrap: anywhere; }
+.mission-inspector > button:not(.mission-back) { margin: .3rem .2rem .1rem 0; }
+.mission-connections h4 { margin: .8rem 0 .36rem; color: var(--mission-accent); font: .76rem var(--mission-mono); }
+.mission-links { list-style: none; padding: 0; margin: .35rem 0 .6rem; }
+.mission-links li + li { border-top: 1px solid var(--mission-line); }
+.mission-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--mission-ink);
+  padding: .45rem .26rem;
+}
+.mission-row:hover { background: var(--mission-raised); }
+.mission-row b { font: 600 .77rem var(--mission-mono); color: var(--mission-accent); }
+.mission-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .81rem; }
+.mission-row small { white-space: nowrap; color: var(--mission-muted); font-size: .68rem; }
+.mission-airport-marker { background: transparent; border: 0; }
+.mission-airport-marker i { display: block; width: .48rem; height: .48rem; border-radius: 50%; background: #16293c; border: 1px solid #a2d3f3; box-shadow: 0 0 0 2px #080e19bc; }
+.mission-airport-marker.hub i { background: #7adce7; border-color: #d0fcff; }
+.mission-airport-marker.selected i { background: #ff6c6e; border-color: #ffd3d3; box-shadow: 0 0 0 3px #ff6c6e55; }
+:root:not([data-vortex-theme="light"]) {
+  color: #d9e7f6;
+  --navy: #deebfb;
+  --blue: #7dc8f3;
+  --muted: #a6bad0;
+  --border: #2e425b;
+  color-scheme: dark;
+}
+:root:not([data-vortex-theme="light"]) :is(.card, dialog, .notice, .secondary, select, .filters input, .load-card input, .load-card textarea,
+  .load-card fieldset, .scale-option, .operation-route, .board-col, .link-card) { background-color: #111d2d; color: #e0ecfb; border-color: #30455f; }
+:root:not([data-vortex-theme="light"]) :is(.notice, .explain, .stat, .scale-next, .load-review, #results .route-result,
+  .sim-result, .operation-path, .group-banner, .board-col li, .scale-progress, .admin-update) { background-color: #192940; border-color: #3b5674; color: #dae9fa; }
+:root:not([data-vortex-theme="light"]) :is(.secondary:hover, .stat:hover, .stat[aria-pressed="true"]) { background-color: #24415e; }
+:root:not([data-vortex-theme="light"]) :is(.detail, .explain-body, .stat strong, .operation-card .stat strong,
+  .notice p, .role, .list .row-head button, .card .item-heading, .table th, .table td, .card .section-heading .meta) { color: #ccdef0; }
+:root:not([data-vortex-theme="light"]) :is(.link-button, .airport-link, .list a:not(.secondary), .nav-top) { color: #93d5f7; }
+:root:not([data-vortex-theme="light"]) :is(.admin-fill input:not([type="checkbox"]), .admin-fill textarea, .admin-fill fieldset,
+  .fill-suggest, .fill-airport, .fill-airport-planes li, .admin-manual, .picks-vacate, .picks-list > li,
+  .picks-more, .load-fill, .manage-block, .manage-card details) { background-color: #17283d; color: #dceafa; border-color: #314b67; }
+:root:not([data-vortex-theme="light"]) :is(button:disabled, .admin-fill .fill-buttons button:disabled) { background-color: #142338; color: #849bb5; border-color: #425b75; }
+:root:not([data-vortex-theme="light"]) :is(.picks-money, .picks-plane, .picks-figures, .picks-next:not(.dead), .fill-airport strong) { color: #c3e6f8; }
+:root:not([data-vortex-theme="light"]) #fleet-map-card .mission-row:focus-visible,
+:root:not([data-vortex-theme="light"]) .section-nav a:focus-visible { outline-color: #9eeaf2; }
+@media (max-width: 960px) {
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(210px, 38%); }
+  .hero-logo { opacity: .35; }
+  .mission-viewport { grid-template-columns: minmax(0, 1fr) 14.5rem; }
+  .mission-toolbar { align-items: end; }
+}
+@media (max-width: 670px) {
+  .top-inner { min-height: 3.65rem; }
+  .brand img.emblem { width: 2rem; height: 2rem; }
+  .brand strong { font-size: .8rem; }
+  .brand small { font-size: .52rem; }
+  .top-actions { gap: .32rem; }
+  .top-actions a { font-size: .65rem; max-width: 5rem; }
+  .mission-theme { font-size: .66rem; }
+  .mission-theme span { padding: .18rem .28rem; }
+  .hero { grid-template-columns: minmax(0, 1fr); padding: 1rem; gap: .75rem; }
+  .hero .summary { grid-column: auto; }
+  .hero-logo { left: 76%; top: 30%; width: 24%; }
+  .hero .summary div { min-height: 2.7rem; padding: .32rem .5rem; }
+  .mission-toolbar { padding: .55rem .65rem; gap: .45rem; }
+  .mission-search { flex-basis: 100%; }
+  .mission-toolbar label { flex: 1 1 calc(50% - .45rem); flex-direction: column; align-items: stretch; gap: .12rem; }
+  .mission-toolbar select { width: 100%; }
+  .mission-viewport { grid-template-columns: minmax(0, 1fr); }
+  #fleet-map { height: clamp(292px, 56vh, 425px); }
+  .mission-inspector { border-left: 0; border-top: 1px solid var(--mission-line); max-height: 25rem; padding: .72rem .8rem; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+
+
+:root[data-vortex-theme="light"] .top { background: #f4f8fd; border-color: #c9d9eb; color: #172943; }
+:root[data-vortex-theme="light"] .top-actions a, :root[data-vortex-theme="light"] .brand small { color: #3e5774; }
+:root[data-vortex-theme="light"] .mission-theme { color: #183658; background: #e2edf9; border-color: #b8cce4; }
+:root[data-vortex-theme="light"] .hero {
+  background: radial-gradient(ellipse at 58% 124%, #afcdee, transparent 64%), linear-gradient(110deg,#fbfdff,#edf5fc 61%,#d7e8fc);
+  border-color: #c1d4e9;
+  box-shadow: 0 .7rem 2rem #3f60841d;
+}
+:root[data-vortex-theme="light"] .hero::after { border-color: #41698c32; box-shadow: 0 0 0 22px #829fba0e, 0 0 0 46px #829fba0c; }
+:root[data-vortex-theme="light"] .hero h1 { color: #132d4c; }
+:root[data-vortex-theme="light"] .hero .hero-text p { color: #465f7e; }
+:root[data-vortex-theme="light"] .hero .hero-text .mission-eyebrow { color: #983b48; }
+:root[data-vortex-theme="light"] .hero .summary { background: #f9fcffd9; border-color: #b8cce4; }
+:root[data-vortex-theme="light"] .hero .summary div { border-color: #c7d8ea; }
+:root[data-vortex-theme="light"] .hero .summary strong { color: #122f53; }
+:root[data-vortex-theme="light"] .hero .summary span { color: #46617c; }
+:root[data-vortex-theme="light"] .hero-action, :root[data-vortex-theme="light"] .mission-primary { color: #fff; background: #21588d; border-color: #21588d; }
+:root[data-vortex-theme="light"] .hero-action:hover, :root[data-vortex-theme="light"] .mission-primary:hover { background: #193f68; }
+:root[data-vortex-theme="light"] .hero-action.hero-alt, :root[data-vortex-theme="light"] #fleet-map-card .secondary { background: #eaf2fb; color: #20476e; border-color: #b5cbe4; }
+:root[data-vortex-theme="light"] #fleet-map .efb-tiles { filter: saturate(.62) brightness(.96); }

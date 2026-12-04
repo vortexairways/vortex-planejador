@@ -24,6 +24,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="./style.css?v=40">
+  <script>
+    try { if (localStorage.getItem("vortex-tema") === "light") document.documentElement.dataset.vortexTheme = "light"; } catch {}
+  </script>
+  <link rel="stylesheet" href="./mission-console.css?v=1">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./aeroportos-rede.js?v=1"></script>
   <script defer src="./aeronaves.js?v=3"></script>
@@ -39,13 +43,16 @@
   <script defer src="./frota-mapa.js?v=10"></script>
   <script defer src="./reservas.js?v=3"></script>
   <script defer src="./escala.js?v=3"></script>
-  <script defer src="./planner.js?v=62"></script>
+  <script defer src="./planner.js?v=63"></script>
 </head>
 <body>
   <header class="top">
     <div class="shell top-inner">
       <div class="brand"><img class="emblem" src="./img/logo-192.webp" alt="" width="48" height="48"><div><strong>VORTEX</strong><small>AIRWAYS</small></div></div>
       <div class="top-actions">
+        <button id="mission-theme" class="mission-theme" type="button" role="switch" aria-checked="true" aria-label="Modo escuro" data-en-label="Dark mode">
+          <span data-en="Light">Claro</span><span data-en="Dark">Escuro</span>
+        </button>
         <div id="lang" class="lang" role="group" aria-label="Idioma" data-en-label="Language">
           <button type="button" data-lang="pt" aria-pressed="true" title="Português">PT</button>
           <button type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
@@ -58,9 +65,13 @@
     <section class="intro hero" aria-labelledby="page-heading">
       <img class="hero-logo" src="./img/logo-512.webp" alt="" width="144" height="144">
       <div class="hero-text">
+        <p class="mission-eyebrow" data-en="Flight operations">Operações de voo</p>
         <h1 id="page-heading" data-en="Route planner">Planejador de rotas</h1>
         <p data-en="Find Vortex departures, choose an aircraft and check how to get back.">Consulte as partidas da Vortex, escolha a aeronave e veja como voltar.</p>
-        <a class="hero-action" href="#planejar" data-en="Plan a flight →">Planejar voo →</a>
+        <div class="hero-actions">
+          <a class="hero-action" href="#fleet-map-card" data-en="Explore the network">Explorar a malha</a>
+          <a class="hero-action hero-alt" href="#scale-card" data-en="Build my roster">Montar minha escala</a>
+        </div>
       </div>
       <div class="summary" aria-label="Totais da coleta" data-en-label="Sync totals">
         <div><strong id="total-fleet">–</strong><span data-en="Aircraft">Aeronaves</span></div>
@@ -92,13 +103,34 @@
     </nav>
     <section id="fleet-map-card" class="card wide map-card fleet-map-card" aria-labelledby="fleet-map-title">
       <div class="section-heading">
-        <div><p id="fleet-map-eyebrow" class="eyebrow" data-en="VORTEX FLEET">FROTA VORTEX</p><h2 id="fleet-map-title" data-en="Where the fleet is">Onde está a frota</h2></div>
+        <div><p id="fleet-map-eyebrow" class="eyebrow" data-en="VORTEX FLEET">FROTA VORTEX</p><h2 id="fleet-map-title" data-en="Fleet and network">Frota e malha</h2></div>
         <div class="fleet-map-actions">
           <span id="fleet-map-tag" class="tag neutral" hidden></span>
           <button id="fleet-map-fit" class="secondary small" type="button" data-en="Whole fleet">Toda a frota</button>
         </div>
       </div>
-      <div id="fleet-map" aria-label="Mapa da frota da Vortex" data-en-label="Vortex fleet map"></div>
+      <div class="mission-toolbar">
+        <form class="mission-search" id="mission-search" role="search" aria-label="Buscar na malha" data-en-label="Search the network">
+          <input id="mission-query" type="search" list="mission-airports" placeholder="Aeroporto ou cidade" aria-label="Aeroporto ou cidade" data-en-placeholder="Airport or city" data-en-label="Airport or city" autocomplete="off">
+          <datalist id="mission-airports"></datalist>
+          <button class="mission-primary" type="submit" data-en="Search">Buscar</button>
+        </form>
+        <label><span data-en="Route type">Tipo de rota</span>
+          <select id="mission-scope">
+            <option value="" data-en="All routes">Todas as rotas</option>
+            <option value="nacional" data-en="Domestic">Nacionais</option>
+            <option value="continental" data-en="Continental">Continentais</option>
+            <option value="intercontinental" data-en="Intercontinental">Intercontinentais</option>
+          </select>
+        </label>
+        <label><span data-en="Aircraft model">Modelo</span><select id="mission-model"></select></label>
+        <button id="mission-reset" class="mission-secondary" type="button" data-en="Reset view">Restaurar visão</button>
+        <span class="mission-count" id="mission-count" role="status"></span>
+      </div>
+      <div class="mission-viewport">
+        <div id="fleet-map" aria-label="Mapa da frota da Vortex" data-en-label="Vortex fleet map"></div>
+        <aside id="mission-inspector" class="mission-inspector" aria-label="Aeroportos e rotas" data-en-label="Airports and routes"></aside>
+      </div>
       <p id="fleet-map-note" class="meta fleet-map-note" role="status"></p>
       <p id="fleet-reservations" class="meta fleet-reservations" hidden></p>
       <div id="fleet-events" class="fleet-events" hidden></div>
