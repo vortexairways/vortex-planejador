@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-04T08:20:16.987Z",
+ "capturedAt": "2026-12-04T08:24:35.507Z",
  "total": 225,
  "stands": [
   {
@@ -3880,6 +3880,33 @@
    "size": "large"
   },
   {
+   "airport": "KSTL",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "St Louis, US",
+   "code": "KSTL-C-04",
+   "expires": "2027-01-02",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large"
+  },
+  {
    "airport": "RODN",
    "cargo": {
     "max": 90000,
@@ -4000,33 +4027,6 @@
    },
    "city": "Kadena Air Base, JP",
    "code": "RODN-C-05",
-   "expires": "2027-01-02",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "KSTL",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "St Louis, US",
-   "code": "KSTL-C-04",
    "expires": "2027-01-02",
    "pax": {
     "max": 1500,
@@ -5057,6 +5057,34 @@
    "size": "large"
   },
   {
+   "airport": "SABE",
+   "cargo": {
+    "max": 90000,
+    "pct": 99,
+    "text": "88.892 lbs / 90.000 lbs 99%",
+    "unit": "lb",
+    "value": 88892
+   },
+   "city": "Buenos Aires, AR",
+   "code": "SABE-C-02",
+   "expires": "2027-10-03",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1497 / 1500 Passageiros 100%",
+    "value": 1497
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
    "airport": "SBCT",
    "cargo": {
     "full": true,
@@ -5075,34 +5103,6 @@
     "pct": 100,
     "text": "1500 / 1500 Passageiros 100%",
     "value": 1500
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "SABE",
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "88.892 lbs / 90.000 lbs 99%",
-    "unit": "lb",
-    "value": 88892
-   },
-   "city": "Buenos Aires, AR",
-   "code": "SABE-C-02",
-   "expires": "2027-10-03",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1497 / 1500 Passageiros 100%",
-    "value": 1497
    },
    "routes": {
     "codes": [],
@@ -5981,10 +5981,10 @@
    "cargo": {
     "full": true,
     "max": 90000,
-    "pct": 239,
-    "text": "214.925 lbs / 90.000 lbs 239%",
+    "pct": 153,
+    "text": "137.337 lbs / 90.000 lbs 153%",
     "unit": "lb",
-    "value": 214925
+    "value": 137337
    },
    "city": "Madrid, ES",
    "code": "LEMD-C-06",
@@ -5992,9 +5992,9 @@
    "pax": {
     "full": true,
     "max": 1500,
-    "pct": 138,
-    "text": "2074 / 1500 Passageiros 138%",
-    "value": 2074
+    "pct": 113,
+    "text": "1701 / 1500 Passageiros 113%",
+    "value": 1701
    },
    "routes": {
     "codes": [],
