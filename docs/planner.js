@@ -4119,7 +4119,7 @@ function scaleDefaults() {
   let pilot = "";
   try { pilot = localStorage.getItem(scalePilotKey) || ""; } catch { /* sem armazenamento */ }
   if (!pilotStats().some(row => row.name === pilot)) pilot = "";
-  return { pilot, hours: 4, ground: 30, origin: scaleLastStop(pilot), family: "", home: false };
+  return { pilot, hours: 4, ground: 30, origin: scaleLastStop(pilot), family: "", home: false, short: false };
 }
 // Onde o piloto parou (destino do voo mais recente), se houver avião livre lá.
 function scaleLastStop(pilot) {
@@ -4135,7 +4135,8 @@ function scaleSuggest(form) {
     const key = plane.model + "|" + code;
     if (!memo.has(key)) {
       memo.set(key, flyableFrom(plane, code).map(route => ({ origin: route.origin, destination: route.destination,
-        minutes: scaleLegMinutes(plane, route.origin, route.destination), fresh: !flown.has(route.origin + "-" + route.destination) }))
+        minutes: scaleLegMinutes(plane, route.origin, route.destination), fresh: !flown.has(route.origin + "-" + route.destination),
+        binding: form.short ? VortexStands.routeBinding(standsData, route, routes) : null }))
         .filter(leg => leg.minutes !== null));
     }
     return memo.get(key);
@@ -4150,7 +4151,8 @@ function scaleSuggest(form) {
   }
   const last = mine.sort((a, b) => b.date.localeCompare(a.date))[0]?.destination || "";
   return VortexScale.suggest({ starts, next, limit: form.hours * 60, ground: form.ground ?? 30, home: form.home, prefer: form.family,
-    known: VortexScale.familyStats(mine).map(item => item.family), last, count: 6 });
+    known: VortexScale.familyStats(mine).map(item => item.family), last, count: 6, short: form.short,
+    estimate: form.short && full?.scaleEstimate ? full.scaleEstimate() : null });
 }
 function adoptScale(pilot, plane, legs) {
   const since = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
@@ -4193,7 +4195,7 @@ function renderScaleForm(body) {
   const grid = element("div", "scale-form");
   const pilot = scalePilotSelect(form.pilot, value => changed({ pilot: value, origin: scaleLastStop(value) || form.origin }));
   const hours = element("select");
-  for (const value of [1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 14]) hours.add(new Option(value === 1.5 ? "1h30" : value + " h", String(value)));
+  for (const value of [1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 14, 15, 16]) hours.add(new Option(value === 1.5 ? "1h30" : value + " h", String(value)));
   hours.value = String(form.hours);
   hours.addEventListener("change", () => changed({ hours: Number(hours.value) }));
   // Tempo em solo em cada parada (revisão do Codex, 30/11): entra na conta do tempo disponível, que é limite rígido.
@@ -4224,15 +4226,26 @@ function renderScaleForm(body) {
   home.addEventListener("change", () => changed({ home: home.checked }));
   const homeField = element("label", "scale-check");
   homeField.append(home, element("span", "", T("Terminar onde comecei", "Finish where I started")));
+  const short = element("input");
+  short.type = "checkbox";
+  short.checked = form.short;
+  short.addEventListener("change", () => changed({ short: short.checked }));
+  const shortField = element("label", "scale-check");
+  shortField.append(short, element("span", "", T("Blocos de pernas curtas", "Short-leg blocks")));
   grid.append(scaleField(T("Piloto", "Pilot"), pilot), scaleField(T("Tempo disponível", "Time available"), hours),
-    scaleField(T("Solo entre pernas", "Ground time between legs"), ground), scaleField(T("Começar em", "Start at"), origin), scaleField(T("Família de avião", "Aircraft family"), family), homeField,
+    scaleField(T("Solo entre pernas", "Ground time between legs"), ground), scaleField(T("Começar em", "Start at"), origin), scaleField(T("Família de avião", "Aircraft family"), family), homeField, shortField,
     button(T("Sugerir escalas", "Suggest rosters"), "primary", () => { scaleState.suggestions = scaleSuggest(form); renderScale(); }));
   body.append(grid, element("p", "meta", T("Aviões livres pela última coleta (" + scaleSyncText() + "). A escala cabe no tempo disponível contando o solo em cada parada. A família só ordena as sugestões: nenhuma fica proibida.",
     "Free aircraft from the last sync (" + scaleSyncText() + "). The roster fits the time available counting the ground time at each stop. The family only orders the suggestions: none is ruled out.")));
+  if (form.short) body.append(element("p", "meta", T("De 2 a 5 pernas de até 3h30, com vaga ligada a cada trecho ou inferida quando houver uma única vaga e uma única saída. Confira as ofertas antes de carregar.",
+    "Two to five legs up to 3h30 each, with a stand linked to each leg or inferred from one stand and one route out. Check offers before loading.")));
   if (!scaleState.suggestions) return;
   if (!scaleState.suggestions.length) {
-    body.append(element("p", "scale-empty", T("Nada cabe nesse tempo com os aviões livres. Tente mais tempo, outro aeroporto ou sem terminar onde começou.",
-      "Nothing fits that time with the free aircraft. Try more time, another airport or not finishing where you started.")));
+    const message = form.short ? T("Nenhum bloco com vaga identificável em cada trecho cabe nesses filtros. Tente mais tempo ou outro aeroporto.",
+      "No block with an identifiable stand for every leg fits these filters. Try more time or another airport.")
+      : T("Nada cabe nesse tempo com os aviões livres. Tente mais tempo, outro aeroporto ou sem terminar onde começou.",
+        "Nothing fits that time with the free aircraft. Try more time, another airport or not finishing where you started.");
+    body.append(element("p", "scale-empty", message));
     return;
   }
   const list = element("ol", "scale-options");
@@ -4256,7 +4269,14 @@ function renderScaleForm(body) {
     take.disabled = !form.pilot;
     if (!form.pilot) take.title = T("Escolha seu nome para acompanhar as pernas pelo PilOps.", "Choose your name to track the legs through PilOps.");
     actions.append(take, button(T("Ver no mapa", "Show on map"), "secondary small", () => showPlan(item.plane, scaleRoutes(item.legs))));
-    row.append(head, plane, legs, time, actions);
+    row.append(head, plane, legs, time);
+    if (form.short) {
+      if (!item.circuit) row.append(element("p", "meta", T("O avião termina em ", "The aircraft finishes at ") + item.legs.at(-1).destination + "."));
+      const inferred = item.legs.filter(leg => leg.binding === "inferred").map(leg => leg.origin + " → " + leg.destination);
+      if (inferred.length) row.append(element("p", "meta", T("Vínculo inferido em ", "Stand link inferred for ") + inferred.join(" · ")));
+      full?.scaleIncome?.(row, item);
+    }
+    row.append(actions);
     list.append(row);
   }
   body.append(list);

@@ -5,14 +5,15 @@
  */
 // Escala Vortex e diário de bordo (30/11/2026, ideias do Codex a partir do A Pilot's Life: Chapter 2, pedidas pelo
 // Rafael como "Escala e diário"). O piloto diz quanto tempo tem, a família de avião que prefere e se quer terminar
-// onde começou; daqui saem um voo avulso, uma ida e volta ou uma sequência de 2 a 4 pernas, todas com o mesmo avião
+// onde começou; daqui saem um voo avulso, uma ida e volta ou uma sequência de 2 a 5 pernas, todas com o mesmo avião
 // (no PilOps o avião fica onde pousou). As pernas são conferidas pelos voos lidos do PilOps, na ordem. Sem P$.
 // Só regras e contas, sem tocar na página: o planner.js desenha, os testes conferem (tools/escala.test.mjs).
 const VortexScale = (() => {
   const code = value => { const upper = String(value ?? "").trim().toUpperCase(); return /^[A-Z0-9]{3,5}$/.test(upper) ? upper : ""; };
   const same = (a, b) => String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase();
   const pair = item => item.origin + "-" + item.destination;
-  const maxLegs = 4;
+  const maxLegs = 5;
+  const shortLimit = 210;
 
   // Família da aeronave (ideia 4 do Codex): A318 a A321 viram "A320"; os demais Airbus pelo número (A220, A330…), os
   // Boeing pelo 7x7 (737 MAX e 737-800 = "737"), MD-80 a MD-88 = "MD-80", E170 a E195 = "E-Jets". Sem regra, o nome
@@ -63,12 +64,14 @@ const VortexScale = (() => {
   // pouco quando ele não escolheu nenhuma); last: aeroporto onde o piloto parou (sobe um pouco: continuidade).
   // Devolve até "count" escalas, primeiro a melhor de cada tipo (avulso, ida e volta, sequência), depois pela nota:
   // quanto do tempo a escala usa, a família, o lugar onde o piloto parou e rotas ainda sem voo.
-  function suggest({ starts = [], next, limit, ground = 0, home = false, prefer = "", known = [], last = "", count = 6 } = {}) {
+  function suggest({ starts = [], next, limit, ground = 0, home = false, prefer = "", known = [], last = "", count = 6,
+    short = false, estimate = null } = {}) {
     if (typeof next !== "function" || !Number.isFinite(limit) || limit <= 0) return [];
     const stop = Number.isFinite(ground) && ground > 0 ? ground : 0;
     const knownSet = new Set(known);
     const found = [];
     let budget = 20000;
+    const direct = new Map();
     for (const { plane, origin } of Array.isArray(starts) ? starts : []) {
       const start = code(origin);
       if (!plane || !start) continue;
@@ -79,15 +82,27 @@ const VortexScale = (() => {
           if (!Number.isFinite(leg?.minutes) || leg.minutes <= 0 || leg.origin !== where) continue;
           const total = minutes + leg.minutes;
           // O solo conta entre as pernas (na primeira não há parada antes).
-          if (total + stop * legs.length > limit || used.has(pair(leg))) continue;
-          const path = [...legs, { origin: leg.origin, destination: leg.destination, minutes: leg.minutes, fresh: Boolean(leg.fresh) }];
+          if (total + stop * legs.length > limit || used.has(pair(leg)) || (short && !leg.binding)) continue;
+          if (short && leg.minutes > shortLimit) {
+            if (!legs.length && estimate) {
+              const value = estimate(plane, leg);
+              const perHour = value ? value.perFlight / leg.minutes * 60 : null;
+              const key = plane.prefix || plane;
+              if (Number.isFinite(perHour) && perHour > (direct.get(key)?.perHour ?? 0)) {
+                direct.set(key, { leg, perHour, historical: value.basis === "route" && value.count >= 2 });
+              }
+            }
+            continue;
+          }
+          const path = [...legs, { origin: leg.origin, destination: leg.destination, minutes: leg.minutes, fresh: Boolean(leg.fresh),
+            ...(leg.binding ? { binding: leg.binding } : {}) }];
           const end = leg.destination;
           const onGround = stop * (path.length - 1);
-          if (!home || (end === start && path.length >= 2)) {
+          if ((!short || path.length >= 2) && (!home || (end === start && path.length >= 2))) {
             found.push({ plane, family: fam, origin: start, legs: path, minutes: total, ground: onGround, total: total + onGround,
               spare: limit - total - onGround });
           }
-          if (home && end === start) continue;
+          if ((home || short) && end === start) continue;
           walk(end, path, total, new Set([...used, pair(leg)]));
         }
       };
@@ -95,8 +110,18 @@ const VortexScale = (() => {
     }
     const score = item => Math.min(1, item.total / limit) + (prefer ? (item.family === prefer ? 0.3 : 0) : knownSet.has(item.family) ? 0.15 : 0) +
       (last && item.origin === last ? 0.08 : 0) + 0.02 * item.legs.filter(leg => leg.fresh).length;
-    const ranked = found.map(item => ({ ...item, kind: kindOf(item.legs), circuit: item.legs.at(-1).destination === item.origin,
-      score: score(item) })).sort((a, b) => b.score - a.score || a.legs.length - b.legs.length || pair(a.legs[0]).localeCompare(pair(b.legs[0])));
+    const rank = (a, b) => (b.value?.perHour ?? -1) - (a.value?.perHour ?? -1) || b.score - a.score || a.legs.length - b.legs.length;
+    const ranked = found.map(item => {
+      const entry = { ...item, kind: kindOf(item.legs), circuit: item.legs.at(-1).destination === item.origin, score: score(item) };
+      if (!short || !estimate) return entry;
+      const values = item.legs.map(leg => estimate(item.plane, leg));
+      if (values.some(value => !Number.isFinite(value?.perFlight) || value.perFlight <= 0)) return entry;
+      const sum = values.reduce((total, value) => total + value.perFlight, 0);
+      entry.value = { total: sum, first: values[0].perFlight, perHour: sum / item.total * 60,
+        historical: values.every(value => value.basis === "route" && value.count >= 2),
+        baseline: direct.get(item.plane.prefix || item.plane) || null };
+      return entry;
+    }).sort((a, b) => rank(a, b) || pair(a.legs[0]).localeCompare(pair(b.legs[0])));
     // Uma escala por sequência de aeroportos: fica o avião de nota maior (a família preferida ou a que o piloto voa).
     const seen = new Set(), unique = [];
     for (const item of ranked) {
@@ -109,7 +134,7 @@ const VortexScale = (() => {
       if (best) chosen.push(best);
     }
     for (const item of unique) if (chosen.length < count && !chosen.includes(item)) chosen.push(item);
-    return chosen.slice(0, count).sort((a, b) => b.score - a.score || a.legs.length - b.legs.length);
+    return chosen.slice(0, count).sort(rank);
   }
 
   // Identidade de um voo lido (o PilOps só dá o dia): avião, rota, dia e minutos.
@@ -151,7 +176,7 @@ const VortexScale = (() => {
 
   // Link para compartilhar: só os aeroportos das pernas (LEMD-EFHK,EFHK-LEMD), como o link de pernas do planejador.
   const encode = legs => (Array.isArray(legs) ? legs : []).map(pair).join(",");
-  // Lê o link: até 4 pernas, cada uma saindo de onde a anterior chegou e cadastrada na malha (isRoute). Senão, null.
+  // Lê o link: até 5 pernas, cada uma saindo de onde a anterior chegou e cadastrada na malha (isRoute). Senão, null.
   function decode(value, isRoute) {
     if (typeof value !== "string" || !value || value.length > 80) return null;
     const legs = [];
@@ -165,7 +190,7 @@ const VortexScale = (() => {
   }
 
   // O que fica guardado no navegador: só piloto, dia, avião planejado e pernas (com a marca à mão). Formato estranho: null.
-  // A forma (pernas encadeadas, até 4) é conferida sem a malha: uma rota desativada depois de montada a escala não apaga a
+  // A forma (pernas encadeadas, até 5) é conferida sem a malha: uma rota desativada depois de montada a escala não apaga a
   // escala inteira (revisão do Codex, 30/11); a perna vem com offline e o planejador avisa só nela.
   function read(saved, isRoute) {
     if (!saved || typeof saved !== "object" || saved.v !== 1) return null;
@@ -180,5 +205,5 @@ const VortexScale = (() => {
         ...(typeof isRoute === "function" && !isRoute(leg.origin, leg.destination) ? { offline: true } : {}) })) };
   }
 
-  return { family, familyStats, suggest, kindOf, progress, flightKey, encode, decode, read, maxLegs };
+  return { family, familyStats, suggest, kindOf, progress, flightKey, encode, decode, read, maxLegs, shortLimit };
 })();

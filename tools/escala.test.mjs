@@ -171,7 +171,8 @@ test("link e o que fica guardado: só os aeroportos, pernas encadeadas e cadastr
   const isRoute = (origin, destination) => network.some(([a, b]) => a === origin && b === destination);
   assert.deepEqual(scale.decode("ENTC-UUWW,UUWW-HLLM", isRoute), legs);
   assert.deepEqual(scale.decode("entc-uuww", isRoute), [legs[0]]);
-  for (const bad of ["", "ENTC-UUWW,HLLM-GCTS", "ENTC-ENTC", "ENTC-XXXX", "ENTC-UUWW,UUWW-HLLM,HLLM-GCTS,GCTS-ENTC,ENTC-UUWW", "<b>", null]) {
+  assert.equal(scale.decode("SBGL-SUMU,SUMU-SBCG,SBCG-SBMA,SBMA-SBRF,SBRF-SBGL").length, 5);
+  for (const bad of ["", "ENTC-UUWW,HLLM-GCTS", "ENTC-ENTC", "ENTC-XXXX", "ENTC-UUWW,UUWW-HLLM,HLLM-GCTS,GCTS-ENTC,ENTC-UUWW,UUWW-HLLM", "<b>", null]) {
     assert.equal(scale.decode(bad, isRoute), null, String(bad));
   }
   const saved = scale.read({ v: 1, pilot: " astronauta ", since: "2026-11-30", prefix: "NK4I2I", model: "Douglas MD-11",
@@ -182,4 +183,31 @@ test("link e o que fica guardado: só os aeroportos, pernas encadeadas e cadastr
   assert.equal(scale.read({ ...saved, since: "ontem" }, isRoute), null);
   assert.equal(scale.read({ ...saved, legs: [{ origin: "ENTC", destination: "UUWW" }, null] }, isRoute), null);
   assert.equal(scale.read("lixo", isRoute), null);
+});
+
+test("blocos curtos exigem vagas em cada perna e comparam P$ por hora com o solo", () => {
+  const stands = vm.runInNewContext(source("vagas.js") + "\nVortexStands;");
+  const plane = { prefix: "NZT75I", model: "Embraer E195" };
+  const routes = [
+    { origin: "SUMU", destination: "SBCG", code: "VTX0099", minutes: 130 },
+    { origin: "SBCG", destination: "SBMA", code: "VTX0099", minutes: 160 },
+    { origin: "SUMU", destination: "SBGL", code: "VTX0008", minutes: 360 },
+  ];
+  const rows = (includeDirect) => stands.read({ capturedAt: "2026-12-04T08:44:31.788Z", stands: [
+    { airport: "SUMU", code: "SUMU-C-01", routes: { count: 1, destinations: includeDirect ? ["SBCG"] : [] } },
+    { airport: "SBCG", code: "SBCG-C-01", routes: { count: 1 } },
+    ...(includeDirect ? [{ airport: "SUMU", code: "SUMU-C-02", routes: { count: 1, codes: ["VTX0008"] } }] : []),
+  ] });
+  const search = (data, home = false) => scale.suggest({ starts: [{ plane, origin: "SUMU" }], short: true, home, limit: 400, ground: 30,
+    next: (_, from) => routes.filter(leg => leg.origin === from).map(leg => ({ ...leg, binding: stands.routeBinding(data, leg, routes) })),
+    estimate: (_, leg) => ({ perFlight: leg.destination === "SBGL" ? 3000000 : 2000000, basis: "route", count: 2 }),
+  });
+  assert.equal(search(rows(false)).length, 0, "duas saídas na origem sem vínculo explícito não sustentam o bloco");
+  assert.equal(search(rows(true), true).length, 0, "o percurso é aberto e não volta a SUMU");
+  const [block] = search(rows(true));
+  assert.equal(block.total, 320);
+  assert.equal(block.value.first, 2000000);
+  assert.equal(block.value.total, 4000000);
+  assert.equal(block.value.perHour, 750000);
+  assert.equal(Math.round(block.value.baseline.perHour), 500000);
 });

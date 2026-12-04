@@ -68,6 +68,22 @@ const VortexStands = (() => {
       pct: pctCount ? Math.round(pctSum / pctCount) : null };
   }
 
+  // A lotação do aeroporto só pode ser atribuída a um trecho quando o vínculo é explícito ou 1:1.
+  function routeBinding(data, route, activeRoutes) {
+    if (!data || !route || !Array.isArray(activeRoutes)) return null;
+    const here = data.stands.filter(stand => stand.airport === route.origin);
+    const directions = activeRoutes.filter(item => item.origin === route.origin);
+    if (!directions.some(item => item.destination === route.destination)) return null;
+    const codeIsUnique = route.code && !directions.some(item => item.code === route.code && item.destination !== route.destination);
+    const matched = here.some(stand => stand.routes && (stand.routes.destinations.length
+      ? stand.routes.destinations.includes(route.destination)
+      : codeIsUnique && stand.routes.codes.includes(route.code)));
+    if (matched) return "explicit";
+    const assigned = here[0]?.routes;
+    return here.length === 1 && assigned?.count === 1 && !assigned.codes.length && !assigned.destinations.length &&
+      directions.every(item => item.destination === route.destination) ? "inferred" : null;
+  }
+
   // Vagas na origem da rota. Se alguma vaga lista rotas e inclui esta (código VTX ou destino), valem só essas.
   function forRoute(data, route) {
     if (!data || !route) return null;
@@ -126,5 +142,5 @@ const VortexStands = (() => {
       capturedAt: data.capturedAt };
   }
 
-  return { read, forRoute, fill, crowded, isFull, flow };
+  return { read, forRoute, routeBinding, fill, crowded, isFull, flow };
 })();
