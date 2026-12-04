@@ -23,7 +23,11 @@ const VortexStands = (() => {
 
   // Ritmo da vaga (04/12/2026): a mediana das últimas medições de quanto ela encheu por hora (carga em lb/h,
   // passageiros/h), gravadas a cada sincronização pela Vortex · Admin. Com menos de 3 medições não conta.
-  const median = values => { const sorted = [...values].sort((a, b) => a - b); return sorted[Math.floor(sorted.length / 2)]; };
+  // Mediana de verdade: com quantidade par, a média dos dois do meio (sexta revisão do Codex: [3000, 5000] dava 5000).
+  const median = values => {
+    const sorted = [...values].sort((a, b) => a - b), mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  };
   function rate(raw) {
     if (!raw || typeof raw !== "object") return null;
     const pick = values => Array.isArray(values) ? values.filter(value => finite(value) && value >= 0) : [];
@@ -103,14 +107,23 @@ const VortexStands = (() => {
   }
 
   // Ritmo típico de uma vaga com rota num aeroporto (a leitura não diz o destino de cada vaga): a mediana entre elas.
+  // Sexta revisão do Codex (04/12): a lotação vem por categoria e sobre todas as vagas com rota (routeStands), não só as
+  // que têm ritmo; carga lotada não tira o ritmo dos passageiros. full: vagas lotadas em tudo o que se leu delas.
+  const catFull = item => Boolean(item && (item.full || (item.pct ?? -1) >= crowdedAt));
+  const catKnown = item => Boolean(item && (item.full || finite(item.pct)));
   function flow(data, airport) {
     if (!data) return null;
     const withRoute = data.stands.filter(stand => stand.airport === airport && (stand.routes?.count ?? 1) > 0);
     const rates = withRoute.filter(stand => stand.rate).map(stand => stand.rate);
     const cargo = rates.map(item => item.cargo).filter(finite), pax = rates.map(item => item.pax).filter(finite);
     if (!cargo.length && !pax.length) return null;
+    const count = test => withRoute.filter(test).length;
     return { cargo: cargo.length ? median(cargo) : null, pax: pax.length ? median(pax) : null, stands: rates.length,
-      full: withRoute.filter(isFull).length, capturedAt: data.capturedAt };
+      cargoStands: cargo.length, paxStands: pax.length, routeStands: withRoute.length,
+      cargoKnown: count(stand => catKnown(stand.cargo)), cargoFull: count(stand => catFull(stand.cargo)),
+      paxKnown: count(stand => catKnown(stand.pax)), paxFull: count(stand => catFull(stand.pax)),
+      full: count(stand => [stand.cargo, stand.pax].some(catKnown) && [stand.cargo, stand.pax].filter(catKnown).every(catFull)),
+      capturedAt: data.capturedAt };
   }
 
   return { read, forRoute, fill, crowded, isFull, flow };

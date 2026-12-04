@@ -127,16 +127,18 @@ export function publicSnapshot(data) {
 // lb/h e passageiros/h; as últimas 8 medições). Fica de fora o intervalo em que a vaga estava lotada (95% ou mais: não
 // junta mais nada) ou em que ela esvaziou (um voo levou). Leituras com menos de 12 min ou mais de 12 h de distância
 // também não contam. Sem P$: vai no docs/vagas.json público. O Preencher usa a mediana para dizer se vale esperar.
+// Sexta revisão do Codex (04/12): só mede com a quantidade lida (value) nas duas pontas, nunca pela porcentagem
+// arredondada (130% sem value virava 37.000 lb/h); lotada também pelo value/max; e o intervalo que termina lotado não
+// mede (a vaga parou de juntar no meio dele). O que se mede é a variação líquida: esvaziar e encher de novo no mesmo
+// intervalo não aparece.
 export const standRateSamples = 8;
 const kgPerPoundRate = 0.45359237;
 function standAmount(item, weight) {
-  if (!item || typeof item !== "object") return null;
-  const value = typeof item.value === "number" && Number.isFinite(item.value) ? item.value
-    : typeof item.pct === "number" && typeof item.max === "number" && item.max > 0 ? item.pct / 100 * item.max : null;
-  if (value === null) return null;
-  return weight && item.unit === "kg" ? value / kgPerPoundRate : value;
+  if (!item || typeof item !== "object" || typeof item.value !== "number" || !Number.isFinite(item.value) || item.value < 0) return null;
+  return weight && item.unit === "kg" ? item.value / kgPerPoundRate : item.value;
 }
-const standFull = item => Boolean(item && (item.full === true || (typeof item.pct === "number" && item.pct >= 95)));
+const standFull = item => Boolean(item && (item.full === true || (typeof item.pct === "number" && item.pct >= 95) ||
+  (typeof item.value === "number" && typeof item.max === "number" && item.max > 0 && item.value / item.max >= 0.95)));
 export function standRates(previous, stands, at) {
   const then = Date.parse(previous?.capturedAt), now = Date.parse(at);
   const hours = (now - then) / 3600e3;
@@ -150,7 +152,7 @@ export function standRates(previous, stands, at) {
       const samples = Array.isArray(kept[key]) ? kept[key].filter(value => typeof value === "number" && Number.isFinite(value) && value >= 0) : [];
       const source = key === "carga" ? "cargo" : "pax";
       const v0 = standAmount(old?.[source], weight), v1 = standAmount(stand[source], weight);
-      if (usable && v0 !== null && v1 !== null && v1 >= v0 && !standFull(old[source])) samples.push(Math.round((v1 - v0) / hours * 10) / 10);
+      if (usable && v0 !== null && v1 !== null && v1 >= v0 && !standFull(old[source]) && !standFull(stand[source])) samples.push(Math.round((v1 - v0) / hours * 10) / 10);
       if (samples.length) ritmo[key] = samples.slice(-standRateSamples);
     }
     return Object.keys(ritmo).length ? { ...stand, ritmo } : stand;
