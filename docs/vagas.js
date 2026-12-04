@@ -21,13 +21,26 @@ const VortexStands = (() => {
     return { value, max, pct, unit: raw.unit === "kg" ? "kg" : "lb", full: raw.full === true || pct === 100 };
   }
 
+  // Ritmo da vaga (04/12/2026): a mediana das últimas medições de quanto ela encheu por hora (carga em lb/h,
+  // passageiros/h), gravadas a cada sincronização pela Vortex · Admin. Com menos de 3 medições não conta.
+  const median = values => { const sorted = [...values].sort((a, b) => a - b); return sorted[Math.floor(sorted.length / 2)]; };
+  function rate(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const pick = values => Array.isArray(values) ? values.filter(value => finite(value) && value >= 0) : [];
+    const cargo = pick(raw.carga), pax = pick(raw.pax);
+    if (cargo.length < 3 && pax.length < 3) return null;
+    return { cargo: cargo.length >= 3 ? median(cargo) : null, pax: pax.length >= 3 ? median(pax) : null, samples: Math.max(cargo.length, pax.length) };
+  }
+
   function read(data) {
     if (!data || !Array.isArray(data.stands) || !Number.isFinite(Date.parse(data.capturedAt))) return null;
     const stands = data.stands.filter(stand => stand && typeof stand.code === "string" && /^[A-Z0-9]{3,5}$/.test(stand.airport))
       .map(stand => ({
         code: stand.code, airport: stand.airport, size: stand.size ?? null, expires: stand.expires ?? null,
         cargo: reading(stand.cargo), pax: reading(stand.pax),
-        routes: stand.routes ? { codes: list(stand.routes.codes), destinations: list(stand.routes.destinations) } : null,
+        routes: stand.routes ? { codes: list(stand.routes.codes), destinations: list(stand.routes.destinations),
+          count: Number.isInteger(stand.routes.count) ? stand.routes.count : null } : null,
+        rate: rate(stand.ritmo),
       }));
     return { capturedAt: data.capturedAt, stands };
   }
@@ -89,5 +102,16 @@ const VortexStands = (() => {
       .sort((a, b) => b.full / b.stands - a.full / a.stands || b.full - a.full || a.code.localeCompare(b.code));
   }
 
-  return { read, forRoute, fill, crowded, isFull };
+  // Ritmo típico de uma vaga com rota num aeroporto (a leitura não diz o destino de cada vaga): a mediana entre elas.
+  function flow(data, airport) {
+    if (!data) return null;
+    const withRoute = data.stands.filter(stand => stand.airport === airport && (stand.routes?.count ?? 1) > 0);
+    const rates = withRoute.filter(stand => stand.rate).map(stand => stand.rate);
+    const cargo = rates.map(item => item.cargo).filter(finite), pax = rates.map(item => item.pax).filter(finite);
+    if (!cargo.length && !pax.length) return null;
+    return { cargo: cargo.length ? median(cargo) : null, pax: pax.length ? median(pax) : null, stands: rates.length,
+      full: withRoute.filter(isFull).length, capturedAt: data.capturedAt };
+  }
+
+  return { read, forRoute, fill, crowded, isFull, flow };
 })();
