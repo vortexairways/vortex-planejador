@@ -351,7 +351,7 @@ footer .meta, footer a { color: var(--mission-muted); }
 }
 main.shell > #fleet-map-card.tela-mapa { width: 100vw; margin: .85rem 0 .85rem calc(50% - 50vw); height: 92vh; height: 92dvh; }
 body:has(> .top + .tela-mapa) #fleet-map-card.tela-mapa { --mapa-topo: 4.6rem; }
-.tela-mapa :is(.mission-toolbar, .mission-inspector, .mapa-info, .mapa-atalho, .section-heading, .fleet-live-panel) {
+.tela-mapa :is(.mission-toolbar, .mission-inspector, .mapa-info, .mapa-atalho, .fleet-live-panel), .tela-mapa > .section-heading {
   background: var(--mapa-vidro);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -364,9 +364,9 @@ body:has(> .top + .tela-mapa) #fleet-map-card.tela-mapa { --mapa-topo: 4.6rem; }
 /* Barra de busca e filtros, no alto. */
 .tela-mapa .mission-toolbar { position: absolute; z-index: 1000; top: var(--mapa-topo); left: .85rem; right: .85rem; margin: 0 auto; max-width: 62rem; padding: .45rem .6rem; }
 /* Título e "Toda a frota": embaixo, à direita. */
-.tela-mapa .section-heading { position: absolute; z-index: 1000; right: .85rem; bottom: 1.6rem; margin: 0; padding: .35rem .5rem; gap: .5rem; align-items: center; }
-.tela-mapa .section-heading .eyebrow { display: none; }
-.tela-mapa .section-heading h2 { font-size: .9rem; margin: 0; }
+.tela-mapa > .section-heading { position: absolute; z-index: 1000; right: .85rem; bottom: 1.6rem; margin: 0; padding: .35rem .5rem; gap: .5rem; align-items: center; }
+.tela-mapa > .section-heading .eyebrow { display: none; }
+.tela-mapa > .section-heading h2 { font-size: .9rem; margin: 0; }
 /* Botões redondos à esquerda: Discord, PilOps e o planejador. */
 .tela-mapa .mapa-atalhos { position: absolute; z-index: 1000; left: .85rem; top: calc(var(--mapa-topo) + var(--mapa-barra) + .6rem); display: flex; flex-direction: column; gap: .5rem; }
 .tela-mapa .mapa-atalho { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: var(--mission-ink); padding: 0; }
@@ -414,7 +414,7 @@ body:has(> .top + .tela-mapa) > .top .top-actions > a { display: none; }
   .tela-mapa .mission-toolbar label span { display: none; }
   .tela-mapa .mission-search { flex-basis: 100%; }
   .tela-mapa .mission-count { display: none; }
-  .tela-mapa .section-heading { display: none; }
+  .tela-mapa > .section-heading { display: none; }
   .tela-mapa .mapa-atalhos { left: .5rem; }
   .tela-mapa .mapa-atalho { width: 2.5rem; height: 2.5rem; }
   /* Painel de aeroportos vira gaveta embaixo. */
