@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-05T06:31:20.442Z",
+ "capturedAt": "2026-12-05T07:00:20.027Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -49,7 +49,7 @@
    "model": "Douglas MD-11",
    "airport": "OTHH",
    "base": "LEMD",
-   "status": "Sem alerta no cartão"
+   "status": "EM USO"
   },
   {
    "prefix": "N4XBCS",
@@ -123,11 +123,6 @@
   }
  ],
  "routes": [
-  {
-   "origin": "RJTT",
-   "destination": "LEMD",
-   "code": "VTX0002"
-  },
   {
    "origin": "ENTC",
    "destination": "GCTS",
@@ -242,11 +237,6 @@
    "origin": "EFHK",
    "destination": "SBSP",
    "code": "VTX0002"
-  },
-  {
-   "origin": "OTHH",
-   "destination": "LEMD",
-   "code": "VTX0092"
   },
   {
    "origin": "SBSP",
@@ -370,6 +360,11 @@
   },
   {
    "origin": "RJTT",
+   "destination": "LEMD",
+   "code": "VTX0002"
+  },
+  {
+   "origin": "RJTT",
    "destination": "OMDM",
    "code": "VTX4444"
   },
@@ -382,6 +377,11 @@
    "origin": "SBKP",
    "destination": "SBGL",
    "code": "VTX0006"
+  },
+  {
+   "origin": "OTHH",
+   "destination": "LEMD",
+   "code": "VTX0092"
   }
  ],
  "hubs": [
@@ -510,7 +510,7 @@
    "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-12-05T06:31:20.442Z",
+ "pilotsCapturedAt": "2026-12-05T07:00:20.027Z",
  "flights": [
   {
    "pilot": "astronauta",
