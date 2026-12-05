@@ -220,6 +220,22 @@ footer .meta, footer a { color: var(--mission-muted); }
 .mission-row b { font: 600 .77rem var(--mission-mono); color: var(--mission-accent); }
 .mission-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .81rem; }
 .mission-row small { white-space: nowrap; color: var(--mission-muted); font-size: .68rem; }
+.admin-gestao .gestao-part {
+  background-color: var(--mission-raised);
+  border-color: var(--mission-line);
+  color: var(--mission-ink);
+}
+.admin-gestao .gestao-part > summary { color: inherit; border-radius: .55rem; }
+.admin-gestao .gestao-part > summary:hover { background-color: var(--mission-panel); }
+.admin-gestao .gestao-part > summary:focus-visible { outline: 2px solid var(--mission-accent); outline-offset: 2px; }
+.admin-gestao .gestao-part[open] > summary { border-bottom-color: var(--mission-line); border-radius: .55rem .55rem 0 0; }
+.admin-gestao :is(.gestao-metric, .gestao-text, .gestao-pick select, .gestao-reserve input, .gestao-reserve select, .gestao-price) {
+  background-color: var(--mission-panel);
+  border-color: var(--mission-line);
+  color: var(--mission-ink);
+}
+.admin-gestao .gestao-table :is(th, td) { border-bottom-color: var(--mission-line); }
+.admin-gestao .gestao-bar-track { background-color: var(--mission-line); }
 .mission-airport-marker { background: transparent; border: 0; }
 .mission-airport-marker i { display: block; width: .48rem; height: .48rem; border-radius: 50%; background: #16293c; border: 1px solid #a2d3f3; box-shadow: 0 0 0 2px #080e19bc; }
 .mission-airport-marker.hub i { background: #7adce7; border-color: #d0fcff; }
@@ -242,7 +258,7 @@ footer .meta, footer a { color: var(--mission-muted); }
 :root:not([data-vortex-theme="light"]) :is(.link-button, .airport-link, .list a:not(.secondary), .nav-top) { color: #93d5f7; }
 :root:not([data-vortex-theme="light"]) :is(.admin-fill input:not([type="checkbox"]), .admin-fill textarea, .admin-fill fieldset,
   .fill-suggest, .fill-airport, .fill-airport-planes li, .admin-manual, .picks-vacate, .picks-list > li,
-  .picks-more, .load-fill, .manage-block, .manage-card details) { background-color: #17283d; color: #dceafa; border-color: #314b67; }
+  .picks-more, .load-fill) { background-color: #17283d; color: #dceafa; border-color: #314b67; }
 :root:not([data-vortex-theme="light"]) :is(button:disabled, .admin-fill .fill-buttons button:disabled) { background-color: #142338; color: #849bb5; border-color: #425b75; }
 :root:not([data-vortex-theme="light"]) :is(.picks-money, .picks-plane, .picks-figures, .picks-next:not(.dead), .fill-airport strong) { color: #c3e6f8; }
 :root:not([data-vortex-theme="light"]) #fleet-map-card .mission-row:focus-visible,
