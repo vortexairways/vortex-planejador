@@ -28,28 +28,42 @@
 <main>
   <article>
     <h1>Política de privacidade · Vortex · Admin</h1>
-    <p class="meta">Extensão do Chrome usada pelos administradores da companhia virtual Vortex no PilOps. Atualizada em 28/11/2026.</p>
+    <p class="meta">Extensão do Chrome para os pilotos e administradores da companhia virtual Vortex. Atualizada em 05/12/2026.</p>
 
-    <h2>O que a extensão faz</h2>
-    <p>Ela mostra, no planejador da Vortex (vortexairways.github.io/vortex-planejador), as ferramentas dos administradores: renda estimada por avião, carga sugerida, preenchimento do voo aberto no PilOps, o mapa com os voos da Vortex em andamento e a sincronização dos dados da companhia.</p>
+    <h2>Versão para a Chrome Web Store</h2>
+    <p>As opções explicam os dados usados pela extensão. O Chrome só concede acesso ao PilOps depois da sua confirmação. Você pode desativar a integração nas mesmas opções e retirar a permissão concedida.</p>
+    <ul>
+      <li>A extensão usa a sessão autenticada no PilOps para consultar voos e ofertas. Mantém a credencial apenas na sessão deste navegador, enquanto o acesso for válido, e só a envia ao próprio PilOps. Ela não manda a credencial para o planejador. A adição de contratos ocorre no voo em preparação e exige sua confirmação.</li>
+      <li>O mapa consulta a lista de voos ativos da Vortex e a trilha dos voos selecionados. A sincronização automática pode ser ativada nas opções. A coleta local permanece neste navegador. A publicação de dados operacionais no GitHub depende de permissão administrativa.</li>
+      <li>Se você importar o plano, o SimBrief recebe o Pilot ID ou nome de usuário que você informou. O planejador usa os dados do último plano para conferir a rota, a aeronave e o combustível. Desvincule o SimBrief no planejador para apagar a preferência dele.</li>
+      <li>O código de piloto fica no navegador e abre indicadores percentuais. O código administrativo libera os dados reservados e, quando inclui a permissão correspondente, operações administrativas no GitHub. Os códigos ficam no armazenamento local da extensão e podem ser removidos nas opções.</li>
+      <li>Ao confirmar a publicação de uma reserva ou de um evento, o administrador envia os dados preenchidos para o repositório da Vortex no GitHub. O site da companhia exibe as informações publicadas.</li>
+    </ul>
+    <p>Os dados são usados para as funções da Vortex que você ativa. A extensão não vende dados, não usa dados para publicidade e não faz rastreamento de navegação fora do planejador.</p>
+
+    <h2>Versão interna distribuída pela Vortex</h2>
+    <p>Ela adiciona ao planejador da Vortex o mapa com os voos em andamento, o preenchimento do voo que você abriu no PilOps e a associação do seu Livro do Piloto. Administradores habilitados também podem sincronizar os dados da companhia.</p>
 
     <h2>Dados que ela usa</h2>
     <ul>
-      <li><strong>Login do PilOps (token de sessão):</strong> a extensão usa a sessão já aberta no seu navegador para ler o voo aberto, as ofertas de carga e passageiros e os dados da companhia Vortex, e para colocar no voo as ofertas que você aprovar. O token é usado só no seu navegador, só com o próprio PilOps (pilops.com), e não é guardado nem enviado a ninguém.</li>
-      <li><strong>Voos em andamento da Vortex:</strong> enquanto o planejador está aberto e visível, a extensão lê no PilOps, a cada minuto, a lista de voos ativos da Vortex (piloto, avião, rota, posição, estado do voo, carga e passageiros) e, do voo que você tocar no mapa, a trilha voada, a cada 30 segundos. São as mesmas leituras do mapa do próprio PilOps, só para mostrar o mapa na tela; nada disso é guardado nem publicado.</li>
+      <li><strong>Sessão do PilOps:</strong> a extensão usa a sessão autenticada neste navegador para consultar seu voo, as ofertas, os voos da Vortex e os dados da companhia. A alteração de carga exige sua confirmação. O identificador de sessão fica na memória da extensão até a sessão acabar, inclusive com a aba do PilOps fechada. A extensão só envia esse identificador ao PilOps.</li>
+      <li><strong>Voos em andamento da Vortex:</strong> enquanto o planejador está visível, a extensão consulta no PilOps a lista de voos ativos (piloto, avião, rota, posição, estado, carga e passageiros) e a trilha do voo selecionado. O planejador usa essas leituras para atualizar o mapa durante a sessão.</li>
+      <li><strong>Preferências:</strong> o Livro do Piloto pode sugerir o apelido informado no seu voo ativo. O navegador lembra o piloto que você seleciona e, se você usar Vincular SimBrief, o Pilot ID ou nome de usuário que informar. A consulta envia esse identificador ao SimBrief para buscar seu último plano. O navegador também pode guardar amostras de combustível para melhorar as estimativas.</li>
       <li><strong>Conteúdo das páginas do PilOps:</strong> frota, rotas, pilotos, voos e vagas da Vortex, lidos durante a sincronização.</li>
+      <li><strong>Sincronização automática:</strong> quando ativada nas opções, a extensão consulta as seções disponíveis na conta conectada, com o Chrome aberto. No modo local, a coleta fica na sessão deste navegador. O modo de publicação exige o acesso administrativo ao repositório.</li>
       <li><strong>Código de acesso:</strong> o código que o administrador cola na extensão fica guardado só no armazenamento local da extensão, neste navegador. Ele contém a chave que abre o histórico financeiro cifrado da Vortex e, se incluído, um acesso ao repositório da Vortex no GitHub.</li>
+      <li><strong>Código de piloto:</strong> o código de leitura fica no armazenamento local da extensão. Ele libera os indicadores percentuais e o progresso das conquistas financeiras. A chave administrativa e a permissão de publicar usam outro acesso.</li>
     </ul>
 
     <h2>Para onde os dados vão</h2>
     <ul>
-      <li>Na sincronização, os dados da companhia são publicados no repositório da própria Vortex no GitHub (github.com/vortexairways/vortex-planejador): a parte operacional em texto aberto, como já é hoje no planejador, e o histórico com valores em P$ só cifrado.</li>
-      <li>Nada é enviado a outros serviços, vendido, usado para publicidade ou para qualquer finalidade fora das ferramentas da Vortex.</li>
+      <li>Na sincronização, a extensão publica os dados operacionais da companhia em texto aberto. O histórico administrativo e os indicadores percentuais vão em arquivos cifrados separados, com códigos diferentes.</li>
+      <li>Os dados são usados para operar as ferramentas da Vortex. A extensão não vende dados nem os usa para publicidade.</li>
       <li>A extensão não coleta histórico de navegação, senhas, dados de pagamento ou dados de outros sites.</li>
     </ul>
 
     <h2>Como apagar</h2>
-    <p>Na tela de opções da extensão, em Avançado, use "Apagar código de acesso". Remover a extensão do Chrome apaga tudo o que ela guardou.</p>
+    <p>No Preencher, use "Desvincular SimBrief" para apagar o identificador salvo. Para apagar as demais preferências locais, limpe os dados do site do planejador. Nas opções da extensão, cada código tem seu próprio controle de remoção.</p>
 
     <h2>Contato</h2>
     <p>Fale com os administradores da Vortex pelo PilOps ou abra uma issue em <a href="https://github.com/vortexairways/vortex-planejador/issues">github.com/vortexairways/vortex-planejador</a>.</p>
