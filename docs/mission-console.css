@@ -94,6 +94,21 @@ body { background: var(--mission-bg); font-family: var(--mission-type); }
 .hero .summary div:nth-child(n+4) { border-bottom: 0; }
 .hero .summary strong { font: 600 clamp(1rem, 2.3vw, 1.55rem)/1.22 var(--mission-mono); color: #e5f7ff; }
 .hero .summary span { font-size: .7rem; color: #abc4dc; }
+.vtx-admin main.shell > .hero {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 36%);
+  align-items: center;
+}
+.vtx-admin main.shell > .hero > .hero-logo {
+  display: block;
+  position: static;
+  transform: none;
+  width: clamp(3.25rem, 6.5vw, 6rem);
+  opacity: 1;
+  z-index: auto;
+}
+.vtx-admin main.shell > .hero .hero-actions { display: none; }
+.vtx-admin main.shell > .hero > .summary { padding: .45rem .65rem; }
+.vtx-admin main.shell > .hero > .summary div { min-height: 0; }
 .section-nav {
   position: sticky;
   top: 0;
@@ -282,6 +297,8 @@ footer .meta, footer a { color: var(--mission-muted); }
   .hero .summary { grid-column: auto; }
   .hero-logo { left: 76%; top: 30%; width: 24%; }
   .hero .summary div { min-height: 2.7rem; padding: .32rem .5rem; }
+  .vtx-admin main.shell > .hero { grid-template-columns: auto minmax(0, 1fr); }
+  .vtx-admin main.shell > .hero > .summary { grid-column: 1 / -1; }
   .mission-toolbar { padding: .55rem .65rem; gap: .45rem; }
   .mission-search { flex-basis: 100%; }
   .mission-toolbar label { flex: 1 1 calc(50% - .45rem); flex-direction: column; align-items: stretch; gap: .12rem; }
