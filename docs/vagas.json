@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-05T04:28:28.937Z",
+ "capturedAt": "2026-12-05T04:33:21.729Z",
  "total": 225,
  "stands": [
   {
@@ -5025,6 +5025,35 @@
    "size": "large"
   },
   {
+   "airport": "SBCT",
+   "cargo": {
+    "full": true,
+    "max": 90000,
+    "pct": 100,
+    "text": "89.768 lbs / 90.000 lbs 100%",
+    "unit": "lb",
+    "value": 89768
+   },
+   "city": "Curitiba, BR",
+   "code": "SBCT-C-02",
+   "expires": "2027-10-03",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1498 / 1500 Passageiros 100%",
+    "value": 1498
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
    "airport": "LTAI",
    "cargo": {
     "max": 90000,
@@ -5068,35 +5097,6 @@
     "pct": 99,
     "text": "1492 / 1500 Passageiros 99%",
     "value": 1492
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "SBCT",
-   "cargo": {
-    "full": true,
-    "max": 90000,
-    "pct": 100,
-    "text": "89.768 lbs / 90.000 lbs 100%",
-    "unit": "lb",
-    "value": 89768
-   },
-   "city": "Curitiba, BR",
-   "code": "SBCT-C-02",
-   "expires": "2027-10-03",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1498 / 1500 Passageiros 100%",
-    "value": 1498
    },
    "routes": {
     "codes": [],
@@ -6029,20 +6029,20 @@
    "cargo": {
     "full": true,
     "max": 90000,
-    "pct": 113,
-    "text": "101.870 lbs / 90.000 lbs 113%",
+    "pct": 100,
+    "text": "89.979 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 101870
+    "value": 89979
    },
    "city": "Madrid, ES",
-   "code": "LEMD-C-01",
+   "code": "LEMD-C-03",
    "expires": "2028-01-18",
    "pax": {
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
+    "text": "1499 / 1500 Passageiros 100%",
+    "value": 1499
    },
    "routes": {
     "codes": [],
@@ -6058,20 +6058,20 @@
    "cargo": {
     "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.979 lbs / 90.000 lbs 100%",
+    "pct": 113,
+    "text": "101.870 lbs / 90.000 lbs 113%",
     "unit": "lb",
-    "value": 89979
+    "value": 101870
    },
    "city": "Madrid, ES",
-   "code": "LEMD-C-03",
+   "code": "LEMD-C-01",
    "expires": "2028-01-18",
    "pax": {
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1499 / 1500 Passageiros 100%",
-    "value": 1499
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
