@@ -16,6 +16,22 @@ const routes = [route("SBSP", "SBRJ"), route("SBRJ", "SBSP"), route("SBGR", "LPP
 const flight = (pilot, date, leg, extra = {}) => ({ pilot, date, origin: leg.origin, destination: leg.destination,
   minutes: 60, nm: 200, paid: true, model: "Airbus A320neo", ...extra });
 
+test("conquistas usam a data em que a meta foi atingida e distinguem rotas pagas de traslados", () => {
+  const sample = [flight("Ana", "2026-12-03", routes[2], { minutes: 300, nm: 4000 }),
+    flight("Ana", "2026-11-03", routes[3], { minutes: 600 }), flight("Ana", "2026-12-04", routes[1], { minutes: 120 }),
+    flight("Ana", "2026-12-01", routes[0], { minutes: 180 }), flight("Ana", "2026-12-02", routes[3], { paid: false }),
+    flight("Ana", "2026-12-02", routes[0], { minutes: 1 }), flight("Ana", "2026-12-05", routes[4], { minutes: 1 }),
+    flight("Bia", "2026-12-04", routes[0], { minutes: 0 })];
+  const result = community.achievementProgress(sample, "2026-12-04");
+  const get = id => result.get("Ana").find(item => item.id === id);
+  assert.deepEqual([get("voo-1").date, get("horas-10").date, get("rotas-3").date, get("longa-1").date],
+    ["2026-12-01", "2026-12-04", "2026-12-04", "2026-12-03"]);
+  assert.equal(get("rotas-10").value, 3);
+  assert.equal(get("voos-10").value, 5);
+  assert.equal(get("curtas-5").date, null);
+  assert.equal(result.has("Bia"), false);
+});
+
 test("patentes seguem as faixas de horas na Vortex", () => {
   assert.equal(community.rankOf(0).pt, "Cadete");
   assert.equal(community.rankOf(599).pt, "Cadete");

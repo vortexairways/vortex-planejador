@@ -597,8 +597,8 @@ function paintFleetStatus() {
     tag.className = "tag warn";
     tag.textContent = T("ao vivo parado", "live paused");
     const code = liveState.problem.code;
-    const why = code === "no-tab" ? T("abra o PilOps neste navegador (já logado) e deixe a aba aberta.", "open PilOps on this browser (signed in) and keep the tab open.")
-      : code === "no-login" || code === "auth" ? T("o PilOps desta aba não está logado ou o login venceu; recarregue a aba do PilOps.", "PilOps in that tab is not signed in or the sign-in expired; reload the PilOps tab.")
+    const why = code === "no-tab" || code === "no-login" || code === "auth"
+      ? T("abra o PilOps neste navegador e entre na sua conta para renovar a sessão.", "open PilOps in this browser and sign in to renew the session.")
       : code === "extension" ? T("a extensão foi atualizada; recarregue esta página.", "the extension was updated; reload this page.")
       : code === "format" ? T("o PilOps respondeu num formato que esta versão da Admin não reconhece (o mapa não sabe se há voos); avise o Rafael.", "PilOps answered in a format this Admin version does not recognise (the map cannot tell whether anyone is flying); tell Rafael.")
       : code === "api" ? T("o PilOps recusou a consulta" + (liveState.problem.status ? " (" + liveState.problem.status + ")" : "") + ".", "PilOps refused the request" + (liveState.problem.status ? " (" + liveState.problem.status + ")" : "") + ".")
@@ -3238,6 +3238,7 @@ function paintAll() {
   renderGroupEvent();
   renderUpcoming();
   renderRecap();
+  renderAchievements();
   renderRanksLegend();
   renderSimulation();
   renderStandsStatus();
@@ -4086,6 +4087,7 @@ document.querySelector("#share-copy").addEventListener("click", async () => {
 const siteUrl = "https://vortexairways.github.io/vortex-planejador/";
 const discordUrl = "https://discord.com/channels/1567263892584005743/1567263893485658144";
 let eventConfig = null, groupEvent = null, badgeMap = new Map(), recapMonth = null;
+let achievementRows = new Map(), achievementPilot = "";
 const pairKey = item => item.origin + "-" + item.destination;
 const uniqueRoutes = () => {
   const seen = new Set();
@@ -4097,7 +4099,71 @@ function computeCommunity() {
   const today = VortexActivity.today(), monthlyStart = VortexCommunity.firstMonthlyRanking + "-01";
   const winners = VortexCommunity.weeklyWinners(flightLog, routes, today < monthlyStart ? today : monthlyStart, flightsSince);
   badgeMap = VortexCommunity.badges(flightLog, routes, { operation: operationConfig, winners, podiums: monthlyArchive, event: groupEvent });
+  achievementRows = VortexCommunity.achievementProgress(flightLog, today);
 }
+
+function achievementLabel(row) {
+  if (row.metric === "minutes") return hoursText(Math.min(row.goal, row.value)) + " / " + hoursText(row.goal);
+  const labels = { flights: T("voos concluídos", "completed flights"), routes: T("rotas pagas diferentes", "distinct paid routes"),
+    airports: T("aeroportos diferentes", "distinct airports"), long: T("voo de 2.500 nm ou mais", "flight of 2,500 nm or more"),
+    short: T("voos de até 750 nm", "flights of up to 750 nm") };
+  return Math.min(row.goal, row.value) + " / " + row.goal + " " + labels[row.metric];
+}
+
+function achievementMeter(value, total, label) {
+  const bar = document.createElement("progress");
+  bar.max = total;
+  bar.value = value;
+  bar.setAttribute("aria-label", label);
+  return bar;
+}
+
+function renderAchievements() {
+  const select = document.querySelector("#achievements-pilot");
+  if (!select) return;
+  const names = [...new Set([...pilots.map(pilot => pilot.name), ...achievementRows.keys()])].sort((a, b) => a.localeCompare(b, locale()));
+  if (!names.includes(achievementPilot)) {
+    achievementPilot = pilots.map(pilot => pilot.name).find(name => achievementRows.has(name)) ?? names[0] ?? "";
+  }
+  const selection = [T("Escolha um piloto", "Choose a pilot"), ...names].join("\n");
+  if (select.dataset.selection !== selection) {
+    select.replaceChildren(new Option(T("Escolha um piloto", "Choose a pilot"), ""), ...names.map(name => new Option("@" + name, name)));
+    select.dataset.selection = selection;
+  }
+  select.value = achievementPilot;
+  const progressBox = document.querySelector("#achievements-progress"), list = document.querySelector("#achievements-list");
+  const rows = achievementPilot ? achievementRows.get(achievementPilot) ?? VortexCommunity.achievements.map(entry => ({ ...entry, value: 0 })) : [];
+  const earned = rows.filter(row => row.date).length;
+  const summary = earned + " / " + rows.length + T(" conquistas desbloqueadas", " achievements unlocked");
+  if (rows.length) progressBox.replaceChildren(element("strong", "", summary), achievementMeter(earned, rows.length, summary),
+    element("p", "meta", T("Voos registrados desde ", "Flights recorded since ") + rankingStartText() + "."));
+  else progressBox.replaceChildren(element("p", "meta", T("Escolha um piloto para consultar o progresso.", "Choose a pilot to view progress.")));
+  list.replaceChildren(...rows.map(row => {
+    const name = T(row.pt, row.en), progress = achievementLabel(row);
+    const item = element("li", row.date ? "achievement-earned" : "achievement-locked");
+    const icon = element("span", "achievement-icon", row.icon);
+    icon.setAttribute("aria-hidden", "true");
+    const details = element("div");
+    details.append(element("strong", "", name), element("span", "meta", row.date ? T("Desbloqueada em ", "Unlocked on ") + dayText(row.date) : progress));
+    if (!row.date) details.append(achievementMeter(row.value, row.goal, name + " · " + progress));
+    item.append(icon, details);
+    return item;
+  }));
+  const feed = [...achievementRows].flatMap(([pilot, items]) => items.filter(row => row.date).map(row => ({ pilot, row })))
+    .sort((a, b) => b.row.date.localeCompare(a.row.date) || a.pilot.localeCompare(b.pilot, locale()) || a.row.id.localeCompare(b.row.id));
+  document.querySelector("#achievements-feed").replaceChildren(...(feed.length ? feed.slice(0, 12).map(({ pilot, row }) => {
+    const item = element("li");
+    const name = button("@" + pilot, "pilot-link", () => openPilot(pilot));
+    item.append(element("time", "meta", dayText(row.date)), name, element("span", "", T(row.pt, row.en)));
+    item.firstElementChild.dateTime = row.date;
+    return item;
+  }) : [element("li", "meta", T("As primeiras conquistas aparecem após a sincronização dos voos.", "The first achievements appear once flights are synced."))]));
+}
+
+document.querySelector("#achievements-pilot")?.addEventListener("change", event => {
+  achievementPilot = event.target.value;
+  renderAchievements();
+});
 
 // SimBrief já preenchido (ideia 26): origem, destino, tipo e matrícula do avião, número do voo. Login e plano com o piloto.
 function simbriefAnchor(route, plane) {
@@ -5392,6 +5458,7 @@ function refreshActivityDay() {
     renderOperation();
     renderMonthlyRanking(today);
     renderRecap();
+    renderAchievements();
   }
 }
 function updatePage() {

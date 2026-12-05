@@ -131,6 +131,22 @@ body { background: var(--mission-bg); font-family: var(--mission-type); }
 }
 .section-nav a:hover, .section-nav a[aria-current="location"] { color: var(--mission-ink); background: var(--mission-raised); text-decoration: none; }
 section[id], #page-heading { scroll-margin-top: 3.35rem; }
+.achievements-body { display: grid; gap: .9rem; }
+.achievements-body h3 { margin: .25rem 0 0; color: var(--mission-ink); }
+.achievements-pilot { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.achievements-pilot select { min-width: min(100%, 14rem); }
+#achievements-progress { display: grid; gap: .3rem; }
+.achievements-body progress { width: 100%; height: .52rem; accent-color: var(--mission-accent); }
+#achievements-progress p { margin: 0; }
+.achievements-list, .achievements-feed { list-style: none; padding: 0; margin: 0; }
+.achievements-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .6rem; }
+.achievements-list li { display: flex; gap: .55rem; min-width: 0; border: 1px solid var(--mission-line); border-radius: .5rem; padding: .6rem; color: var(--mission-ink); }
+.achievements-list li > div { display: grid; gap: .25rem; flex: 1; min-width: 0; }
+.achievement-icon { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; flex: none; border-radius: .35rem; background: var(--mission-panel); color: var(--mission-muted); }
+.achievement-earned { background: var(--mission-raised); }
+.achievement-earned .achievement-icon { color: var(--mission-accent); border: 1px solid currentColor; }
+.achievements-feed li { display: flex; flex-wrap: wrap; gap: .4rem .65rem; align-items: baseline; padding: .35rem 0; border-top: 1px solid var(--mission-line); }
+.achievements-feed .pilot-link { color: var(--mission-accent); }
 footer { color: var(--mission-muted); }
 footer .meta, footer a { color: var(--mission-muted); }
 .card { border-radius: .65rem; }
@@ -274,6 +290,31 @@ footer .meta, footer a { color: var(--mission-muted); }
 :root:not([data-vortex-theme="light"]) :is(.admin-fill input:not([type="checkbox"]), .admin-fill textarea, .admin-fill fieldset,
   .fill-suggest, .fill-airport, .fill-airport-planes li, .admin-manual, .picks-vacate, .picks-list > li,
   .picks-more, .load-fill) { background-color: #17283d; color: #dceafa; border-color: #314b67; }
+:root:not([data-vortex-theme="light"]) .admin-fill :is(.fill-suggest-list li, .fill-fuel-chip, .fill-sequence-line,
+  .fill-route-watch:not(.alert), .fill-topup, .fill-bar) {
+  background-color: var(--mission-panel);
+  color: var(--mission-ink);
+  border-color: var(--mission-line);
+}
+:root:not([data-vortex-theme="light"]) .admin-fill :is(.fill-suggest-list li.chosen, .fill-fuel-chip.on) {
+  background-color: #16352e;
+  color: #b0f0d0;
+  border-color: #4c9078;
+}
+:root:not([data-vortex-theme="light"]) .admin-fill :is(.fill-fuel-notice, .fill-reserved, .fill-route-watch.alert, .fill-stops-hint) {
+  background-color: #302719;
+  color: #ffe0a5;
+  border-color: #84602d;
+  border-left-color: #dda647;
+}
+:root:not([data-vortex-theme="light"]) .admin-fill .fill-crowded {
+  background-color: #321f29;
+  border-color: #864653;
+  border-left-color: #f2697b;
+  color: #ffd9df;
+}
+:root:not([data-vortex-theme="light"]) .admin-fill :is(.fill-crowded-head, .fill-crowded-more > summary) { color: #ffd9df; }
+:root:not([data-vortex-theme="light"]) .admin-fill .fill-crowded-chip:not(.all) { background-color: #482530; color: #ffd9df; border-color: #a65160; }
 :root:not([data-vortex-theme="light"]) :is(button:disabled, .admin-fill .fill-buttons button:disabled) { background-color: #142338; color: #849bb5; border-color: #425b75; }
 :root:not([data-vortex-theme="light"]) :is(.picks-money, .picks-plane, .picks-figures, .picks-next:not(.dead), .fill-airport strong) { color: #c3e6f8; }
 :root:not([data-vortex-theme="light"]) #fleet-map-card .mission-row:focus-visible,

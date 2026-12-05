@@ -27,12 +27,12 @@
   <script>
     try { if (localStorage.getItem("vortex-tema") === "light") document.documentElement.dataset.vortexTheme = "light"; } catch {}
   </script>
-  <link rel="stylesheet" href="./mission-console.css?v=5">
+  <link rel="stylesheet" href="./mission-console.css?v=6">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./aeroportos-rede.js?v=1"></script>
   <script defer src="./aeronaves.js?v=3"></script>
   <script defer src="./operacao.js?v=9"></script>
-  <script defer src="./comunidade.js?v=5"></script>
+  <script defer src="./comunidade.js?v=6"></script>
   <script defer src="./atividade.js?v=4"></script>
   <script defer src="./movimentacoes.js?v=3"></script>
   <script defer src="./tempos.js?v=3"></script>
@@ -43,7 +43,7 @@
   <script defer src="./frota-mapa.js?v=10"></script>
   <script defer src="./reservas.js?v=3"></script>
   <script defer src="./escala.js?v=3"></script>
-  <script defer src="./planner.js?v=64"></script>
+  <script defer src="./planner.js?v=65"></script>
 </head>
 <body>
   <header class="top">
@@ -142,6 +142,7 @@
       <a href="#route-simulator" data-en="Simulate">Simular rota</a>
       <a href="#coverage-card" data-en="Coverage">Cobertura</a>
       <a href="#recap-card" data-en="Recap">Retrospectiva</a>
+      <a href="#achievements-card" data-en="Achievements">Conquistas</a>
       <a href="#ranking-card" data-en="Pilots">Pilotos</a>
     </nav>
     <section id="scale-card" class="card wide scale-card" aria-labelledby="scale-title">
@@ -444,6 +445,16 @@
           <button id="recap-image" class="secondary" type="button" data-en="Save as image">Salvar como imagem</button>
         </div>
         <p id="recap-feedback" class="meta" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+    <section id="achievements-card" class="card wide" aria-labelledby="achievements-title">
+      <div class="section-heading"><h2 id="achievements-title" data-en="Vortex achievements">Conquistas da Vortex</h2></div>
+      <div class="pad achievements-body">
+        <label class="achievements-pilot"><span data-en="Pilot">Piloto</span> <select id="achievements-pilot"></select></label>
+        <div id="achievements-progress"></div>
+        <ul id="achievements-list" class="achievements-list"></ul>
+        <h3 data-en="Recent unlocks">Desbloqueios recentes</h3>
+        <ul id="achievements-feed" class="achievements-feed"></ul>
       </div>
     </section>
     <section id="ranking-card" class="card wide" aria-labelledby="ranking-title">

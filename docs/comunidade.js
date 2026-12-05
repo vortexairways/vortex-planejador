@@ -12,6 +12,20 @@ const VortexCommunity = (() => {
 
   // Data da primeira publicação do planejador (commit 91e7011), inclusive.
   const hoursRankingStart = "2026-11-04";
+  const achievements = [
+    { id: "voo-1", metric: "flights", goal: 1, icon: "✈", pt: "Primeira decolagem", en: "First takeoff" },
+    { id: "voos-10", metric: "flights", goal: 10, icon: "✈", pt: "Piloto de linha", en: "Line pilot" },
+    { id: "voos-30", metric: "flights", goal: 30, icon: "✈", pt: "Ritmo de cruzeiro", en: "Cruise rhythm" },
+    { id: "horas-10", metric: "minutes", goal: 600, icon: "◷", pt: "Dez horas no ar", en: "Ten hours aloft" },
+    { id: "horas-50", metric: "minutes", goal: 3000, icon: "◷", pt: "Cinquenta horas no ar", en: "Fifty hours aloft" },
+    { id: "horas-100", metric: "minutes", goal: 6000, icon: "◷", pt: "Clube das cem horas", en: "Hundred-hour club" },
+    { id: "rotas-3", metric: "routes", goal: 3, icon: "↗", pt: "Explorar a malha", en: "Explore the network" },
+    { id: "rotas-10", metric: "routes", goal: 10, icon: "↗", pt: "Cartógrafo Vortex", en: "Vortex cartographer" },
+    { id: "rotas-20", metric: "routes", goal: 20, icon: "↗", pt: "Malha sem fronteiras", en: "Network without borders" },
+    { id: "aeroportos-15", metric: "airports", goal: 15, icon: "◎", pt: "Quinze aeroportos", en: "Fifteen airports" },
+    { id: "longa-1", metric: "long", goal: 1, icon: "↔", pt: "Longo alcance", en: "Long range" },
+    { id: "curtas-5", metric: "short", goal: 5, icon: "↔", pt: "Ponte aérea", en: "Regional specialist" },
+  ];
   function hoursRankingFlights(flights, today) {
     return flights.filter(flight => {
       if (!done(flight) || !text(flight.pilot, 40) || !Number.isInteger(flight.minutes) || !/^\d{4}-\d{2}-\d{2}$/.test(flight.date) ||
@@ -20,6 +34,33 @@ const VortexCommunity = (() => {
       return Number.isFinite(stamp) && new Date(stamp).toISOString().slice(0, 10) === flight.date;
     });
   }
+
+  function achievementProgress(flights, today) {
+    const byPilot = new Map();
+    for (const flight of hoursRankingFlights(flights, today).sort((a, b) => a.date.localeCompare(b.date))) {
+      let pilot = byPilot.get(flight.pilot);
+      if (!pilot) {
+        pilot = { routes: new Set(), airports: new Set(), minutes: 0, flights: 0, long: 0, short: 0, earned: new Map() };
+        byPilot.set(flight.pilot, pilot);
+      }
+      pilot.flights++;
+      pilot.minutes += flight.minutes;
+      const validPair = /^[A-Z0-9]{3,4}$/.test(flight.origin) && /^[A-Z0-9]{3,4}$/.test(flight.destination) && flight.origin !== flight.destination;
+      if (validPair) {
+        pilot.airports.add(flight.origin);
+        pilot.airports.add(flight.destination);
+        if (flight.paid === true) pilot.routes.add(pair(flight));
+      }
+      if (flight.nm >= 2500) pilot.long++;
+      if (flight.nm > 0 && flight.nm <= 750) pilot.short++;
+      for (const entry of achievements) if (!pilot.earned.has(entry.id) && achievementValue(pilot, entry.metric) >= entry.goal) {
+        pilot.earned.set(entry.id, flight.date);
+      }
+    }
+    return new Map([...byPilot].map(([name, pilot]) => [name, achievements.map(entry => ({ ...entry,
+      value: achievementValue(pilot, entry.metric), date: pilot.earned.get(entry.id) ?? null }))]));
+  }
+  const achievementValue = (pilot, metric) => pilot[metric] instanceof Set ? pilot[metric].size : pilot[metric];
   const compareHoursRanking = (a, b) => b.minutes - a.minutes || b.flights - a.flights ||
     a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" }) || a.name.localeCompare(b.name, "pt-BR");
 
@@ -285,6 +326,6 @@ const VortexCommunity = (() => {
     return "https://dispatch.simbrief.com/options/custom?" + params;
   }
 
-  return { ranks, rankOf, hoursRankingStart, hoursRankingFlights, compareHoursRanking, firstMonthlyRanking, monthlyRanking, monthlyPodiums, monthBadgeIds, weeklyWinners, challengeFinishers, badges, sortedBadges, badgeOrder, pick, dailyRoute, starterRoutes,
+  return { ranks, rankOf, hoursRankingStart, hoursRankingFlights, achievements, achievementProgress, compareHoursRanking, firstMonthlyRanking, monthlyRanking, monthlyPodiums, monthBadgeIds, weeklyWinners, challengeFinishers, badges, sortedBadges, badgeOrder, pick, dailyRoute, starterRoutes,
     weeklySuggestion, suggestionProgress, months, monthRecap, readEvent, eventPilots, simbriefType, simbriefUrl, dayIn };
 })();
