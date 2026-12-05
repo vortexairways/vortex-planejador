@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-05T13:29:48.009Z",
+ "capturedAt": "2026-12-05T14:29:32.523Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -144,11 +144,6 @@
    "code": "VTX0001"
   },
   {
-   "origin": "LEMD",
-   "destination": "EFHK",
-   "code": "VTX0090"
-  },
-  {
    "origin": "RJTT",
    "destination": "EFHK",
    "code": "VTX0002"
@@ -164,11 +159,6 @@
    "code": "VTX0006"
   },
   {
-   "origin": "SBCT",
-   "destination": "SBCF",
-   "code": "VTX0087"
-  },
-  {
    "origin": "SBRF",
    "destination": "FALE",
    "code": "VTX0001"
@@ -177,6 +167,11 @@
    "origin": "EFHK",
    "destination": "OTHH",
    "code": "VTX0091"
+  },
+  {
+   "origin": "GCTS",
+   "destination": "CYYT",
+   "code": "VTX2222"
   },
   {
    "origin": "UUWW",
@@ -209,24 +204,19 @@
    "code": "VTX0005"
   },
   {
-   "origin": "SBSP",
-   "destination": "LTAI",
-   "code": "VTX2222"
-  },
-  {
    "origin": "EFHK",
    "destination": "RJTT",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "LEMD",
-   "destination": "OTHH",
    "code": "VTX0001"
   },
   {
    "origin": "RJTT",
    "destination": "LEMD",
    "code": "VTX0002"
+  },
+  {
+   "origin": "ENTC",
+   "destination": "UUWW",
+   "code": "VTX0000"
   },
   {
    "origin": "RODN",
@@ -239,14 +229,9 @@
    "code": "VTX0002"
   },
   {
-   "origin": "LTAI",
-   "destination": "OTHH",
-   "code": "VTX5555"
-  },
-  {
-   "origin": "OTHH",
-   "destination": "RJTT",
-   "code": "VTX0007"
+   "origin": "CYYT",
+   "destination": "KMKE",
+   "code": "VTX2222"
   },
   {
    "origin": "UUWW",
@@ -279,9 +264,9 @@
    "code": "VTX0001"
   },
   {
-   "origin": "EFHK",
-   "destination": "SBSP",
-   "code": "VTX0002"
+   "origin": "OMDM",
+   "destination": "SBCP",
+   "code": "VTX4444"
   },
   {
    "origin": "SUMU",
@@ -289,44 +274,39 @@
    "code": "VTX0099"
   },
   {
-   "origin": "OMDM",
-   "destination": "RJTT",
-   "code": "VTX5555"
-  },
-  {
-   "origin": "SBEG",
-   "destination": "SBRF",
-   "code": "VTX0093"
-  },
-  {
-   "origin": "SBCG",
-   "destination": "SBMA",
-   "code": "VTX0099"
-  },
-  {
-   "origin": "GCTS",
-   "destination": "CYYT",
-   "code": "VTX2222"
-  },
-  {
-   "origin": "ENTC",
-   "destination": "UUWW",
-   "code": "VTX0000"
-  },
-  {
-   "origin": "CYYT",
-   "destination": "KMKE",
-   "code": "VTX2222"
-  },
-  {
    "origin": "LPPT",
    "destination": "LPMT",
    "code": "VTX0005"
   },
   {
+   "origin": "OMDM",
+   "destination": "RJTT",
+   "code": "VTX5555"
+  },
+  {
    "origin": "LEMD",
    "destination": "KRDU",
    "code": "VTX0001"
+  },
+  {
+   "origin": "KMKE",
+   "destination": "SBSP",
+   "code": "VTX2222"
+  },
+  {
+   "origin": "OTHH",
+   "destination": "RJTT",
+   "code": "VTX0007"
+  },
+  {
+   "origin": "SBSP",
+   "destination": "LTAI",
+   "code": "VTX2222"
+  },
+  {
+   "origin": "SBMA",
+   "destination": "SBRF",
+   "code": "VTX0003"
   },
   {
    "origin": "SBKP",
@@ -339,24 +319,39 @@
    "code": "VTX0082"
   },
   {
-   "origin": "KMKE",
-   "destination": "SBSP",
-   "code": "VTX2222"
-  },
-  {
-   "origin": "SBMA",
+   "origin": "SBEG",
    "destination": "SBRF",
-   "code": "VTX0003"
+   "code": "VTX0093"
   },
   {
-   "origin": "OMDM",
-   "destination": "SBCP",
-   "code": "VTX4444"
+   "origin": "LTAI",
+   "destination": "OTHH",
+   "code": "VTX5555"
+  },
+  {
+   "origin": "EFHK",
+   "destination": "SBSP",
+   "code": "VTX0002"
+  },
+  {
+   "origin": "SBCT",
+   "destination": "SBCF",
+   "code": "VTX0087"
   },
   {
    "origin": "SBCP",
    "destination": "OMDM",
    "code": "VTX3331"
+  },
+  {
+   "origin": "SBCG",
+   "destination": "SBMA",
+   "code": "VTX0099"
+  },
+  {
+   "origin": "LEMD",
+   "destination": "OTHH",
+   "code": "VTX0001"
   },
   {
    "origin": "SBGL",
@@ -372,6 +367,11 @@
    "origin": "RJTT",
    "destination": "OMDM",
    "code": "VTX4444"
+  },
+  {
+   "origin": "LEMD",
+   "destination": "EFHK",
+   "code": "VTX0090"
   },
   {
    "origin": "KRDU",
@@ -454,12 +454,36 @@
    "joined": "2026-11-07"
   },
   {
+   "name": "xFlynz",
+   "role": null,
+   "level": null,
+   "totalMinutes": 264,
+   "companyMinutes": 0,
+   "joined": "2026-12-05"
+  },
+  {
+   "name": "AlphaPrime",
+   "role": null,
+   "level": null,
+   "totalMinutes": 218,
+   "companyMinutes": 0,
+   "joined": "2026-12-05"
+  },
+  {
    "name": "claudiobastos",
    "role": null,
    "level": null,
    "totalMinutes": 3251,
    "companyMinutes": 0,
    "joined": "2026-11-01"
+  },
+  {
+   "name": "RCassalati",
+   "role": null,
+   "level": null,
+   "totalMinutes": 7071,
+   "companyMinutes": 0,
+   "joined": "2026-11-09"
   },
   {
    "name": "Mathiasen",
@@ -500,17 +524,9 @@
    "totalMinutes": 2595,
    "companyMinutes": 0,
    "joined": "2026-10-31"
-  },
-  {
-   "name": "RCassalati",
-   "role": null,
-   "level": null,
-   "totalMinutes": 7071,
-   "companyMinutes": 0,
-   "joined": "2026-11-09"
   }
  ],
- "pilotsCapturedAt": "2026-12-05T13:29:48.009Z",
+ "pilotsCapturedAt": "2026-12-05T14:29:32.523Z",
  "flights": [
   {
    "pilot": "astronauta",
