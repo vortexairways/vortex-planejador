@@ -27,7 +27,7 @@
   <script>
     try { if (localStorage.getItem("vortex-tema") === "light") document.documentElement.dataset.vortexTheme = "light"; } catch {}
   </script>
-  <link rel="stylesheet" href="./mission-console.css?v=3">
+  <link rel="stylesheet" href="./mission-console.css?v=4">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./aeroportos-rede.js?v=1"></script>
   <script defer src="./aeronaves.js?v=3"></script>
@@ -43,7 +43,7 @@
   <script defer src="./frota-mapa.js?v=10"></script>
   <script defer src="./reservas.js?v=3"></script>
   <script defer src="./escala.js?v=3"></script>
-  <script defer src="./planner.js?v=63"></script>
+  <script defer src="./planner.js?v=64"></script>
 </head>
 <body>
   <header class="top">
@@ -61,6 +61,49 @@
       </div>
     </div>
   </header>
+  <section id="fleet-map-card" class="card wide map-card fleet-map-card tela-mapa" aria-labelledby="fleet-map-title">
+    <div class="section-heading">
+      <div><p id="fleet-map-eyebrow" class="eyebrow" data-en="VORTEX FLEET">FROTA VORTEX</p><h2 id="fleet-map-title" data-en="Fleet and network">Frota e malha</h2></div>
+      <div class="fleet-map-actions">
+        <span id="fleet-map-tag" class="tag neutral" hidden></span>
+        <button id="fleet-map-fit" class="secondary small" type="button" data-en="Whole fleet">Toda a frota</button>
+      </div>
+    </div>
+    <div class="mission-toolbar">
+      <form class="mission-search" id="mission-search" role="search" aria-label="Buscar na malha" data-en-label="Search the network">
+        <input id="mission-query" type="search" list="mission-airports" placeholder="Aeroporto ou cidade" aria-label="Aeroporto ou cidade" data-en-placeholder="Airport or city" data-en-label="Airport or city" autocomplete="off">
+        <datalist id="mission-airports"></datalist>
+        <button class="mission-primary" type="submit" data-en="Search">Buscar</button>
+      </form>
+      <label><span data-en="Route type">Tipo de rota</span>
+        <select id="mission-scope">
+          <option value="" data-en="All routes">Todas as rotas</option>
+          <option value="nacional" data-en="Domestic">Nacionais</option>
+          <option value="continental" data-en="Continental">Continentais</option>
+          <option value="intercontinental" data-en="Intercontinental">Intercontinentais</option>
+        </select>
+      </label>
+      <label><span data-en="Aircraft model">Modelo</span><select id="mission-model"></select></label>
+      <button id="mission-reset" class="mission-secondary" type="button" data-en="Reset view">Restaurar visão</button>
+      <span class="mission-count" id="mission-count" role="status"></span>
+    </div>
+    <nav class="mapa-atalhos" aria-label="Links da Vortex" data-en-label="Vortex links">
+      <a class="mapa-atalho discord" href="https://discord.com/channels/1567263892584005743/1567263893485658144" target="_blank" rel="noopener noreferrer" title="Discord da Vortex" data-en-title="Vortex Discord" aria-label="Discord da Vortex" data-en-label="Vortex Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0L8.8 4a16.5 16.5 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.7 16.7A16.7 16.7 0 0 0 6.8 19.3l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 10.8 0l.4.3a10.8 10.8 0 0 1-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5.1-2.6c.4-4.3-.7-8-3-11.4ZM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg></a>
+      <a class="mapa-atalho pilops" href="https://pilops.com/pt-BR/app/companies/cmpi0v4et3bukpl0d9hgcj5o1" target="_blank" rel="noopener noreferrer" title="Vortex no PilOps" data-en-title="Vortex on PilOps" aria-label="Vortex no PilOps" data-en-label="Vortex on PilOps"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 15.5v-2L13.5 8.5V3a1.5 1.5 0 0 0-3 0v5.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-5l8 2.5Z"/></svg></a>
+      <a class="mapa-atalho descer" href="#page-heading" title="Ver o planejador" data-en-title="See the planner" aria-label="Ver o planejador" data-en-label="See the planner"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 4h2v12.2l4.6-4.6 1.4 1.4-7 7-7-7 1.4-1.4 4.6 4.6V4Z"/></svg></a>
+    </nav>
+    <div class="mission-viewport">
+      <div id="fleet-map" aria-label="Mapa da frota da Vortex" data-en-label="Vortex fleet map"></div>
+      <aside id="mission-inspector" class="mission-inspector" aria-label="Aeroportos e rotas" data-en-label="Airports and routes"></aside>
+    </div>
+    <details class="mapa-info" open>
+      <summary data-en="Map info">Informações do mapa</summary>
+      <p id="fleet-map-note" class="meta fleet-map-note" role="status"></p>
+      <p id="fleet-reservations" class="meta fleet-reservations" hidden></p>
+      <div id="fleet-events" class="fleet-events" hidden></div>
+      <div id="fleet-map-legend" class="legend efb-legend"></div>
+      </details>
+  </section>
   <main class="shell">
     <section class="intro hero" aria-labelledby="page-heading">
       <img class="hero-logo" src="./img/logo-512.webp" alt="" width="144" height="144">
@@ -101,41 +144,6 @@
       <a href="#recap-card" data-en="Recap">Retrospectiva</a>
       <a href="#ranking-card" data-en="Pilots">Pilotos</a>
     </nav>
-    <section id="fleet-map-card" class="card wide map-card fleet-map-card" aria-labelledby="fleet-map-title">
-      <div class="section-heading">
-        <div><p id="fleet-map-eyebrow" class="eyebrow" data-en="VORTEX FLEET">FROTA VORTEX</p><h2 id="fleet-map-title" data-en="Fleet and network">Frota e malha</h2></div>
-        <div class="fleet-map-actions">
-          <span id="fleet-map-tag" class="tag neutral" hidden></span>
-          <button id="fleet-map-fit" class="secondary small" type="button" data-en="Whole fleet">Toda a frota</button>
-        </div>
-      </div>
-      <div class="mission-toolbar">
-        <form class="mission-search" id="mission-search" role="search" aria-label="Buscar na malha" data-en-label="Search the network">
-          <input id="mission-query" type="search" list="mission-airports" placeholder="Aeroporto ou cidade" aria-label="Aeroporto ou cidade" data-en-placeholder="Airport or city" data-en-label="Airport or city" autocomplete="off">
-          <datalist id="mission-airports"></datalist>
-          <button class="mission-primary" type="submit" data-en="Search">Buscar</button>
-        </form>
-        <label><span data-en="Route type">Tipo de rota</span>
-          <select id="mission-scope">
-            <option value="" data-en="All routes">Todas as rotas</option>
-            <option value="nacional" data-en="Domestic">Nacionais</option>
-            <option value="continental" data-en="Continental">Continentais</option>
-            <option value="intercontinental" data-en="Intercontinental">Intercontinentais</option>
-          </select>
-        </label>
-        <label><span data-en="Aircraft model">Modelo</span><select id="mission-model"></select></label>
-        <button id="mission-reset" class="mission-secondary" type="button" data-en="Reset view">Restaurar visão</button>
-        <span class="mission-count" id="mission-count" role="status"></span>
-      </div>
-      <div class="mission-viewport">
-        <div id="fleet-map" aria-label="Mapa da frota da Vortex" data-en-label="Vortex fleet map"></div>
-        <aside id="mission-inspector" class="mission-inspector" aria-label="Aeroportos e rotas" data-en-label="Airports and routes"></aside>
-      </div>
-      <p id="fleet-map-note" class="meta fleet-map-note" role="status"></p>
-      <p id="fleet-reservations" class="meta fleet-reservations" hidden></p>
-      <div id="fleet-events" class="fleet-events" hidden></div>
-      <div id="fleet-map-legend" class="legend efb-legend"></div>
-    </section>
     <section id="scale-card" class="card wide scale-card" aria-labelledby="scale-title">
       <div class="section-heading">
         <div><p class="eyebrow" data-en="YOUR DAY AT VORTEX">SEU DIA NA VORTEX</p><h2 id="scale-title" data-en="My roster">Minha escala</h2></div>

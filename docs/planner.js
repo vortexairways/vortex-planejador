@@ -134,13 +134,19 @@ let number = new Intl.NumberFormat(locale());
 const staticTexts = [...document.querySelectorAll("[data-en]")].map(node => ({ node, pt: node.innerHTML, en: node.dataset.en }));
 const staticLabels = [...document.querySelectorAll("[data-en-label]")]
   .map(node => ({ node, pt: node.getAttribute("aria-label"), en: node.dataset.enLabel }));
+// Dicas dos botões redondos do mapa em tela cheia (04/12/2026).
+const staticTitles = [...document.querySelectorAll("[data-en-title]")]
+  .map(node => ({ node, pt: node.getAttribute("title"), en: node.dataset.enTitle }));
 const pageTitle = { pt: document.title, en: "Route planner | Vortex Airways" };
+// No celular a caixa de informações do mapa começa fechada, para não cobrir o mapa.
+try { if (matchMedia("(max-width: 670px)").matches) document.querySelector(".mapa-info")?.removeAttribute("open"); } catch { /* sem matchMedia */ }
 
 function applyStaticTexts() {
   document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
   document.title = pageTitle[lang];
   for (const item of staticTexts) item.node.innerHTML = item[lang];
   for (const item of staticLabels) item.node.setAttribute("aria-label", item[lang]);
+  for (const item of staticTitles) item.node.setAttribute("title", item[lang]);
   for (const choice of document.querySelectorAll("#lang button")) {
     choice.setAttribute("aria-pressed", String(choice.dataset.lang === lang));
   }
