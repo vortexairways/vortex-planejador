@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-06T19:33:49.831Z",
+ "capturedAt": "2026-12-06T19:53:03.488Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -354,11 +354,6 @@
    "code": "VTX0000"
   },
   {
-   "origin": "OMDM",
-   "destination": "SBCP",
-   "code": "VTX4444"
-  },
-  {
    "origin": "SBKP",
    "destination": "KRDU",
    "code": "VTX3333"
@@ -382,6 +377,11 @@
    "origin": "OTHH",
    "destination": "LEMD",
    "code": "VTX0092"
+  },
+  {
+   "origin": "OMDM",
+   "destination": "LEMD",
+   "code": "VTX0007"
   }
  ],
  "hubs": [
