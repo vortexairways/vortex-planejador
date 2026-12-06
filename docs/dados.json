@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-06T17:19:51.216Z",
+ "capturedAt": "2026-12-06T17:38:45.645Z",
  "reportedFleet": 18,
  "fleet": [
   {
@@ -47,7 +47,7 @@
   {
    "prefix": "N2IUPG",
    "model": "Douglas MD-11",
-   "airport": "RJTT",
+   "airport": "OMDM",
    "base": "LEMD",
    "status": "EM USO"
   },
@@ -401,8 +401,8 @@
    "name": "astronauta",
    "role": "ADMIN",
    "level": null,
-   "totalMinutes": 146685,
-   "companyMinutes": 136385,
+   "totalMinutes": 147118,
+   "companyMinutes": 136818,
    "joined": "2026-05-23"
   },
   {
@@ -505,7 +505,7 @@
    "name": "wolfwet",
    "role": null,
    "level": null,
-   "totalMinutes": 2004,
+   "totalMinutes": 2023,
    "companyMinutes": 0,
    "joined": "2026-11-27"
   },
@@ -526,7 +526,7 @@
    "joined": "2026-10-31"
   }
  ],
- "pilotsCapturedAt": "2026-12-06T17:19:51.216Z",
+ "pilotsCapturedAt": "2026-12-06T17:38:45.645Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -537,6 +537,17 @@
    "date": "2026-12-06",
    "minutes": 473,
    "nm": 4453.88,
+   "paid": true
+  },
+  {
+   "pilot": "astronauta",
+   "prefix": "N2IUPG",
+   "model": "Douglas MD-11",
+   "origin": "RJTT",
+   "destination": "OMDM",
+   "date": "2026-12-06",
+   "minutes": 433,
+   "nm": 4288.27,
    "paid": true
   },
   {
@@ -2280,7 +2291,7 @@
  ],
  "flightsSince": "2026-11-02",
  "revenueMonitor": {
-  "readCount": 155,
+  "readCount": 156,
   "groups": [
    {
     "origin": "LEMD",
@@ -2457,9 +2468,9 @@
     "origin": "RJTT",
     "destination": "OMDM",
     "model": "Douglas MD-11",
-    "count": 2,
-    "lastDate": "2026-12-05",
-    "change": 0.077813,
+    "count": 3,
+    "lastDate": "2026-12-06",
+    "change": -0.079818,
     "state": "estavel"
    },
    {
@@ -2763,6 +2774,13 @@
    },
    {
     "origin": "RJTT",
+    "destination": "OMDM",
+    "model": "Douglas MD-11",
+    "count": 3,
+    "fuel": 89200
+   },
+   {
+    "origin": "RJTT",
     "destination": "KRDU",
     "model": "Douglas MD-11",
     "count": 3,
@@ -2915,7 +2933,7 @@
   ]
  },
  "profitRanking": {
-  "readCount": 125,
+  "readCount": 126,
   "routes": [
    {
     "origin": "OTBD",
@@ -2976,8 +2994,8 @@
    {
     "origin": "RJTT",
     "destination": "OMDM",
-    "count": 2,
-    "lastDate": "2026-12-05",
+    "count": 3,
+    "lastDate": "2026-12-06",
     "byHour": 8,
     "byFlight": 6
    },
