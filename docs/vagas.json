@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-06T00:51:51.601Z",
+ "capturedAt": "2026-12-06T03:01:48.861Z",
  "total": 225,
  "stands": [
   {
@@ -250,10 +250,10 @@
    "airport": "HLLM",
    "cargo": {
     "max": 90000,
-    "pct": 98,
-    "text": "88.171 lbs / 90.000 lbs 98%",
+    "pct": 97,
+    "text": "87.495 lbs / 90.000 lbs 97%",
     "unit": "lb",
-    "value": 88171
+    "value": 87495
    },
    "city": "Tripoli, LY",
    "code": "HLLM-C-04",
@@ -278,10 +278,10 @@
    "airport": "HLLM",
    "cargo": {
     "max": 90000,
-    "pct": 98,
-    "text": "88.364 lbs / 90.000 lbs 98%",
+    "pct": 97,
+    "text": "87.438 lbs / 90.000 lbs 97%",
     "unit": "lb",
-    "value": 88364
+    "value": 87438
    },
    "city": "Tripoli, LY",
    "code": "HLLM-C-03",
@@ -603,10 +603,10 @@
    "airport": "ENTC",
    "cargo": {
     "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
+    "pct": 36,
+    "text": "32.158 lbs / 90.000 lbs 36%",
     "unit": "lb",
-    "value": 0
+    "value": 32158
    },
    "city": "Tromsø, NO",
    "code": "ENTC-C-01",
@@ -614,9 +614,9 @@
    "pax": {
     "full": true,
     "max": 1500,
-    "pct": 121,
-    "text": "1808 / 1500 Passageiros 121%",
-    "value": 1808
+    "pct": 118,
+    "text": "1768 / 1500 Passageiros 118%",
+    "value": 1768
    },
    "routes": {
     "codes": [],
@@ -630,11 +630,12 @@
   {
    "airport": "ENTC",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 91,
-    "text": "81.974 lbs / 90.000 lbs 91%",
+    "pct": 100,
+    "text": "89.960 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 81974
+    "value": 89960
    },
    "city": "Tromsø, NO",
    "code": "ENTC-C-02",
@@ -659,19 +660,20 @@
    "airport": "ENTC",
    "cargo": {
     "max": 90000,
-    "pct": 78,
-    "text": "70.488 lbs / 90.000 lbs 78%",
+    "pct": 87,
+    "text": "78.220 lbs / 90.000 lbs 87%",
     "unit": "lb",
-    "value": 70488
+    "value": 78220
    },
    "city": "Tromsø, NO",
    "code": "ENTC-C-03",
    "expires": "2026-12-24",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 69,
-    "text": "1030 / 1500 Passageiros 69%",
-    "value": 1030
+    "pct": 100,
+    "text": "1499 / 1500 Passageiros 100%",
+    "value": 1499
    },
    "routes": {
     "codes": [],
@@ -2440,12 +2442,11 @@
   {
    "airport": "UUWW",
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.909 lbs / 90.000 lbs 100%",
+    "pct": 97,
+    "text": "87.178 lbs / 90.000 lbs 97%",
     "unit": "lb",
-    "value": 89909
+    "value": 87178
    },
    "city": "Moscow, RU",
    "code": "UUWW-C-02",
@@ -2470,19 +2471,20 @@
    "airport": "UUWW",
    "cargo": {
     "max": 90000,
-    "pct": 96,
-    "text": "86.801 lbs / 90.000 lbs 96%",
+    "pct": 91,
+    "text": "81.884 lbs / 90.000 lbs 91%",
     "unit": "lb",
-    "value": 86801
+    "value": 81884
    },
    "city": "Moscow, RU",
    "code": "UUWW-C-03",
    "expires": "2026-12-26",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 99,
-    "text": "1481 / 1500 Passageiros 99%",
-    "value": 1481
+    "pct": 100,
+    "text": "1493 / 1500 Passageiros 100%",
+    "value": 1493
    },
    "routes": {
     "codes": [],
@@ -2497,19 +2499,20 @@
    "airport": "UUWW",
    "cargo": {
     "max": 90000,
-    "pct": 94,
-    "text": "84.612 lbs / 90.000 lbs 94%",
+    "pct": 95,
+    "text": "85.683 lbs / 90.000 lbs 95%",
     "unit": "lb",
-    "value": 84612
+    "value": 85683
    },
    "city": "Moscow, RU",
    "code": "UUWW-C-04",
    "expires": "2026-12-26",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 98,
-    "text": "1477 / 1500 Passageiros 98%",
-    "value": 1477
+    "pct": 100,
+    "text": "1499 / 1500 Passageiros 100%",
+    "value": 1499
    },
    "routes": {
     "codes": [],
@@ -3307,10 +3310,10 @@
    "airport": "FALE",
    "cargo": {
     "max": 90000,
-    "pct": 96,
-    "text": "86.038 lbs / 90.000 lbs 96%",
+    "pct": 97,
+    "text": "87.447 lbs / 90.000 lbs 97%",
     "unit": "lb",
-    "value": 86038
+    "value": 87447
    },
    "city": "Durban, ZA",
    "code": "FALE-C-01",
@@ -3929,10 +3932,10 @@
    "airport": "RODN",
    "cargo": {
     "max": 90000,
-    "pct": 97,
-    "text": "87.384 lbs / 90.000 lbs 97%",
+    "pct": 98,
+    "text": "88.069 lbs / 90.000 lbs 98%",
     "unit": "lb",
-    "value": 87384
+    "value": 88069
    },
    "city": "Kadena Air Base, JP",
    "code": "RODN-C-01",
@@ -4039,9 +4042,9 @@
    "cargo": {
     "max": 90000,
     "pct": 99,
-    "text": "89.068 lbs / 90.000 lbs 99%",
+    "text": "88.894 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 89068
+    "value": 88894
    },
    "city": "St Louis, US",
    "code": "KSTL-C-03",
@@ -4175,18 +4178,18 @@
    "cargo": {
     "max": 90000,
     "pct": 99,
-    "text": "89.184 lbs / 90.000 lbs 99%",
+    "text": "89.395 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 89184
+    "value": 89395
    },
    "city": "Lisbon, PT",
    "code": "LPPT-C-06",
    "expires": "2027-01-20",
    "pax": {
     "max": 1500,
-    "pct": 98,
-    "text": "1470 / 1500 Passageiros 98%",
-    "value": 1470
+    "pct": 99,
+    "text": "1486 / 1500 Passageiros 99%",
+    "value": 1486
    },
    "routes": {
     "codes": [],
@@ -4227,11 +4230,12 @@
   {
    "airport": "CYYT",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 98,
-    "text": "88.152 lbs / 90.000 lbs 98%",
+    "pct": 100,
+    "text": "89.665 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 88152
+    "value": 89665
    },
    "city": "St. John's, CA",
    "code": "CYYT-C-07",
@@ -4240,8 +4244,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1499 / 1500 Passageiros 100%",
-    "value": 1499
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -4283,19 +4287,19 @@
    "airport": "SBCP",
    "cargo": {
     "max": 90000,
-    "pct": 98,
-    "text": "88.096 lbs / 90.000 lbs 98%",
+    "pct": 97,
+    "text": "87.227 lbs / 90.000 lbs 97%",
     "unit": "lb",
-    "value": 88096
+    "value": 87227
    },
    "city": "Campos Dos Goytacazes, BR",
    "code": "SBCP-C-01",
    "expires": "2027-02-11",
    "pax": {
     "max": 1500,
-    "pct": 99,
-    "text": "1483 / 1500 Passageiros 99%",
-    "value": 1483
+    "pct": 98,
+    "text": "1476 / 1500 Passageiros 98%",
+    "value": 1476
    },
    "routes": {
     "codes": [],
@@ -4363,11 +4367,12 @@
   {
    "airport": "OMDM",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 98,
-    "text": "88.147 lbs / 90.000 lbs 98%",
+    "pct": 100,
+    "text": "89.852 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 88147
+    "value": 89852
    },
    "city": "Dubai, AE",
    "code": "OMDM-C-01",
@@ -4375,8 +4380,8 @@
    "pax": {
     "max": 1500,
     "pct": 98,
-    "text": "1473 / 1500 Passageiros 98%",
-    "value": 1473
+    "text": "1477 / 1500 Passageiros 98%",
+    "value": 1477
    },
    "routes": {
     "codes": [],
@@ -4391,19 +4396,20 @@
    "airport": "OMDM",
    "cargo": {
     "max": 90000,
-    "pct": 98,
-    "text": "88.500 lbs / 90.000 lbs 98%",
+    "pct": 99,
+    "text": "89.022 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 88500
+    "value": 89022
    },
    "city": "Dubai, AE",
    "code": "OMDM-C-03",
    "expires": "2027-02-20",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 99,
-    "text": "1492 / 1500 Passageiros 99%",
-    "value": 1492
+    "pct": 100,
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -4509,9 +4515,9 @@
    "expires": "2027-03-05",
    "pax": {
     "max": 120,
-    "pct": 97,
-    "text": "116 / 120 Passageiros 97%",
-    "value": 116
+    "pct": 98,
+    "text": "117 / 120 Passageiros 98%",
+    "value": 117
    },
    "routes": {
     "codes": [],
@@ -4580,10 +4586,10 @@
    "airport": "KMKE",
    "cargo": {
     "max": 90000,
-    "pct": 99,
-    "text": "89.297 lbs / 90.000 lbs 99%",
+    "pct": 98,
+    "text": "88.472 lbs / 90.000 lbs 98%",
     "unit": "lb",
-    "value": 89297
+    "value": 88472
    },
    "city": "Milwaukee, US",
    "code": "KMKE-C-07",
@@ -4591,8 +4597,8 @@
    "pax": {
     "max": 1500,
     "pct": 99,
-    "text": "1480 / 1500 Passageiros 99%",
-    "value": 1480
+    "text": "1479 / 1500 Passageiros 99%",
+    "value": 1479
    },
    "routes": {
     "codes": [],
@@ -4609,19 +4615,18 @@
     "full": true,
     "max": 90000,
     "pct": 100,
-    "text": "89.821 lbs / 90.000 lbs 100%",
+    "text": "89.732 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 89821
+    "value": 89732
    },
    "city": "Tenerife, ES",
    "code": "GCTS-C-06",
    "expires": "2027-03-09",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1495 / 1500 Passageiros 100%",
-    "value": 1495
+    "pct": 99,
+    "text": "1485 / 1500 Passageiros 99%",
+    "value": 1485
    },
    "routes": {
     "codes": [],
@@ -4771,10 +4776,10 @@
    "airport": "GCTS",
    "cargo": {
     "max": 90000,
-    "pct": 97,
-    "text": "87.736 lbs / 90.000 lbs 97%",
+    "pct": 98,
+    "text": "87.771 lbs / 90.000 lbs 98%",
     "unit": "lb",
-    "value": 87736
+    "value": 87771
    },
    "city": "Tenerife, ES",
    "code": "GCTS-C-05",
@@ -4783,8 +4788,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1498 / 1500 Passageiros 100%",
-    "value": 1498
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -4936,10 +4941,10 @@
    "airport": "UTAA",
    "cargo": {
     "max": 90000,
-    "pct": 95,
-    "text": "85.804 lbs / 90.000 lbs 95%",
+    "pct": 94,
+    "text": "84.500 lbs / 90.000 lbs 94%",
     "unit": "lb",
-    "value": 85804
+    "value": 84500
    },
    "city": "Ashgabat, TM",
    "code": "UTAA-C-01",
@@ -4948,8 +4953,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1499 / 1500 Passageiros 100%",
-    "value": 1499
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -5017,21 +5022,21 @@
   {
    "airport": "SBCT",
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.945 lbs / 90.000 lbs 100%",
+    "pct": 98,
+    "text": "87.760 lbs / 90.000 lbs 98%",
     "unit": "lb",
-    "value": 89945
+    "value": 87760
    },
    "city": "Curitiba, BR",
    "code": "SBCT-C-02",
    "expires": "2027-10-03",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 99,
-    "text": "1483 / 1500 Passageiros 99%",
-    "value": 1483
+    "pct": 100,
+    "text": "1497 / 1500 Passageiros 100%",
+    "value": 1497
    },
    "routes": {
     "codes": [],
@@ -5072,11 +5077,12 @@
   {
    "airport": "SABE",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 98,
-    "text": "88.270 lbs / 90.000 lbs 98%",
+    "pct": 100,
+    "text": "89.552 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 88270
+    "value": 89552
    },
    "city": "Buenos Aires, AR",
    "code": "SABE-C-02",
@@ -5084,8 +5090,8 @@
    "pax": {
     "max": 1500,
     "pct": 98,
-    "text": "1473 / 1500 Passageiros 98%",
-    "value": 1473
+    "text": "1465 / 1500 Passageiros 98%",
+    "value": 1465
    },
    "routes": {
     "codes": [],
@@ -5127,10 +5133,10 @@
    "airport": "OTHH",
    "cargo": {
     "max": 90000,
-    "pct": 11,
-    "text": "10.015 lbs / 90.000 lbs 11%",
+    "pct": 30,
+    "text": "27.265 lbs / 90.000 lbs 30%",
     "unit": "lb",
-    "value": 10015
+    "value": 27265
    },
    "city": "Doha, QA",
    "code": "OTHH-C-01",
@@ -5139,8 +5145,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1498 / 1500 Passageiros 100%",
-    "value": 1498
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -5182,19 +5188,19 @@
    "airport": "EFHK",
    "cargo": {
     "max": 90000,
-    "pct": 76,
-    "text": "68.688 lbs / 90.000 lbs 76%",
+    "pct": 83,
+    "text": "74.318 lbs / 90.000 lbs 83%",
     "unit": "lb",
-    "value": 68688
+    "value": 74318
    },
    "city": "Helsinki, FI",
    "code": "EFHK-C-02",
    "expires": "2027-10-18",
    "pax": {
     "max": 1500,
-    "pct": 97,
-    "text": "1459 / 1500 Passageiros 97%",
-    "value": 1459
+    "pct": 96,
+    "text": "1438 / 1500 Passageiros 96%",
+    "value": 1438
    },
    "routes": {
     "codes": [],
@@ -5219,10 +5225,11 @@
    "code": "OTHH-C-03",
    "expires": "2027-10-18",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 98,
-    "text": "1477 / 1500 Passageiros 98%",
-    "value": 1477
+    "pct": 100,
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -5236,12 +5243,11 @@
   {
    "airport": "LPMT",
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.723 lbs / 90.000 lbs 100%",
+    "pct": 99,
+    "text": "89.291 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 89723
+    "value": 89291
    },
    "city": "Montijo, PT",
    "code": "LPMT-C-01",
@@ -5290,6 +5296,63 @@
    "size": "large"
   },
   {
+   "airport": "SBEG",
+   "cargo": {
+    "full": true,
+    "max": 90000,
+    "pct": 100,
+    "text": "89.933 lbs / 90.000 lbs 100%",
+    "unit": "lb",
+    "value": 89933
+   },
+   "city": "Manaus, BR",
+   "code": "SBEG-C-03",
+   "expires": "2027-10-20",
+   "pax": {
+    "max": 1500,
+    "pct": 98,
+    "text": "1467 / 1500 Passageiros 98%",
+    "value": 1467
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
+   "airport": "SBGL",
+   "cargo": {
+    "full": true,
+    "max": 90000,
+    "pct": 100,
+    "text": "89.987 lbs / 90.000 lbs 100%",
+    "unit": "lb",
+    "value": 89987
+   },
+   "city": "Rio De Janeiro, BR",
+   "code": "SBGL-C-04",
+   "expires": "2027-10-20",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
    "airport": "SBGL",
    "cargo": {
     "full": true,
@@ -5319,73 +5382,16 @@
    "size": "large"
   },
   {
-   "airport": "SBEG",
-   "cargo": {
-    "max": 90000,
-    "pct": 98,
-    "text": "88.219 lbs / 90.000 lbs 98%",
-    "unit": "lb",
-    "value": 88219
-   },
-   "city": "Manaus, BR",
-   "code": "SBEG-C-03",
-   "expires": "2027-10-20",
-   "pax": {
-    "max": 1500,
-    "pct": 99,
-    "text": "1483 / 1500 Passageiros 99%",
-    "value": 1483
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
    "airport": "SBRF",
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.965 lbs / 90.000 lbs 100%",
+    "pct": 97,
+    "text": "87.335 lbs / 90.000 lbs 97%",
     "unit": "lb",
-    "value": 89965
+    "value": 87335
    },
    "city": "Recife, BR",
    "code": "SBRF-C-03",
-   "expires": "2027-10-20",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "SBGL",
-   "cargo": {
-    "full": true,
-    "max": 90000,
-    "pct": 100,
-    "text": "89.987 lbs / 90.000 lbs 100%",
-    "unit": "lb",
-    "value": 89987
-   },
-   "city": "Rio De Janeiro, BR",
-   "code": "SBGL-C-04",
    "expires": "2027-10-20",
    "pax": {
     "full": true,
@@ -5462,19 +5468,18 @@
    "cargo": {
     "max": 90000,
     "pct": 98,
-    "text": "88.610 lbs / 90.000 lbs 98%",
+    "text": "87.820 lbs / 90.000 lbs 98%",
     "unit": "lb",
-    "value": 88610
+    "value": 87820
    },
    "city": "Campinas, BR",
    "code": "SBKP-C-02",
    "expires": "2027-10-28",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
+    "pct": 99,
+    "text": "1491 / 1500 Passageiros 99%",
+    "value": 1491
    },
    "routes": {
     "codes": [],
@@ -5526,11 +5531,10 @@
    "code": "RJTT-C-05",
    "expires": "2027-10-29",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
+    "pct": 93,
+    "text": "1398 / 1500 Passageiros 93%",
+    "value": 1398
    },
    "routes": {
     "codes": [],
@@ -5557,8 +5561,8 @@
    "pax": {
     "max": 1500,
     "pct": 99,
-    "text": "1489 / 1500 Passageiros 99%",
-    "value": 1489
+    "text": "1483 / 1500 Passageiros 99%",
+    "value": 1483
    },
    "routes": {
     "codes": [],
@@ -5586,8 +5590,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1494 / 1500 Passageiros 100%",
-    "value": 1494
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -5603,18 +5607,18 @@
    "cargo": {
     "max": 90000,
     "pct": 99,
-    "text": "88.920 lbs / 90.000 lbs 99%",
+    "text": "89.085 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 88920
+    "value": 89085
    },
    "city": "Tokyo, JP",
    "code": "RJTT-C-01",
    "expires": "2027-10-29",
    "pax": {
     "max": 1500,
-    "pct": 99,
-    "text": "1492 / 1500 Passageiros 99%",
-    "value": 1492
+    "pct": 97,
+    "text": "1450 / 1500 Passageiros 97%",
+    "value": 1450
    },
    "routes": {
     "codes": [],
@@ -5685,10 +5689,10 @@
    "airport": "LTAI",
    "cargo": {
     "max": 90000,
-    "pct": 97,
-    "text": "87.616 lbs / 90.000 lbs 97%",
+    "pct": 99,
+    "text": "88.670 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 87616
+    "value": 88670
    },
    "city": "Antalya, TR",
    "code": "LTAI-C-02",
@@ -5740,19 +5744,19 @@
    "airport": "EFHK",
    "cargo": {
     "max": 90000,
-    "pct": 98,
-    "text": "88.334 lbs / 90.000 lbs 98%",
+    "pct": 99,
+    "text": "89.260 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 88334
+    "value": 89260
    },
    "city": "Helsinki, FI",
    "code": "EFHK-C-04",
    "expires": "2027-11-09",
    "pax": {
     "max": 1500,
-    "pct": 99,
-    "text": "1479 / 1500 Passageiros 99%",
-    "value": 1479
+    "pct": 98,
+    "text": "1472 / 1500 Passageiros 98%",
+    "value": 1472
    },
    "routes": {
     "codes": [],
@@ -5766,14 +5770,71 @@
   {
    "airport": "LTAI",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 98,
-    "text": "87.930 lbs / 90.000 lbs 98%",
+    "pct": 100,
+    "text": "89.890 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 87930
+    "value": 89890
    },
    "city": "Antalya, TR",
    "code": "LTAI-C-06",
+   "expires": "2027-11-10",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1499 / 1500 Passageiros 100%",
+    "value": 1499
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
+   "airport": "SUMU",
+   "cargo": {
+    "full": true,
+    "max": 90000,
+    "pct": 100,
+    "text": "89.698 lbs / 90.000 lbs 100%",
+    "unit": "lb",
+    "value": 89698
+   },
+   "city": "Montevideo, UY",
+   "code": "SUMU-C-01",
+   "expires": "2027-11-10",
+   "pax": {
+    "max": 1500,
+    "pct": 99,
+    "text": "1485 / 1500 Passageiros 99%",
+    "value": 1485
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
+   "airport": "SBCG",
+   "cargo": {
+    "max": 90000,
+    "pct": 99,
+    "text": "89.427 lbs / 90.000 lbs 99%",
+    "unit": "lb",
+    "value": 89427
+   },
+   "city": "Campo Grande, BR",
+   "code": "SBCG-C-01",
    "expires": "2027-11-10",
    "pax": {
     "max": 1500,
@@ -5791,69 +5852,13 @@
    "size": "large"
   },
   {
-   "airport": "SUMU",
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "88.747 lbs / 90.000 lbs 99%",
-    "unit": "lb",
-    "value": 88747
-   },
-   "city": "Montevideo, UY",
-   "code": "SUMU-C-01",
-   "expires": "2027-11-10",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1496 / 1500 Passageiros 100%",
-    "value": 1496
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "SBCG",
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "88.749 lbs / 90.000 lbs 99%",
-    "unit": "lb",
-    "value": 88749
-   },
-   "city": "Campo Grande, BR",
-   "code": "SBCG-C-01",
-   "expires": "2027-11-10",
-   "pax": {
-    "max": 1500,
-    "pct": 99,
-    "text": "1489 / 1500 Passageiros 99%",
-    "value": 1489
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
    "airport": "SBMA",
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.635 lbs / 90.000 lbs 100%",
+    "pct": 95,
+    "text": "85.475 lbs / 90.000 lbs 95%",
     "unit": "lb",
-    "value": 89635
+    "value": 85475
    },
    "city": "Marabá, BR",
    "code": "SBMA-C-01",
@@ -5861,8 +5866,8 @@
    "pax": {
     "max": 1500,
     "pct": 97,
-    "text": "1462 / 1500 Passageiros 97%",
-    "value": 1462
+    "text": "1461 / 1500 Passageiros 97%",
+    "value": 1461
    },
    "routes": {
     "codes": [],
@@ -5914,10 +5919,11 @@
    "code": "LEMD-C-02",
    "expires": "2027-11-18",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 99,
-    "text": "1492 / 1500 Passageiros 99%",
-    "value": 1492
+    "pct": 100,
+    "text": "1493 / 1500 Passageiros 100%",
+    "value": 1493
    },
    "routes": {
     "codes": [],
@@ -5931,11 +5937,12 @@
   {
    "airport": "LEMD",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 99,
-    "text": "89.535 lbs / 90.000 lbs 99%",
+    "pct": 100,
+    "text": "89.982 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 89535
+    "value": 89982
    },
    "city": "Madrid, ES",
    "code": "LEMD-C-05",
@@ -5944,8 +5951,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
+    "text": "1499 / 1500 Passageiros 100%",
+    "value": 1499
    },
    "routes": {
     "codes": [],
@@ -5971,9 +5978,9 @@
    "expires": "2027-11-28",
    "pax": {
     "max": 1500,
-    "pct": 99,
-    "text": "1478 / 1500 Passageiros 99%",
-    "value": 1478
+    "pct": 98,
+    "text": "1470 / 1500 Passageiros 98%",
+    "value": 1470
    },
    "routes": {
     "codes": [],
@@ -5987,22 +5994,20 @@
   {
    "airport": "EFHK",
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.953 lbs / 90.000 lbs 100%",
+    "pct": 98,
+    "text": "87.914 lbs / 90.000 lbs 98%",
     "unit": "lb",
-    "value": 89953
+    "value": 87914
    },
    "city": "Helsinki, FI",
    "code": "EFHK-C-01",
    "expires": "2028-01-18",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1496 / 1500 Passageiros 100%",
-    "value": 1496
+    "pct": 96,
+    "text": "1440 / 1500 Passageiros 96%",
+    "value": 1440
    },
    "routes": {
     "codes": [],
@@ -6017,19 +6022,20 @@
    "airport": "LEMD",
    "cargo": {
     "max": 90000,
-    "pct": 62,
-    "text": "56.001 lbs / 90.000 lbs 62%",
+    "pct": 98,
+    "text": "88.550 lbs / 90.000 lbs 98%",
     "unit": "lb",
-    "value": 56001
+    "value": 88550
    },
    "city": "Madrid, ES",
    "code": "LEMD-C-03",
    "expires": "2028-01-18",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 98,
-    "text": "1471 / 1500 Passageiros 98%",
-    "value": 1471
+    "pct": 100,
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -6044,10 +6050,10 @@
    "airport": "LEMD",
    "cargo": {
     "max": 90000,
-    "pct": 62,
-    "text": "56.190 lbs / 90.000 lbs 62%",
+    "pct": 94,
+    "text": "84.339 lbs / 90.000 lbs 94%",
     "unit": "lb",
-    "value": 56190
+    "value": 84339
    },
    "city": "Madrid, ES",
    "code": "LEMD-C-01",
@@ -6072,10 +6078,10 @@
    "airport": "SBSP",
    "cargo": {
     "max": 90000,
-    "pct": 98,
-    "text": "88.492 lbs / 90.000 lbs 98%",
+    "pct": 99,
+    "text": "89.206 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 88492
+    "value": 89206
    },
    "city": "São Paulo, BR",
    "code": "SBSP-C-02",
@@ -6084,8 +6090,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1498 / 1500 Passageiros 100%",
-    "value": 1498
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -6099,11 +6105,12 @@
   {
    "airport": "SBSP",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 97,
-    "text": "87.280 lbs / 90.000 lbs 97%",
+    "pct": 100,
+    "text": "89.963 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 87280
+    "value": 89963
    },
    "city": "São Paulo, BR",
    "code": "SBSP-C-03",
@@ -6112,8 +6119,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1497 / 1500 Passageiros 100%",
-    "value": 1497
+    "text": "1499 / 1500 Passageiros 100%",
+    "value": 1499
    },
    "routes": {
     "codes": [],
