@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-07T16:43:59.096Z",
+ "capturedAt": "2026-12-07T17:37:05.928Z",
  "reportedFleet": 19,
  "fleet": [
   {
@@ -119,7 +119,7 @@
    "model": "Airbus A380",
    "airport": "GCTS",
    "base": "LEMD",
-   "status": "Atenção em motor"
+   "status": "EM USO · Atenção em motor"
   },
   {
    "prefix": "N0IBXC",
@@ -130,16 +130,6 @@
   }
  ],
  "routes": [
-  {
-   "origin": "HLLM",
-   "destination": "ENTC",
-   "code": "VTX0000"
-  },
-  {
-   "origin": "SBGL",
-   "destination": "KRDU",
-   "code": "VTX0002"
-  },
   {
    "origin": "UTAA",
    "destination": "RODN",
@@ -176,9 +166,19 @@
    "code": "VTX0001"
   },
   {
+   "origin": "HLLM",
+   "destination": "ENTC",
+   "code": "VTX0000"
+  },
+  {
    "origin": "UUWW",
    "destination": "HLLM",
    "code": "VTX0000"
+  },
+  {
+   "origin": "CYYT",
+   "destination": "KMKE",
+   "code": "VTX2222"
   },
   {
    "origin": "RODN",
@@ -186,8 +186,8 @@
    "code": "VTX0004"
   },
   {
-   "origin": "GCTS",
-   "destination": "ENTC",
+   "origin": "HLLM",
+   "destination": "GCTS",
    "code": "VTX0000"
   },
   {
@@ -216,14 +216,24 @@
    "code": "VTX0000"
   },
   {
+   "origin": "SBSP",
+   "destination": "EFHK",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "SBKP",
+   "destination": "KRDU",
+   "code": "VTX3333"
+  },
+  {
+   "origin": "LPPT",
+   "destination": "LPMT",
+   "code": "VTX0005"
+  },
+  {
    "origin": "OMDM",
    "destination": "LEMD",
    "code": "VTX0007"
-  },
-  {
-   "origin": "RJTT",
-   "destination": "EFHK",
-   "code": "VTX0002"
   },
   {
    "origin": "GCTS",
@@ -241,11 +251,6 @@
    "code": "VTX0002"
   },
   {
-   "origin": "SUMU",
-   "destination": "SBCG",
-   "code": "VTX0099"
-  },
-  {
    "origin": "OTHH",
    "destination": "RJTT",
    "code": "VTX0007"
@@ -258,6 +263,11 @@
   {
    "origin": "RJTT",
    "destination": "KRDU",
+   "code": "VTX0001"
+  },
+  {
+   "origin": "LEMD",
+   "destination": "RJTT",
    "code": "VTX0001"
   },
   {
@@ -296,24 +306,24 @@
    "code": "VTX2222"
   },
   {
+   "origin": "SABE",
+   "destination": "SBCT",
+   "code": "VTX0082"
+  },
+  {
    "origin": "KMKE",
    "destination": "SBSP",
    "code": "VTX2222"
   },
   {
-   "origin": "LTAI",
-   "destination": "OTHH",
-   "code": "VTX5555"
-  },
-  {
-   "origin": "LPPT",
-   "destination": "LPMT",
-   "code": "VTX0005"
-  },
-  {
-   "origin": "SBKP",
+   "origin": "SBGL",
    "destination": "KRDU",
-   "code": "VTX3333"
+   "code": "VTX0002"
+  },
+  {
+   "origin": "RJTT",
+   "destination": "EFHK",
+   "code": "VTX0002"
   },
   {
    "origin": "ENTC",
@@ -331,34 +341,14 @@
    "code": "VTX0001"
   },
   {
-   "origin": "SABE",
-   "destination": "SBCT",
-   "code": "VTX0082"
+   "origin": "SUMU",
+   "destination": "SBCG",
+   "code": "VTX0099"
   },
   {
-   "origin": "CYYT",
-   "destination": "KMKE",
-   "code": "VTX2222"
-  },
-  {
-   "origin": "SBSP",
-   "destination": "EFHK",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "HLLM",
-   "destination": "GCTS",
-   "code": "VTX0000"
-  },
-  {
-   "origin": "SBMA",
-   "destination": "SBRF",
-   "code": "VTX0003"
-  },
-  {
-   "origin": "SBEG",
-   "destination": "SBRF",
-   "code": "VTX0093"
+   "origin": "LTAI",
+   "destination": "OTHH",
+   "code": "VTX5555"
   },
   {
    "origin": "SBCP",
@@ -366,19 +356,24 @@
    "code": "VTX3331"
   },
   {
+   "origin": "SBEG",
+   "destination": "SBRF",
+   "code": "VTX0093"
+  },
+  {
    "origin": "EFHK",
    "destination": "SBSP",
    "code": "VTX0002"
   },
   {
+   "origin": "SBMA",
+   "destination": "SBRF",
+   "code": "VTX0003"
+  },
+  {
    "origin": "SBCG",
    "destination": "SBMA",
    "code": "VTX0099"
-  },
-  {
-   "origin": "LEMD",
-   "destination": "RJTT",
-   "code": "VTX0001"
   },
   {
    "origin": "SBGL",
@@ -389,6 +384,11 @@
    "origin": "SBKP",
    "destination": "SBGL",
    "code": "VTX0006"
+  },
+  {
+   "origin": "GCTS",
+   "destination": "ENTC",
+   "code": "VTX0000"
   }
  ],
  "hubs": [
@@ -533,7 +533,7 @@
    "joined": "2026-10-31"
   }
  ],
- "pilotsCapturedAt": "2026-12-07T16:43:59.096Z",
+ "pilotsCapturedAt": "2026-12-07T17:37:05.928Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -2375,8 +2375,6 @@
  ],
  "flightsSince": "2026-11-02",
  "routesSeen": {
-  "HLLM-ENTC": "2026-11-27",
-  "SBGL-KRDU": "2026-11-30",
   "UTAA-RODN": "2026-12-02",
   "OMDM-RJTT": "2026-11-06",
   "KSTL-GCTS": "2026-12-02",
@@ -2384,23 +2382,27 @@
   "EFHK-OTHH": "2026-11-04",
   "LEMD-SBGL": "2026-11-04",
   "LEMD-OTHH": "2026-11-04",
+  "HLLM-ENTC": "2026-11-27",
   "UUWW-HLLM": "2026-11-27",
+  "CYYT-KMKE": "2026-11-11",
   "RODN-KSTL": "2026-12-02",
-  "GCTS-ENTC": "2026-11-27",
+  "HLLM-GCTS": "2026-11-27",
   "ENTC-UUWW": "2026-11-27",
   "RJTT-LEMD": "2026-11-04",
   "OTHH-LEMD": "2026-11-04",
   "LEMD-EFHK": "2026-11-04",
   "UUWW-GCTS": "2026-11-27",
+  "SBSP-EFHK": "2026-11-04",
+  "SBKP-KRDU": "2026-11-04",
+  "LPPT-LPMT": "2026-11-04",
   "OMDM-LEMD": "2026-12-07",
-  "RJTT-EFHK": "2026-11-04",
   "GCTS-CYYT": "2026-11-11",
   "SBRF-FALE": "2026-12-02",
   "FALE-UTAA": "2026-12-02",
-  "SUMU-SBCG": "2026-11-04",
   "OTHH-RJTT": "2026-11-04",
   "EFHK-RJTT": "2026-11-04",
   "RJTT-KRDU": "2026-11-04",
+  "LEMD-RJTT": "2026-11-04",
   "KRDU-SBGL": "2026-11-04",
   "GCTS-SBRF": "2026-12-02",
   "RJTT-OMDM": "2026-11-06",
@@ -2408,25 +2410,23 @@
   "SBCT-SBCF": "2026-11-04",
   "LPMT-LPPT": "2026-11-04",
   "SBSP-LTAI": "2026-11-11",
+  "SABE-SBCT": "2026-11-04",
   "KMKE-SBSP": "2026-11-11",
-  "LTAI-OTHH": "2026-11-18",
-  "LPPT-LPMT": "2026-11-04",
-  "SBKP-KRDU": "2026-11-04",
+  "SBGL-KRDU": "2026-11-30",
+  "RJTT-EFHK": "2026-11-04",
   "ENTC-GCTS": "2026-11-27",
   "LTAI-GCTS": "2026-11-11",
   "LEMD-KRDU": "2026-11-04",
-  "SABE-SBCT": "2026-11-04",
-  "CYYT-KMKE": "2026-11-11",
-  "SBSP-EFHK": "2026-11-04",
-  "HLLM-GCTS": "2026-11-27",
-  "SBMA-SBRF": "2026-11-04",
-  "SBEG-SBRF": "2026-11-04",
+  "SUMU-SBCG": "2026-11-04",
+  "LTAI-OTHH": "2026-11-18",
   "SBCP-OMDM": "2026-11-04",
+  "SBEG-SBRF": "2026-11-04",
   "EFHK-SBSP": "2026-11-04",
+  "SBMA-SBRF": "2026-11-04",
   "SBCG-SBMA": "2026-11-04",
-  "LEMD-RJTT": "2026-11-04",
   "SBGL-LEMD": "2026-11-04",
-  "SBKP-SBGL": "2026-11-06"
+  "SBKP-SBGL": "2026-11-06",
+  "GCTS-ENTC": "2026-11-27"
  },
  "revenueMonitor": {
   "readCount": 162,
