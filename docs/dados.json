@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-07T06:37:57.704Z",
+ "capturedAt": "2026-12-07T06:55:22.691Z",
  "reportedFleet": 19,
  "fleet": [
   {
@@ -117,7 +117,7 @@
   {
    "prefix": "N6D7I2",
    "model": "Airbus A380",
-   "airport": "UUWW",
+   "airport": "HLLM",
    "base": "LEMD",
    "status": "EM USO · Atenção em motor"
   },
@@ -408,8 +408,8 @@
    "name": "astronauta",
    "role": "ADMIN",
    "level": null,
-   "totalMinutes": 147572,
-   "companyMinutes": 137272,
+   "totalMinutes": 147754,
+   "companyMinutes": 137454,
    "joined": "2026-05-23"
   },
   {
@@ -533,7 +533,7 @@
    "joined": "2026-10-31"
   }
  ],
- "pilotsCapturedAt": "2026-12-07T06:37:57.704Z",
+ "pilotsCapturedAt": "2026-12-07T06:55:22.691Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -544,6 +544,17 @@
    "date": "2026-12-07",
    "minutes": 117,
    "nm": 976.34,
+   "paid": true
+  },
+  {
+   "pilot": "astronauta",
+   "prefix": "N6D7I2",
+   "model": "Airbus A380",
+   "origin": "UUWW",
+   "destination": "HLLM",
+   "date": "2026-12-07",
+   "minutes": 182,
+   "nm": 1689.74,
    "paid": true
   },
   {
@@ -2396,7 +2407,7 @@
   "SBKP-SBGL": "2026-11-06"
  },
  "revenueMonitor": {
-  "readCount": 159,
+  "readCount": 160,
   "groups": [
    {
     "origin": "LEMD",
@@ -2753,10 +2764,10 @@
     "origin": "UUWW",
     "destination": "HLLM",
     "model": "Airbus A380",
-    "count": 3,
-    "lastDate": "2026-12-02",
-    "change": 0.992972,
-    "state": "alta"
+    "count": 4,
+    "lastDate": "2026-12-07",
+    "change": 0.005518,
+    "state": "estavel"
    },
    {
     "origin": "ENTC",
@@ -2878,6 +2889,13 @@
     "fuel": 41300
    },
    {
+    "origin": "UUWW",
+    "destination": "HLLM",
+    "model": "Airbus A380",
+    "count": 4,
+    "fuel": 72500
+   },
+   {
     "origin": "OTHH",
     "destination": "RJTT",
     "model": "Douglas MD-11",
@@ -2955,13 +2973,6 @@
     "fuel": 65500
    },
    {
-    "origin": "UUWW",
-    "destination": "HLLM",
-    "model": "Airbus A380",
-    "count": 3,
-    "fuel": 73500
-   },
-   {
     "origin": "RJTT",
     "destination": "LEMD",
     "model": "Douglas MD-11",
@@ -3007,8 +3018,8 @@
   "models": [
    {
     "model": "Airbus A380",
-    "count": 23,
-    "perHour": 19700,
+    "count": 24,
+    "perHour": 19850,
     "perNm": 43
    },
    {
@@ -3038,7 +3049,7 @@
   ]
  },
  "profitRanking": {
-  "readCount": 127,
+  "readCount": 128,
   "routes": [
    {
     "origin": "OTBD",
@@ -3097,20 +3108,20 @@
     "byFlight": 18
    },
    {
+    "origin": "UUWW",
+    "destination": "HLLM",
+    "count": 4,
+    "lastDate": "2026-12-07",
+    "byHour": 8,
+    "byFlight": 20
+   },
+   {
     "origin": "RJTT",
     "destination": "OMDM",
     "count": 3,
     "lastDate": "2026-12-06",
-    "byHour": 8,
-    "byFlight": 6
-   },
-   {
-    "origin": "UUWW",
-    "destination": "HLLM",
-    "count": 3,
-    "lastDate": "2026-12-02",
     "byHour": 9,
-    "byFlight": 20
+    "byFlight": 6
    },
    {
     "origin": "OTHH",
