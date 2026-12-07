@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-07T04:08:53.984Z",
+ "capturedAt": "2026-12-07T04:52:39.516Z",
  "total": 225,
  "stands": [
   {
@@ -28,7 +28,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LIPZ",
@@ -55,7 +77,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LIPZ",
@@ -82,7 +126,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "HDAM",
@@ -109,7 +175,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "HDAM",
@@ -136,7 +224,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "HDAM",
@@ -163,7 +273,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "HLLM",
@@ -190,7 +322,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "HLLM",
@@ -217,7 +371,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "HLLM",
@@ -244,47 +420,41 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "HLLM",
    "cargo": {
     "max": 90000,
-    "pct": 98,
-    "text": "87.992 lbs / 90.000 lbs 98%",
+    "pct": 99,
+    "text": "89.427 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 87992
+    "value": 89427
    },
    "city": "Tripoli, LY",
    "code": "HLLM-C-04",
-   "expires": "2026-12-23",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1499 / 1500 Passageiros 100%",
-    "value": 1499
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "HLLM",
-   "cargo": {
-    "max": 90000,
-    "pct": 98,
-    "text": "88.649 lbs / 90.000 lbs 98%",
-    "unit": "lb",
-    "value": 88649
-   },
-   "city": "Tripoli, LY",
-   "code": "HLLM-C-03",
    "expires": "2026-12-23",
    "pax": {
     "full": true,
@@ -300,7 +470,59 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     3321.8,
+     501.3,
+     4227.7,
+     16260.8,
+     16852.9,
+     2980
+    ],
+    "pax": [
+     15.9,
+     2.6,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "HLLM",
+   "cargo": {
+    "max": 90000,
+    "pct": 98,
+    "text": "88.371 lbs / 90.000 lbs 98%",
+    "unit": "lb",
+    "value": 88371
+   },
+   "city": "Tripoli, LY",
+   "code": "HLLM-C-03",
+   "expires": "2026-12-23",
+   "pax": {
+    "max": 1500,
+    "pct": 98,
+    "text": "1472 / 1500 Passageiros 98%",
+    "value": 1472
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     8751.3,
+     18807.9
+    ],
+    "pax": [
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "HLLM",
@@ -327,7 +549,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SBCP",
@@ -354,7 +598,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SOCA",
@@ -381,7 +647,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SOCA",
@@ -408,7 +696,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SOCA",
@@ -435,7 +745,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SOCA",
@@ -462,7 +794,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SOCA",
@@ -489,7 +843,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SMJP",
@@ -516,7 +892,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SMJP",
@@ -543,7 +941,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SMJP",
@@ -570,7 +990,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SMJP",
@@ -597,25 +1039,47 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ENTC",
    "cargo": {
     "max": 90000,
-    "pct": 41,
-    "text": "37.133 lbs / 90.000 lbs 41%",
+    "pct": 43,
+    "text": "38.923 lbs / 90.000 lbs 43%",
     "unit": "lb",
-    "value": 37133
+    "value": 38923
    },
    "city": "Tromsø, NO",
    "code": "ENTC-C-01",
    "expires": "2026-12-24",
    "pax": {
     "max": 1500,
-    "pct": 97,
-    "text": "1450 / 1500 Passageiros 97%",
-    "value": 1450
+    "pct": 84,
+    "text": "1266 / 1500 Passageiros 84%",
+    "value": 1266
    },
    "routes": {
     "codes": [],
@@ -624,16 +1088,31 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     16812.7,
+     5964.5,
+     0,
+     73492.6,
+     2454.4
+    ],
+    "pax": [
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ENTC",
    "cargo": {
     "max": 90000,
-    "pct": 9,
-    "text": "7.989 lbs / 90.000 lbs 9%",
+    "pct": 31,
+    "text": "27.493 lbs / 90.000 lbs 31%",
     "unit": "lb",
-    "value": 7989
+    "value": 27493
    },
    "city": "Tromsø, NO",
    "code": "ENTC-C-02",
@@ -652,26 +1131,37 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     6264.8,
+     4240.7,
+     0,
+     49026.3,
+     0,
+     11493.7,
+     27475.1,
+     26742.9
+    ]
+   }
   },
   {
    "airport": "ENTC",
    "cargo": {
     "max": 90000,
-    "pct": 25,
-    "text": "22.151 lbs / 90.000 lbs 25%",
+    "pct": 47,
+    "text": "42.655 lbs / 90.000 lbs 47%",
     "unit": "lb",
-    "value": 22151
+    "value": 42655
    },
    "city": "Tromsø, NO",
    "code": "ENTC-C-03",
    "expires": "2026-12-24",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
+    "pct": 97,
+    "text": "1462 / 1500 Passageiros 97%",
+    "value": 1462
    },
    "routes": {
     "codes": [],
@@ -680,7 +1170,23 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     25005.7,
+     16733.3,
+     0,
+     0,
+     0,
+     12103.6,
+     29745.5,
+     28114.1
+    ],
+    "pax": [
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ENTC",
@@ -707,7 +1213,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ENTC",
@@ -734,7 +1262,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UWSG",
@@ -761,7 +1311,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UWSG",
@@ -788,7 +1360,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UWSG",
@@ -815,7 +1409,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UWSG",
@@ -842,7 +1458,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SMJP",
@@ -869,7 +1507,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SMJP",
@@ -896,7 +1556,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SMJP",
@@ -923,7 +1605,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "URRP",
@@ -950,7 +1654,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "OPKC",
@@ -977,7 +1703,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "OPKC",
@@ -1004,547 +1752,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
-  },
-  {
-   "airport": "CYHZ",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Halifax, CA",
-   "code": "CYHZ-C-06",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "ENTC",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Tromsø, NO",
-   "code": "ENTC-C-06",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "ENTC",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Tromsø, NO",
-   "code": "ENTC-C-07",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "URRP",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Rostov-on-Don, RU",
-   "code": "URRP-C-02",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "URRP",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Rostov-on-Don, RU",
-   "code": "URRP-C-04",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "URRP",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Rostov-on-Don, RU",
-   "code": "URRP-C-06",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "OPKC",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Karachi, PK",
-   "code": "OPKC-C-01",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "OPKC",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Karachi, PK",
-   "code": "OPKC-C-02",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "OPKC",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Karachi, PK",
-   "code": "OPKC-C-06",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "ZSNB",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Ningbo, CN",
-   "code": "ZSNB-C-01",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "ZSNB",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Ningbo, CN",
-   "code": "ZSNB-C-02",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "ZSNB",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Ningbo, CN",
-   "code": "ZSNB-C-05",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "CYHZ",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Halifax, CA",
-   "code": "CYHZ-C-07",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "ROAH",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Naha, JP",
-   "code": "ROAH-C-07",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "URRP",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Rostov-on-Don, RU",
-   "code": "URRP-C-01",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "URRP",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Rostov-on-Don, RU",
-   "code": "URRP-C-05",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "OPKC",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Karachi, PK",
-   "code": "OPKC-C-03",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "ZSNB",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Ningbo, CN",
-   "code": "ZSNB-C-03",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "ZSNB",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Ningbo, CN",
-   "code": "ZSNB-C-04",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "ZSNB",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Ningbo, CN",
-   "code": "ZSNB-C-06",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LCLK",
@@ -1571,7 +1801,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "GCRR",
@@ -1598,7 +1850,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "GCXO",
@@ -1625,7 +1899,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "KBNA",
@@ -1652,7 +1948,617 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "CYHZ",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Halifax, CA",
+   "code": "CYHZ-C-06",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "ENTC",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Tromsø, NO",
+   "code": "ENTC-C-06",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "ENTC",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Tromsø, NO",
+   "code": "ENTC-C-07",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "URRP",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Rostov-on-Don, RU",
+   "code": "URRP-C-02",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "URRP",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Rostov-on-Don, RU",
+   "code": "URRP-C-04",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "URRP",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Rostov-on-Don, RU",
+   "code": "URRP-C-06",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "OPKC",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Karachi, PK",
+   "code": "OPKC-C-01",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "OPKC",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Karachi, PK",
+   "code": "OPKC-C-02",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "OPKC",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Karachi, PK",
+   "code": "OPKC-C-06",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "ZSNB",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Ningbo, CN",
+   "code": "ZSNB-C-01",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "ZSNB",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Ningbo, CN",
+   "code": "ZSNB-C-02",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "ZSNB",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Ningbo, CN",
+   "code": "ZSNB-C-05",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LCLK",
@@ -1679,7 +2585,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LCLK",
@@ -1706,7 +2634,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "MYNN",
@@ -1733,7 +2683,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "MYNN",
@@ -1760,7 +2732,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "MYNN",
@@ -1787,7 +2781,274 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "CYHZ",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Halifax, CA",
+   "code": "CYHZ-C-07",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "ROAH",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Naha, JP",
+   "code": "ROAH-C-07",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "URRP",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Rostov-on-Don, RU",
+   "code": "URRP-C-01",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "URRP",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Rostov-on-Don, RU",
+   "code": "URRP-C-05",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "OPKC",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Karachi, PK",
+   "code": "OPKC-C-03",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "GCFV",
@@ -1814,7 +3075,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "GCXO",
@@ -1841,7 +3124,176 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "ZSNB",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Ningbo, CN",
+   "code": "ZSNB-C-03",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "ZSNB",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Ningbo, CN",
+   "code": "ZSNB-C-04",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "ZSNB",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Ningbo, CN",
+   "code": "ZSNB-C-06",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LCLK",
@@ -1868,7 +3320,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "GCRR",
@@ -1895,7 +3369,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "GCRR",
@@ -1922,7 +3418,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UWSG",
@@ -1949,7 +3467,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UWSG",
@@ -1976,7 +3516,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UBBB",
@@ -2003,7 +3565,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UBBB",
@@ -2030,7 +3614,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UBBB",
@@ -2057,7 +3663,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UBBB",
@@ -2084,7 +3712,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UBBB",
@@ -2111,7 +3761,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ORBI",
@@ -2138,7 +3810,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ORBI",
@@ -2165,7 +3859,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ORBI",
@@ -2192,7 +3908,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ORBI",
@@ -2219,7 +3957,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ORBI",
@@ -2246,7 +4006,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ZYTL",
@@ -2273,7 +4055,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ZYTL",
@@ -2300,7 +4104,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ZYTL",
@@ -2327,7 +4153,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ZYTL",
@@ -2354,7 +4202,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ZYTL",
@@ -2381,7 +4251,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UUWW",
@@ -2408,7 +4300,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "ZYTL",
@@ -2435,25 +4349,48 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UUWW",
    "cargo": {
     "max": 90000,
-    "pct": 1,
-    "text": "1.313 lbs / 90.000 lbs 1%",
+    "pct": 11,
+    "text": "10.333 lbs / 90.000 lbs 11%",
     "unit": "lb",
-    "value": 1313
+    "value": 10333
    },
    "city": "Moscow, RU",
    "code": "UUWW-C-02",
    "expires": "2026-12-26",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 99,
-    "text": "1488 / 1500 Passageiros 99%",
-    "value": 1488
+    "pct": 100,
+    "text": "1499 / 1500 Passageiros 100%",
+    "value": 1499
    },
    "routes": {
     "codes": [],
@@ -2462,26 +4399,41 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     18760.3,
+     7894.5,
+     1087,
+     10452.5,
+     8060.6,
+     0,
+     4658.6,
+     12367.8
+    ],
+    "pax": [
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UUWW",
    "cargo": {
     "max": 90000,
-    "pct": 16,
-    "text": "14.053 lbs / 90.000 lbs 16%",
+    "pct": 32,
+    "text": "29.200 lbs / 90.000 lbs 32%",
     "unit": "lb",
-    "value": 14053
+    "value": 29200
    },
    "city": "Moscow, RU",
    "code": "UUWW-C-03",
    "expires": "2026-12-26",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
+    "pct": 92,
+    "text": "1384 / 1500 Passageiros 92%",
+    "value": 1384
    },
    "routes": {
     "codes": [],
@@ -2490,16 +4442,24 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     3809.8,
+     6110.4,
+     4123,
+     20768.8
+    ]
+   }
   },
   {
    "airport": "UUWW",
    "cargo": {
     "max": 90000,
     "pct": 97,
-    "text": "86.948 lbs / 90.000 lbs 97%",
+    "text": "87.380 lbs / 90.000 lbs 97%",
     "unit": "lb",
-    "value": 86948
+    "value": 87380
    },
    "city": "Moscow, RU",
    "code": "UUWW-C-04",
@@ -2508,8 +4468,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
+    "text": "1499 / 1500 Passageiros 100%",
+    "value": 1499
    },
    "routes": {
     "codes": [],
@@ -2518,7 +4478,19 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     642.2,
+     10653.8,
+     654.3
+    ],
+    "pax": [
+     129.1,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UUWW",
@@ -2545,7 +4517,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UUWW",
@@ -2572,7 +4566,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "HEGN",
@@ -2599,7 +4615,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "HEGN",
@@ -2626,7 +4664,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "HEGN",
@@ -2653,7 +4713,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LATI",
@@ -2680,7 +4762,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LATI",
@@ -2707,7 +4811,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LATI",
@@ -2734,7 +4860,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LATI",
@@ -2761,7 +4909,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LATI",
@@ -2788,7 +4958,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LATI",
@@ -2815,7 +5007,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LATI",
@@ -2842,7 +5056,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "EINN",
@@ -2869,7 +5105,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "EINN",
@@ -2896,7 +5154,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "EINN",
@@ -2923,7 +5203,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "EINN",
@@ -2950,7 +5252,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "EINN",
@@ -2977,7 +5301,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FVHA",
@@ -3004,7 +5350,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FVHA",
@@ -3031,7 +5399,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FVHA",
@@ -3058,7 +5448,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FVHA",
@@ -3085,7 +5497,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FVHA",
@@ -3112,7 +5546,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FVHA",
@@ -3139,7 +5595,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FMMI",
@@ -3166,7 +5644,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FMMI",
@@ -3193,7 +5693,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FYWH",
@@ -3220,7 +5742,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FYWH",
@@ -3247,7 +5791,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FMMI",
@@ -3274,7 +5840,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FMMI",
@@ -3301,7 +5889,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FALE",
@@ -3330,7 +5940,29 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     4357.3,
+     0,
+     2218.5,
+     11753.7,
+     12378.8,
+     6566.6,
+     12516.5
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     504.4,
+     0,
+     321
+    ]
+   }
   },
   {
    "airport": "FALE",
@@ -3357,7 +5989,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FALE",
@@ -3384,7 +6038,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FALE",
@@ -3411,7 +6087,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FALE",
@@ -3438,7 +6136,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FLKK",
@@ -3465,250 +6185,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
-  },
-  {
-   "airport": "FALE",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Durban, ZA",
-   "code": "FALE-C-05",
-   "expires": "2026-12-30",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "FALE",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Durban, ZA",
-   "code": "FALE-C-07",
-   "expires": "2026-12-30",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "FYWH",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Windhoek, NA",
-   "code": "FYWH-C-06",
-   "expires": "2026-12-30",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "FLKK",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Lusaka, ZM",
-   "code": "FLKK-C-01",
-   "expires": "2026-12-30",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "FYWH",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Windhoek, NA",
-   "code": "FYWH-C-03",
-   "expires": "2026-12-30",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "HKMO",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Mombasa, KE",
-   "code": "HKMO-C-05",
-   "expires": "2026-12-30",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "HKMO",
-   "cargo": {
-    "max": 8000,
-    "pct": 0,
-    "text": "0 lbs / 8.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Mombasa, KE",
-   "code": "HKMO-A-01",
-   "expires": "2026-12-30",
-   "pax": {
-    "max": 120,
-    "pct": 0,
-    "text": "0 / 120 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 4,
-    "text": "0 / 4"
-   },
-   "size": "small"
-  },
-  {
-   "airport": "HKMO",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Mombasa, KE",
-   "code": "HKMO-C-06",
-   "expires": "2026-12-30",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "HKMO",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Mombasa, KE",
-   "code": "HKMO-C-07",
-   "expires": "2026-12-30",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FLKK",
@@ -3735,7 +6234,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FLKK",
@@ -3762,7 +6283,225 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "FALE",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Durban, ZA",
+   "code": "FALE-C-05",
+   "expires": "2026-12-30",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "FALE",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Durban, ZA",
+   "code": "FALE-C-07",
+   "expires": "2026-12-30",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "FYWH",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Windhoek, NA",
+   "code": "FYWH-C-06",
+   "expires": "2026-12-30",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "FLKK",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Lusaka, ZM",
+   "code": "FLKK-C-01",
+   "expires": "2026-12-30",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FLKK",
@@ -3789,7 +6528,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FLKK",
@@ -3816,7 +6577,176 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "FYWH",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Windhoek, NA",
+   "code": "FYWH-C-03",
+   "expires": "2026-12-30",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "HKMO",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Mombasa, KE",
+   "code": "HKMO-C-05",
+   "expires": "2026-12-30",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "HKMO",
+   "cargo": {
+    "max": 8000,
+    "pct": 0,
+    "text": "0 lbs / 8.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Mombasa, KE",
+   "code": "HKMO-A-01",
+   "expires": "2026-12-30",
+   "pax": {
+    "max": 120,
+    "pct": 0,
+    "text": "0 / 120 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 4,
+    "text": "0 / 4"
+   },
+   "size": "small",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "FLKK",
@@ -3843,7 +6773,127 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "HKMO",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Mombasa, KE",
+   "code": "HKMO-C-06",
+   "expires": "2026-12-30",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "HKMO",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Mombasa, KE",
+   "code": "HKMO-C-07",
+   "expires": "2026-12-30",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "RODN",
@@ -3870,7 +6920,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "KSTL",
@@ -3897,7 +6969,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "RODN",
@@ -3924,7 +7018,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "RODN",
@@ -3932,9 +7048,9 @@
     "full": true,
     "max": 90000,
     "pct": 100,
-    "text": "89.691 lbs / 90.000 lbs 100%",
+    "text": "89.936 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 89691
+    "value": 89936
    },
    "city": "Kadena Air Base, JP",
    "code": "RODN-C-01",
@@ -3953,7 +7069,23 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     9220.8,
+     0,
+     4653.2,
+     1056,
+     10892.7,
+     9327.5,
+     17534.9
+    ],
+    "pax": [
+     476.5,
+     0,
+     282.7
+    ]
+   }
   },
   {
    "airport": "RODN",
@@ -3980,7 +7112,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "RODN",
@@ -4007,7 +7161,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "RODN",
@@ -4034,7 +7210,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "KSTL",
@@ -4063,7 +7261,23 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     6381.2,
+     0,
+     3871.7,
+     5360.9,
+     14596.7,
+     13020.5,
+     12515.4
+    ],
+    "pax": [
+     407.9,
+     0,
+     527
+    ]
+   }
   },
   {
    "airport": "KSTL",
@@ -4090,7 +7304,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SAEZ",
@@ -4117,7 +7353,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "KMKE",
@@ -4144,7 +7402,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "KMKE",
@@ -4171,25 +7451,48 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LPPT",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 99,
-    "text": "89.414 lbs / 90.000 lbs 99%",
+    "pct": 100,
+    "text": "89.720 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 89414
+    "value": 89720
    },
    "city": "Lisbon, PT",
    "code": "LPPT-C-06",
    "expires": "2027-01-20",
    "pax": {
     "max": 1500,
-    "pct": 98,
-    "text": "1474 / 1500 Passageiros 98%",
-    "value": 1474
+    "pct": 99,
+    "text": "1484 / 1500 Passageiros 99%",
+    "value": 1484
    },
    "routes": {
     "codes": [],
@@ -4225,17 +7528,38 @@
     "limit": 6,
     "text": "0 / 6"
    },
-   "size": "medium"
+   "size": "medium",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "CYYT",
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.924 lbs / 90.000 lbs 100%",
+    "pct": 99,
+    "text": "89.388 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 89924
+    "value": 89388
    },
    "city": "St. John's, CA",
    "code": "CYYT-C-07",
@@ -4244,8 +7568,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1499 / 1500 Passageiros 100%",
-    "value": 1499
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -4254,7 +7578,12 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "pax": [
+     0
+    ]
+   }
   },
   {
    "airport": "SBCP",
@@ -4281,25 +7610,47 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SBCP",
    "cargo": {
     "max": 90000,
     "pct": 97,
-    "text": "87.433 lbs / 90.000 lbs 97%",
+    "text": "87.190 lbs / 90.000 lbs 97%",
     "unit": "lb",
-    "value": 87433
+    "value": 87190
    },
    "city": "Campos Dos Goytacazes, BR",
    "code": "SBCP-C-01",
    "expires": "2027-02-11",
    "pax": {
     "max": 1500,
-    "pct": 99,
-    "text": "1478 / 1500 Passageiros 99%",
-    "value": 1478
+    "pct": 98,
+    "text": "1477 / 1500 Passageiros 98%",
+    "value": 1477
    },
    "routes": {
     "codes": [],
@@ -4335,7 +7686,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LEAL",
@@ -4362,16 +7735,38 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "OMDM",
    "cargo": {
     "max": 90000,
-    "pct": 26,
-    "text": "23.251 lbs / 90.000 lbs 26%",
+    "pct": 36,
+    "text": "32.461 lbs / 90.000 lbs 36%",
     "unit": "lb",
-    "value": 23251
+    "value": 32461
    },
    "city": "Dubai, AE",
    "code": "OMDM-C-01",
@@ -4390,25 +7785,30 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     12628.3
+    ]
+   }
   },
   {
    "airport": "OMDM",
    "cargo": {
     "max": 90000,
     "pct": 99,
-    "text": "88.722 lbs / 90.000 lbs 99%",
+    "text": "88.827 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 88722
+    "value": 88827
    },
    "city": "Dubai, AE",
    "code": "OMDM-C-03",
    "expires": "2027-02-20",
    "pax": {
     "max": 1500,
-    "pct": 98,
-    "text": "1470 / 1500 Passageiros 98%",
-    "value": 1470
+    "pct": 97,
+    "text": "1455 / 1500 Passageiros 97%",
+    "value": 1455
    },
    "routes": {
     "codes": [],
@@ -4417,7 +7817,14 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "pax": [
+     52.9,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "KRDU",
@@ -4444,7 +7851,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UHHH",
@@ -4471,7 +7900,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UHHH",
@@ -4498,7 +7949,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SBKP",
@@ -4552,7 +8025,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "GCRR",
@@ -4579,25 +8074,49 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "KMKE",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 98,
-    "text": "88.320 lbs / 90.000 lbs 98%",
+    "pct": 100,
+    "text": "89.996 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 88320
+    "value": 89996
    },
    "city": "Milwaukee, US",
    "code": "KMKE-C-07",
    "expires": "2027-03-07",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 99,
-    "text": "1489 / 1500 Passageiros 99%",
-    "value": 1489
+    "pct": 100,
+    "text": "1498 / 1500 Passageiros 100%",
+    "value": 1498
    },
    "routes": {
     "codes": [],
@@ -4611,12 +8130,11 @@
   {
    "airport": "GCTS",
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.708 lbs / 90.000 lbs 100%",
+    "pct": 99,
+    "text": "89.178 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 89708
+    "value": 89178
    },
    "city": "Tenerife, ES",
    "code": "GCTS-C-06",
@@ -4624,8 +8142,8 @@
    "pax": {
     "max": 1500,
     "pct": 99,
-    "text": "1479 / 1500 Passageiros 99%",
-    "value": 1479
+    "text": "1490 / 1500 Passageiros 99%",
+    "value": 1490
    },
    "routes": {
     "codes": [],
@@ -4634,7 +8152,29 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     3457.7,
+     1996.1,
+     2997.1,
+     0,
+     4040.5,
+     0,
+     2905,
+     3185.4
+    ],
+    "pax": [
+     32.7,
+     0,
+     30.6,
+     0,
+     33.3,
+     36.4,
+     34.2,
+     0
+    ]
+   }
   },
   {
    "airport": "KSDF",
@@ -4661,7 +8201,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "KSDF",
@@ -4688,7 +8250,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "KSDF",
@@ -4715,7 +8299,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "KSDF",
@@ -4742,7 +8348,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "KSDF",
@@ -4769,16 +8397,38 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "GCTS",
    "cargo": {
     "max": 90000,
-    "pct": 87,
-    "text": "78.741 lbs / 90.000 lbs 87%",
+    "pct": 92,
+    "text": "82.938 lbs / 90.000 lbs 92%",
     "unit": "lb",
-    "value": 78741
+    "value": 82938
    },
    "city": "Tenerife, ES",
    "code": "GCTS-C-05",
@@ -4797,7 +8447,12 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     5754.7
+    ]
+   }
   },
   {
    "airport": "GCTS",
@@ -4813,11 +8468,10 @@
    "code": "GCTS-C-07",
    "expires": "2027-03-09",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1498 / 1500 Passageiros 100%",
-    "value": 1498
+    "pct": 97,
+    "text": "1457 / 1500 Passageiros 97%",
+    "value": 1457
    },
    "routes": {
     "codes": [],
@@ -4826,7 +8480,13 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     6332.9
+    ]
+   }
   },
   {
    "airport": "HDAM",
@@ -4853,7 +8513,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "HDAM",
@@ -4880,7 +8562,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "HDAM",
@@ -4907,7 +8611,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "HDAM",
@@ -4934,16 +8660,39 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UTAA",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 99,
-    "text": "88.769 lbs / 90.000 lbs 99%",
+    "pct": 100,
+    "text": "89.776 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 88769
+    "value": 89776
    },
    "city": "Ashgabat, TM",
    "code": "UTAA-C-01",
@@ -4962,7 +8711,29 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     4467.3,
+     0,
+     3610,
+     7550.9,
+     4628.6,
+     6387.9,
+     19676.3
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     483.6,
+     0,
+     311.9,
+     483.7
+    ]
+   }
   },
   {
    "airport": "UTAA",
@@ -4989,7 +8760,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "UTAA",
@@ -5016,25 +8809,48 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SBCT",
    "cargo": {
     "max": 90000,
-    "pct": 97,
-    "text": "87.524 lbs / 90.000 lbs 97%",
+    "pct": 98,
+    "text": "88.305 lbs / 90.000 lbs 98%",
     "unit": "lb",
-    "value": 87524
+    "value": 88305
    },
    "city": "Curitiba, BR",
    "code": "SBCT-C-02",
    "expires": "2027-10-03",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 98,
-    "text": "1473 / 1500 Passageiros 98%",
-    "value": 1473
+    "pct": 100,
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -5043,7 +8859,13 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     368.7
+    ]
+   }
   },
   {
    "airport": "LTAI",
@@ -5070,25 +8892,47 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SABE",
    "cargo": {
     "max": 90000,
     "pct": 99,
-    "text": "89.486 lbs / 90.000 lbs 99%",
+    "text": "89.181 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 89486
+    "value": 89181
    },
    "city": "Buenos Aires, AR",
    "code": "SABE-C-02",
    "expires": "2027-10-03",
    "pax": {
     "max": 1500,
-    "pct": 98,
-    "text": "1477 / 1500 Passageiros 98%",
-    "value": 1477
+    "pct": 99,
+    "text": "1482 / 1500 Passageiros 99%",
+    "value": 1482
    },
    "routes": {
     "codes": [],
@@ -5124,7 +8968,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "OTHH",
@@ -5153,7 +9019,20 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     67829.2,
+     0,
+     0,
+     3823,
+     0
+    ],
+    "pax": [
+     0
+    ]
+   }
   },
   {
    "airport": "SBCF",
@@ -5180,7 +9059,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "EFHK",
@@ -5188,39 +9089,12 @@
     "full": true,
     "max": 90000,
     "pct": 100,
-    "text": "89.990 lbs / 90.000 lbs 100%",
+    "text": "89.852 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 89990
+    "value": 89852
    },
    "city": "Helsinki, FI",
    "code": "EFHK-C-02",
-   "expires": "2027-10-18",
-   "pax": {
-    "max": 1500,
-    "pct": 99,
-    "text": "1492 / 1500 Passageiros 99%",
-    "value": 1492
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "OTHH",
-   "cargo": {
-    "max": 90000,
-    "pct": 46,
-    "text": "40.984 lbs / 90.000 lbs 46%",
-    "unit": "lb",
-    "value": 40984
-   },
-   "city": "Doha, QA",
-   "code": "OTHH-C-03",
    "expires": "2027-10-18",
    "pax": {
     "full": true,
@@ -5236,26 +9110,38 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     10057.4,
+     3106.9,
+     1604.4,
+     0,
+     2654.1,
+     3805.8,
+     4405.9,
+     12305.6
+    ]
+   }
   },
   {
-   "airport": "LPMT",
+   "airport": "OTHH",
    "cargo": {
     "max": 90000,
-    "pct": 99,
-    "text": "89.278 lbs / 90.000 lbs 99%",
+    "pct": 66,
+    "text": "59.476 lbs / 90.000 lbs 66%",
     "unit": "lb",
-    "value": 89278
+    "value": 59476
    },
-   "city": "Montijo, PT",
-   "code": "LPMT-C-01",
-   "expires": "2027-10-20",
+   "city": "Doha, QA",
+   "code": "OTHH-C-03",
+   "expires": "2027-10-18",
    "pax": {
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1494 / 1500 Passageiros 100%",
-    "value": 1494
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -5264,7 +9150,57 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     5642.5,
+     0,
+     3629.1,
+     2589,
+     63009.7,
+     4977.3,
+     25355.3
+    ],
+    "pax": [
+     0
+    ]
+   }
+  },
+  {
+   "airport": "LPMT",
+   "cargo": {
+    "max": 90000,
+    "pct": 99,
+    "text": "88.970 lbs / 90.000 lbs 99%",
+    "unit": "lb",
+    "value": 88970
+   },
+   "city": "Montijo, PT",
+   "code": "LPMT-C-01",
+   "expires": "2027-10-20",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     2048.8,
+     12178.7
+    ]
+   }
   },
   {
    "airport": "SBEG",
@@ -5291,116 +9227,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
-  },
-  {
-   "airport": "SBEG",
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "89.338 lbs / 90.000 lbs 99%",
-    "unit": "lb",
-    "value": 89338
-   },
-   "city": "Manaus, BR",
-   "code": "SBEG-C-03",
-   "expires": "2027-10-20",
-   "pax": {
-    "max": 1500,
-    "pct": 99,
-    "text": "1484 / 1500 Passageiros 99%",
-    "value": 1484
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "SBRF",
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "89.156 lbs / 90.000 lbs 99%",
-    "unit": "lb",
-    "value": 89156
-   },
-   "city": "Recife, BR",
-   "code": "SBRF-C-03",
-   "expires": "2027-10-20",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "SBGL",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Rio De Janeiro, BR",
-   "code": "SBGL-C-04",
-   "expires": "2027-10-20",
-   "pax": {
-    "max": 1500,
-    "pct": 73,
-    "text": "1088 / 1500 Passageiros 73%",
-    "value": 1088
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "EDDH",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Hamburg, DE",
-   "code": "EDDH-C-02",
-   "expires": "2027-10-20",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SBGL",
@@ -5429,7 +9278,187 @@
     "limit": 10,
     "text": "1 / 10"
    },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     26477.9,
+     3442.8,
+     16180.1,
+     10385.1,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     735.6
+    ]
+   }
+  },
+  {
+   "airport": "SBEG",
+   "cargo": {
+    "max": 90000,
+    "pct": 99,
+    "text": "89.261 lbs / 90.000 lbs 99%",
+    "unit": "lb",
+    "value": 89261
+   },
+   "city": "Manaus, BR",
+   "code": "SBEG-C-03",
+   "expires": "2027-10-20",
+   "pax": {
+    "max": 1500,
+    "pct": 99,
+    "text": "1481 / 1500 Passageiros 99%",
+    "value": 1481
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
    "size": "large"
+  },
+  {
+   "airport": "SBRF",
+   "cargo": {
+    "full": true,
+    "max": 90000,
+    "pct": 100,
+    "text": "89.698 lbs / 90.000 lbs 100%",
+    "unit": "lb",
+    "value": 89698
+   },
+   "city": "Recife, BR",
+   "code": "SBRF-C-03",
+   "expires": "2027-10-20",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     4132.6,
+     0,
+     3434.9,
+     6673.7,
+     3074.3,
+     4298.9,
+     3414.4,
+     8096.3
+    ],
+    "pax": [
+     235,
+     0,
+     209.7,
+     219.3
+    ]
+   }
+  },
+  {
+   "airport": "SBGL",
+   "cargo": {
+    "max": 90000,
+    "pct": 7,
+    "text": "6.534 lbs / 90.000 lbs 7%",
+    "unit": "lb",
+    "value": 6534
+   },
+   "city": "Rio De Janeiro, BR",
+   "code": "SBGL-C-04",
+   "expires": "2027-10-20",
+   "pax": {
+    "max": 1500,
+    "pct": 98,
+    "text": "1467 / 1500 Passageiros 98%",
+    "value": 1467
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     11327.7,
+     0,
+     40600.5,
+     4562.4,
+     0,
+     0,
+     14425.7,
+     8959.1
+    ],
+    "pax": [
+     0
+    ]
+   }
+  },
+  {
+   "airport": "EDDH",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Hamburg, DE",
+   "code": "EDDH-C-02",
+   "expires": "2027-10-20",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SBRJ",
@@ -5456,16 +9485,38 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SBKP",
    "cargo": {
     "max": 90000,
-    "pct": 98,
-    "text": "88.410 lbs / 90.000 lbs 98%",
+    "pct": 96,
+    "text": "86.302 lbs / 90.000 lbs 96%",
     "unit": "lb",
-    "value": 88410
+    "value": 86302
    },
    "city": "Campinas, BR",
    "code": "SBKP-C-02",
@@ -5474,8 +9525,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1498 / 1500 Passageiros 100%",
-    "value": 1498
+    "text": "1497 / 1500 Passageiros 100%",
+    "value": 1497
    },
    "routes": {
     "codes": [],
@@ -5484,7 +9535,19 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     1678.5,
+     0,
+     15711.7,
+     3997,
+     3661.2,
+     16495.2,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "SBSJ",
@@ -5511,7 +9574,29 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "RJTT",
@@ -5527,10 +9612,11 @@
    "code": "RJTT-C-05",
    "expires": "2027-10-29",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 95,
-    "text": "1419 / 1500 Passageiros 95%",
-    "value": 1419
+    "pct": 100,
+    "text": "1494 / 1500 Passageiros 100%",
+    "value": 1494
    },
    "routes": {
     "codes": [],
@@ -5539,25 +9625,34 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     28782.4,
+     2489.2,
+     5228.8,
+     23852.8,
+     1017.5
+    ]
+   }
   },
   {
    "airport": "RJTT",
    "cargo": {
     "max": 90000,
-    "pct": 59,
-    "text": "53.293 lbs / 90.000 lbs 59%",
+    "pct": 61,
+    "text": "54.932 lbs / 90.000 lbs 61%",
     "unit": "lb",
-    "value": 53293
+    "value": 54932
    },
    "city": "Tokyo, JP",
    "code": "RJTT-C-06",
    "expires": "2027-10-29",
    "pax": {
     "max": 1500,
-    "pct": 97,
-    "text": "1453 / 1500 Passageiros 97%",
-    "value": 1453
+    "pct": 98,
+    "text": "1468 / 1500 Passageiros 98%",
+    "value": 1468
    },
    "routes": {
     "codes": [],
@@ -5566,7 +9661,12 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     2247.3
+    ]
+   }
   },
   {
    "airport": "RJTT",
@@ -5595,25 +9695,40 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     5886,
+     12889.1,
+     3813.8,
+     13304.4,
+     10781.5,
+     0,
+     11883.8
+    ],
+    "pax": [
+     0
+    ]
+   }
   },
   {
    "airport": "RJTT",
    "cargo": {
     "max": 90000,
-    "pct": 97,
-    "text": "87.358 lbs / 90.000 lbs 97%",
+    "pct": 99,
+    "text": "88.747 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 87358
+    "value": 88747
    },
    "city": "Tokyo, JP",
    "code": "RJTT-C-01",
    "expires": "2027-10-29",
    "pax": {
     "max": 1500,
-    "pct": 97,
-    "text": "1456 / 1500 Passageiros 97%",
-    "value": 1456
+    "pct": 96,
+    "text": "1440 / 1500 Passageiros 96%",
+    "value": 1440
    },
    "routes": {
     "codes": [],
@@ -5622,7 +9737,19 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     16592.1,
+     13702.7,
+     15857.2,
+     6604.5,
+     5149.3,
+     4909.3,
+     9534.2,
+     6787
+    ]
+   }
   },
   {
    "airport": "KRDU",
@@ -5649,27 +9776,47 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "KRDU",
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.953 lbs / 90.000 lbs 100%",
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
     "unit": "lb",
-    "value": 89953
+    "value": 0
    },
    "city": "Raleigh/Durham, US",
    "code": "KRDU-C-03",
    "expires": "2027-11-02",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
+    "pct": 75,
+    "text": "1123 / 1500 Passageiros 75%",
+    "value": 1123
    },
    "routes": {
     "codes": [],
@@ -5678,16 +9825,28 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     23354.2,
+     8339.1,
+     4092,
+     6303.3,
+     0
+    ]
+   }
   },
   {
    "airport": "LTAI",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 99,
-    "text": "89.528 lbs / 90.000 lbs 99%",
+    "pct": 100,
+    "text": "89.904 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 89528
+    "value": 89904
    },
    "city": "Antalya, TR",
    "code": "LTAI-C-02",
@@ -5733,25 +9892,47 @@
     "limit": 6,
     "text": "0 / 6"
    },
-   "size": "medium"
+   "size": "medium",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "EFHK",
    "cargo": {
     "max": 90000,
     "pct": 98,
-    "text": "87.975 lbs / 90.000 lbs 98%",
+    "text": "88.261 lbs / 90.000 lbs 98%",
     "unit": "lb",
-    "value": 87975
+    "value": 88261
    },
    "city": "Helsinki, FI",
    "code": "EFHK-C-04",
    "expires": "2027-11-09",
    "pax": {
     "max": 1500,
-    "pct": 98,
-    "text": "1476 / 1500 Passageiros 98%",
-    "value": 1476
+    "pct": 99,
+    "text": "1480 / 1500 Passageiros 99%",
+    "value": 1480
    },
    "routes": {
     "codes": [],
@@ -5768,9 +9949,9 @@
     "full": true,
     "max": 90000,
     "pct": 100,
-    "text": "89.700 lbs / 90.000 lbs 100%",
+    "text": "89.943 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 89700
+    "value": 89943
    },
    "city": "Antalya, TR",
    "code": "LTAI-C-06",
@@ -5789,16 +9970,22 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "pax": [
+     0
+    ]
+   }
   },
   {
    "airport": "SUMU",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 98,
-    "text": "88.088 lbs / 90.000 lbs 98%",
+    "pct": 100,
+    "text": "89.963 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 88088
+    "value": 89963
    },
    "city": "Montevideo, UY",
    "code": "SUMU-C-01",
@@ -5806,8 +9993,8 @@
    "pax": {
     "max": 1500,
     "pct": 99,
-    "text": "1492 / 1500 Passageiros 99%",
-    "value": 1492
+    "text": "1479 / 1500 Passageiros 99%",
+    "value": 1479
    },
    "routes": {
     "codes": [],
@@ -5816,17 +10003,22 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     2537.1,
+     6732.5
+    ]
+   }
   },
   {
    "airport": "SBCG",
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.708 lbs / 90.000 lbs 100%",
+    "pct": 99,
+    "text": "88.694 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 89708
+    "value": 88694
    },
    "city": "Campo Grande, BR",
    "code": "SBCG-C-01",
@@ -5834,8 +10026,8 @@
    "pax": {
     "max": 1500,
     "pct": 99,
-    "text": "1488 / 1500 Passageiros 99%",
-    "value": 1488
+    "text": "1487 / 1500 Passageiros 99%",
+    "value": 1487
    },
    "routes": {
     "codes": [],
@@ -5844,25 +10036,30 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0
+    ]
+   }
   },
   {
    "airport": "SBMA",
    "cargo": {
     "max": 90000,
-    "pct": 98,
-    "text": "88.620 lbs / 90.000 lbs 98%",
+    "pct": 97,
+    "text": "87.520 lbs / 90.000 lbs 97%",
     "unit": "lb",
-    "value": 88620
+    "value": 87520
    },
    "city": "Marabá, BR",
    "code": "SBMA-C-01",
    "expires": "2027-11-10",
    "pax": {
     "max": 1500,
-    "pct": 98,
-    "text": "1469 / 1500 Passageiros 98%",
-    "value": 1469
+    "pct": 99,
+    "text": "1481 / 1500 Passageiros 99%",
+    "value": 1481
    },
    "routes": {
     "codes": [],
@@ -5898,16 +10095,38 @@
     "limit": 10,
     "text": "0 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "airport": "LEMD",
    "cargo": {
     "max": 90000,
-    "pct": 14,
-    "text": "12.262 lbs / 90.000 lbs 14%",
+    "pct": 33,
+    "text": "29.475 lbs / 90.000 lbs 33%",
     "unit": "lb",
-    "value": 12262
+    "value": 29475
    },
    "city": "Madrid, ES",
    "code": "LEMD-C-02",
@@ -5926,16 +10145,29 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     3811.9,
+     6102.4,
+     0,
+     10257.1,
+     6812.6,
+     0,
+     21895.7,
+     23601.6
+    ]
+   }
   },
   {
    "airport": "LEMD",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 99,
-    "text": "89.132 lbs / 90.000 lbs 99%",
+    "pct": 100,
+    "text": "89.704 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 89132
+    "value": 89704
    },
    "city": "Madrid, ES",
    "code": "LEMD-C-05",
@@ -5944,8 +10176,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
+    "text": "1499 / 1500 Passageiros 100%",
+    "value": 1499
    },
    "routes": {
     "codes": [],
@@ -5954,7 +10186,12 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "pax": [
+     0
+    ]
+   }
   },
   {
    "airport": "LEMD",
@@ -5983,25 +10220,41 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     38733.4,
+     18416.6,
+     0,
+     0,
+     15274.9,
+     19078.1,
+     0,
+     16085.5
+    ],
+    "pax": [
+     26,
+     10.5
+    ]
+   }
   },
   {
    "airport": "EFHK",
    "cargo": {
     "max": 90000,
-    "pct": 96,
-    "text": "86.372 lbs / 90.000 lbs 96%",
+    "pct": 99,
+    "text": "88.866 lbs / 90.000 lbs 99%",
     "unit": "lb",
-    "value": 86372
+    "value": 88866
    },
    "city": "Helsinki, FI",
    "code": "EFHK-C-01",
    "expires": "2028-01-18",
    "pax": {
     "max": 1500,
-    "pct": 98,
-    "text": "1472 / 1500 Passageiros 98%",
-    "value": 1472
+    "pct": 99,
+    "text": "1488 / 1500 Passageiros 99%",
+    "value": 1488
    },
    "routes": {
     "codes": [],
@@ -6010,7 +10263,21 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     4718.3,
+     10498.7,
+     16460.7,
+     0,
+     0,
+     18125.9,
+     8227.8
+    ],
+    "pax": [
+     0
+    ]
+   }
   },
   {
    "airport": "LEMD",
@@ -6026,10 +10293,11 @@
    "code": "LEMD-C-03",
    "expires": "2028-01-18",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 99,
-    "text": "1479 / 1500 Passageiros 99%",
-    "value": 1479
+    "pct": 100,
+    "text": "1499 / 1500 Passageiros 100%",
+    "value": 1499
    },
    "routes": {
     "codes": [],
@@ -6038,7 +10306,23 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     13212.2,
+     5145.1,
+     0,
+     3192.5,
+     4163.9,
+     5341.9,
+     10815.1,
+     3602.4
+    ],
+    "pax": [
+     0,
+     350.7
+    ]
+   }
   },
   {
    "airport": "LEMD",
@@ -6067,16 +10351,32 @@
     "limit": 10,
     "text": "1 / 10"
    },
-   "size": "large"
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     6358.2,
+     30614.8,
+     10897.4,
+     55072.7,
+     12728.4,
+     0,
+     0,
+     4972.6
+    ],
+    "pax": [
+     0
+    ]
+   }
   },
   {
    "airport": "SBSP",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 99,
-    "text": "88.995 lbs / 90.000 lbs 99%",
+    "pct": 100,
+    "text": "89.709 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 88995
+    "value": 89709
    },
    "city": "São Paulo, BR",
    "code": "SBSP-C-02",
@@ -6085,8 +10385,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1496 / 1500 Passageiros 100%",
-    "value": 1496
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -6101,10 +10401,10 @@
    "airport": "SBSP",
    "cargo": {
     "max": 90000,
-    "pct": 97,
-    "text": "86.925 lbs / 90.000 lbs 97%",
+    "pct": 96,
+    "text": "86.259 lbs / 90.000 lbs 96%",
     "unit": "lb",
-    "value": 86925
+    "value": 86259
    },
    "city": "São Paulo, BR",
    "code": "SBSP-C-03",
