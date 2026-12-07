@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-07T06:58:22.037Z",
+ "capturedAt": "2026-12-07T07:01:18.004Z",
  "total": 225,
  "stands": [
   {
@@ -491,10 +491,10 @@
    "airport": "HLLM",
    "cargo": {
     "max": 90000,
-    "pct": 99,
-    "text": "89.000 lbs / 90.000 lbs 99%",
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
     "unit": "lb",
-    "value": 89000
+    "value": 0
    },
    "city": "Tripoli, LY",
    "code": "HLLM-C-03",
@@ -1149,10 +1149,10 @@
    "airport": "ENTC",
    "cargo": {
     "max": 90000,
-    "pct": 72,
-    "text": "64.391 lbs / 90.000 lbs 72%",
+    "pct": 69,
+    "text": "61.722 lbs / 90.000 lbs 69%",
     "unit": "lb",
-    "value": 64391
+    "value": 61722
    },
    "city": "Tromsø, NO",
    "code": "ENTC-C-03",
@@ -4377,10 +4377,10 @@
    "airport": "UUWW",
    "cargo": {
     "max": 90000,
-    "pct": 29,
-    "text": "26.382 lbs / 90.000 lbs 29%",
+    "pct": 28,
+    "text": "25.069 lbs / 90.000 lbs 28%",
     "unit": "lb",
-    "value": 26382
+    "value": 25069
    },
    "city": "Moscow, RU",
    "code": "UUWW-C-02",

@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-07T06:58:22.037Z",
+ "capturedAt": "2026-12-07T07:01:18.004Z",
  "reportedFleet": 19,
  "fleet": [
   {
@@ -291,11 +291,6 @@
    "code": "VTX2222"
   },
   {
-   "origin": "HLLM",
-   "destination": "GCTS",
-   "code": "VTX0000"
-  },
-  {
    "origin": "SABE",
    "destination": "SBCT",
    "code": "VTX0082"
@@ -347,11 +342,6 @@
   },
   {
    "origin": "ENTC",
-   "destination": "GCTS",
-   "code": "VTX0000"
-  },
-  {
-   "origin": "ENTC",
    "destination": "HLLM",
    "code": "VTX0000"
   },
@@ -359,6 +349,11 @@
    "origin": "RJTT",
    "destination": "OMDM",
    "code": "VTX4444"
+  },
+  {
+   "origin": "ENTC",
+   "destination": "GCTS",
+   "code": "VTX0000"
   },
   {
    "origin": "OMDM",
@@ -389,6 +384,11 @@
    "origin": "SBKP",
    "destination": "SBGL",
    "code": "VTX0006"
+  },
+  {
+   "origin": "HLLM",
+   "destination": "GCTS",
+   "code": "VTX0000"
   }
  ],
  "hubs": [
@@ -533,7 +533,7 @@
    "joined": "2026-10-31"
   }
  ],
- "pilotsCapturedAt": "2026-12-07T06:58:22.037Z",
+ "pilotsCapturedAt": "2026-12-07T07:01:18.004Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -2385,7 +2385,6 @@
   "GCTS-CYYT": "2026-11-11",
   "SBCT-SBCF": "2026-11-04",
   "KMKE-SBSP": "2026-11-11",
-  "HLLM-GCTS": "2026-11-27",
   "SABE-SBCT": "2026-11-04",
   "LPMT-LPPT": "2026-11-04",
   "SUMU-SBCG": "2026-11-04",
@@ -2396,15 +2395,16 @@
   "SBKP-KRDU": "2026-11-04",
   "SBCP-OMDM": "2026-11-04",
   "LEMD-SBGL": "2026-11-04",
-  "ENTC-GCTS": "2026-11-27",
   "ENTC-HLLM": "2026-11-27",
   "RJTT-OMDM": "2026-11-06",
+  "ENTC-GCTS": "2026-11-27",
   "OMDM-LEMD": "2026-12-07",
   "ENTC-UUWW": "2026-11-27",
   "SBGL-LEMD": "2026-11-04",
   "UUWW-HLLM": "2026-11-27",
   "UUWW-GCTS": "2026-11-27",
-  "SBKP-SBGL": "2026-11-06"
+  "SBKP-SBGL": "2026-11-06",
+  "HLLM-GCTS": "2026-11-27"
  },
  "revenueMonitor": {
   "readCount": 160,
