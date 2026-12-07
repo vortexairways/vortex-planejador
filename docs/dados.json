@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-07T04:52:39.516Z",
+ "capturedAt": "2026-12-07T04:54:17.502Z",
  "reportedFleet": 19,
  "fleet": [
   {
@@ -91,7 +91,7 @@
    "model": "Douglas MD-11",
    "airport": "KRDU",
    "base": "OTHH",
-   "status": "EM USO"
+   "status": "Sem alerta no cartão"
   },
   {
    "prefix": "NK4I2I",
@@ -229,6 +229,11 @@
    "origin": "RJTT",
    "destination": "KRDU",
    "code": "VTX0001"
+  },
+  {
+   "origin": "KRDU",
+   "destination": "SBGL",
+   "code": "VTX0002"
   },
   {
    "origin": "SBMA",
@@ -384,11 +389,6 @@
    "origin": "SBGL",
    "destination": "LEMD",
    "code": "VTX0008"
-  },
-  {
-   "origin": "KRDU",
-   "destination": "SBGL",
-   "code": "VTX0002"
   }
  ],
  "hubs": [
@@ -533,7 +533,7 @@
    "joined": "2026-10-31"
   }
  ],
- "pilotsCapturedAt": "2026-12-07T04:52:39.516Z",
+ "pilotsCapturedAt": "2026-12-07T04:54:17.502Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -2362,6 +2362,7 @@
   "FALE-UTAA": "2026-12-02",
   "OTHH-RJTT": "2026-11-04",
   "RJTT-KRDU": "2026-11-04",
+  "KRDU-SBGL": "2026-11-04",
   "SBMA-SBRF": "2026-11-04",
   "KSTL-GCTS": "2026-12-02",
   "LTAI-OTHH": "2026-11-18",
@@ -2392,8 +2393,7 @@
   "ENTC-HLLM": "2026-11-27",
   "UUWW-GCTS": "2026-11-27",
   "SBKP-SBGL": "2026-11-06",
-  "SBGL-LEMD": "2026-11-04",
-  "KRDU-SBGL": "2026-11-04"
+  "SBGL-LEMD": "2026-11-04"
  },
  "revenueMonitor": {
   "readCount": 159,

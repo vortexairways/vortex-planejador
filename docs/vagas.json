@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-07T04:52:39.516Z",
+ "capturedAt": "2026-12-07T04:54:17.502Z",
  "total": 225,
  "stands": [
   {
@@ -8177,6 +8177,73 @@
    }
   },
   {
+   "airport": "GCTS",
+   "cargo": {
+    "max": 90000,
+    "pct": 92,
+    "text": "82.938 lbs / 90.000 lbs 92%",
+    "unit": "lb",
+    "value": 82938
+   },
+   "city": "Tenerife, ES",
+   "code": "GCTS-C-05",
+   "expires": "2027-03-09",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1499 / 1500 Passageiros 100%",
+    "value": 1499
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     5754.7
+    ]
+   }
+  },
+  {
+   "airport": "GCTS",
+   "cargo": {
+    "full": true,
+    "max": 90000,
+    "pct": 100,
+    "text": "89.984 lbs / 90.000 lbs 100%",
+    "unit": "lb",
+    "value": 89984
+   },
+   "city": "Tenerife, ES",
+   "code": "GCTS-C-07",
+   "expires": "2027-03-09",
+   "pax": {
+    "max": 1500,
+    "pct": 97,
+    "text": "1457 / 1500 Passageiros 97%",
+    "value": 1457
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     6332.9
+    ]
+   }
+  },
+  {
    "airport": "KSDF",
    "cargo": {
     "max": 90000,
@@ -8418,73 +8485,6 @@
      0,
      0,
      0
-    ]
-   }
-  },
-  {
-   "airport": "GCTS",
-   "cargo": {
-    "max": 90000,
-    "pct": 92,
-    "text": "82.938 lbs / 90.000 lbs 92%",
-    "unit": "lb",
-    "value": 82938
-   },
-   "city": "Tenerife, ES",
-   "code": "GCTS-C-05",
-   "expires": "2027-03-09",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1499 / 1500 Passageiros 100%",
-    "value": 1499
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     5754.7
-    ]
-   }
-  },
-  {
-   "airport": "GCTS",
-   "cargo": {
-    "full": true,
-    "max": 90000,
-    "pct": 100,
-    "text": "89.984 lbs / 90.000 lbs 100%",
-    "unit": "lb",
-    "value": 89984
-   },
-   "city": "Tenerife, ES",
-   "code": "GCTS-C-07",
-   "expires": "2027-03-09",
-   "pax": {
-    "max": 1500,
-    "pct": 97,
-    "text": "1457 / 1500 Passageiros 97%",
-    "value": 1457
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     0,
-     6332.9
     ]
    }
   },
@@ -9803,20 +9803,22 @@
   {
    "airport": "KRDU",
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
+    "pct": 100,
+    "text": "89.953 lbs / 90.000 lbs 100%",
     "unit": "lb",
-    "value": 0
+    "value": 89953
    },
    "city": "Raleigh/Durham, US",
    "code": "KRDU-C-03",
    "expires": "2027-11-02",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 75,
-    "text": "1123 / 1500 Passageiros 75%",
-    "value": 1123
+    "pct": 100,
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
    },
    "routes": {
     "codes": [],
