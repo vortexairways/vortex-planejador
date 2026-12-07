@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-07T06:55:22.691Z",
+ "capturedAt": "2026-12-07T06:58:22.037Z",
  "total": 225,
  "stands": [
   {
@@ -8385,6 +8385,55 @@
    }
   },
   {
+   "airport": "KSDF",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Louisville, US",
+   "code": "KSDF-C-01",
+   "expires": "2027-03-09",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
    "airport": "GCTS",
    "cargo": {
     "full": true,
@@ -8448,55 +8497,6 @@
     "carga": [
      0,
      6332.9
-    ]
-   }
-  },
-  {
-   "airport": "KSDF",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Louisville, US",
-   "code": "KSDF-C-01",
-   "expires": "2027-03-09",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "pax": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
     ]
    }
   },
@@ -9264,6 +9264,77 @@
    }
   },
   {
+   "airport": "SBEG",
+   "cargo": {
+    "full": true,
+    "max": 90000,
+    "pct": 100,
+    "text": "89.655 lbs / 90.000 lbs 100%",
+    "unit": "lb",
+    "value": 89655
+   },
+   "city": "Manaus, BR",
+   "code": "SBEG-C-03",
+   "expires": "2027-10-20",
+   "pax": {
+    "max": 1500,
+    "pct": 99,
+    "text": "1481 / 1500 Passageiros 99%",
+    "value": 1481
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
+   "airport": "SBGL",
+   "cargo": {
+    "max": 90000,
+    "pct": 39,
+    "text": "35.023 lbs / 90.000 lbs 39%",
+    "unit": "lb",
+    "value": 35023
+   },
+   "city": "Rio De Janeiro, BR",
+   "code": "SBGL-C-04",
+   "expires": "2027-10-20",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1500 / 1500 Passageiros 100%",
+    "value": 1500
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     40600.5,
+     4562.4,
+     0,
+     0,
+     14425.7,
+     8959.1,
+     16488.3,
+     0
+    ],
+    "pax": [
+     0
+    ]
+   }
+  },
+  {
    "airport": "SBGL",
    "cargo": {
     "full": true,
@@ -9308,34 +9379,6 @@
    }
   },
   {
-   "airport": "SBEG",
-   "cargo": {
-    "full": true,
-    "max": 90000,
-    "pct": 100,
-    "text": "89.655 lbs / 90.000 lbs 100%",
-    "unit": "lb",
-    "value": 89655
-   },
-   "city": "Manaus, BR",
-   "code": "SBEG-C-03",
-   "expires": "2027-10-20",
-   "pax": {
-    "max": 1500,
-    "pct": 99,
-    "text": "1481 / 1500 Passageiros 99%",
-    "value": 1481
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
    "airport": "SBRF",
    "cargo": {
     "max": 90000,
@@ -9378,49 +9421,6 @@
      0,
      209.7,
      219.3
-    ]
-   }
-  },
-  {
-   "airport": "SBGL",
-   "cargo": {
-    "max": 90000,
-    "pct": 39,
-    "text": "35.023 lbs / 90.000 lbs 39%",
-    "unit": "lb",
-    "value": 35023
-   },
-   "city": "Rio De Janeiro, BR",
-   "code": "SBGL-C-04",
-   "expires": "2027-10-20",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     40600.5,
-     4562.4,
-     0,
-     0,
-     14425.7,
-     8959.1,
-     16488.3,
-     0
-    ],
-    "pax": [
-     0
     ]
    }
   },
