@@ -34,13 +34,21 @@
     <p>As opções explicam os dados usados pela extensão. O Chrome só concede acesso ao PilOps depois da sua confirmação. Você pode desativar a integração nas mesmas opções e retirar a permissão concedida. Nenhum código manual é exigido.</p>
     <ul>
       <li>A extensão usa a sessão autenticada no PilOps para confirmar automaticamente que a conta pertence à Vortex Airways e para consultar voos, ofertas e dados operacionais. Contas que não pertencem à Vortex são bloqueadas. A adição de contratos ocorre somente no voo em preparação e exige sua confirmação explícita.</li>
-      <li>O mapa consulta a lista de voos ativos da Vortex e a trilha dos voos selecionados. A sincronização automática atualiza os dados disponíveis na conta conectada (incluindo números completos de vagas quando a conta possui visão administrativa no PilOps) e pode ser pausada nas opções.</li>
+      <li>O mapa consulta a lista de voos ativos da Vortex e a trilha dos voos selecionados. A sincronização manual ou automática atualiza os dados disponíveis na conta conectada. A coleta automática pode ser pausada nas opções.</li>
       <li>Se você importar o plano, o SimBrief recebe o Pilot ID ou nome de usuário que você informou. O planejador usa os dados do último plano para conferir a rota, a aeronave e o combustível. Desvincule o SimBrief no planejador para apagar a preferência dele.</li>
       <li>Ao confirmar uma reserva de avião (pilotos da Vortex) ou um voo em grupo (administradores no PilOps), a extensão envia os dados preenchidos após o seu clique na janela de confirmação.</li>
       <li>A conferência de rota consulta o Flight Plan Database (flightplandatabase.com) apenas com os códigos ICAO de origem e destino. Nenhum dado seu é enviado nessa consulta.</li>
       <li>Ao desativar, a extensão apaga a sessão do PilOps, o vínculo da conta, a prévia e o identificador do SimBrief. Remover a extensão do Chrome apaga tudo o que ela guardou.</li>
     </ul>
     <p>Os dados são usados exclusivamente para as funções da Vortex que você ativa. A extensão não vende dados, não usa dados para publicidade e não faz rastreamento de navegação fora do planejador.</p>
+
+    <h2>Porteiro da Vortex · Serviço opcional na Cloudflare</h2>
+    <p>Nas opções, você pode habilitar o Porteiro da Vortex em <code>vortex-porteiro.vortexairways.workers.dev</code>. A extensão pede uma permissão separada no Chrome. Enquanto estiver habilitado, a extensão envia o identificador de sessão do PilOps por HTTPS ao Porteiro. O serviço usa esse identificador para consultar o PilOps e confirmar a conta antes de atender ao pedido. O código do Porteiro não grava o identificador de sessão no histórico nem o envia ao GitHub.</p>
+    <ul>
+      <li>Pilotos confirmados podem consultar estimativas da Vortex e publicar reservas no próprio nome. O Porteiro recebe os dados da reserva confirmada, como aeronave, apelido, prazo e nota. As reservas publicadas ficam visíveis no Planejador.</li>
+      <li>Administradores autorizados podem enviar ao Porteiro a coleta operacional disponível na conta e os registros locais de aproveitamento. O Porteiro publica os dados operacionais no repositório do Planejador e cifra o histórico e os indicadores reservados. Eventos confirmados também são publicados no repositório.</li>
+      <li>Você pode desabilitar o Porteiro nas opções da extensão ou retirar a permissão do endereço no Chrome. A coleta local pode continuar no navegador sem o Porteiro.</li>
+    </ul>
 
     <h2>Versão interna distribuída pela Vortex</h2>
     <p>Ela adiciona ao planejador da Vortex o mapa com os voos em andamento, o preenchimento do voo que você abriu no PilOps e a associação do seu Livro do Piloto. Administradores habilitados também podem sincronizar os dados da companhia.</p>
