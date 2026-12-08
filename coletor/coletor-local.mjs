@@ -23,7 +23,7 @@ const privateRoot = process.env.VORTEX_PRIVADO || fileURLToPath(new URL("../../v
 const privateHookFile = privateRoot.replace(/[\\/]*$/, "") + "/coletor.js";
 const privateHook = existsSync(privateHookFile) ? await import(pathToFileURL(privateHookFile).href) : null;
 // Único arquivo a mais que uma coleta pode publicar: o histórico financeiro cifrado devolvido pela pasta privada.
-const extraAllowed = /^docs\/reservado\.json$/;
+const extraAllowed = /^docs\/(?:reservado|indicadores)\.json$/;
 const manifest = JSON.parse(readFileSync(new URL("./extensao-chrome/manifest.json", import.meta.url), "utf8"));
 const hex = createHash("sha256").update(Buffer.from(manifest.key, "base64")).digest("hex").slice(0, 32);
 const extensionOrigin = "chrome-extension://" + [...hex].map(n => String.fromCharCode(97 + parseInt(n, 16))).join("");

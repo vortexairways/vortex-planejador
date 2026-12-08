@@ -28,6 +28,7 @@ Boeing 707-320C|15000|160000|178500
 Airbus A330|12800|172013|233021
 Boeing 787-10 Dreamliner|12500|223646|258773
 Douglas MD-11|17500|256900|361323
+Boeing 747-8|21500|426109|501700
 Airbus A380|25000|559937|639340`.split("\n").map(line => {
     const [model, burn, tank, limit] = line.split("|");
     return { model, burn: Number(burn), tank: Number(tank), limit: Number(limit) };

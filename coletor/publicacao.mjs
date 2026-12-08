@@ -116,9 +116,7 @@ export function publicSnapshot(data) {
     // Dia em que cada rota apareceu (etiqueta "Nova" no quadro de destaques).
     routesSeen: Object.fromEntries(data.routes.map(r => [r.origin + "-" + r.destination, data.routesSeen?.[r.origin + "-" + r.destination]])
       .filter(([, day]) => typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day))),
-    revenueMonitor: percentageMonitor(data.flights || []),
     fuelStats: publicFuel(fuelStats(data.flights || [])),
-    profitRanking: profitRanking(data.flights || []),
   };
 }
 

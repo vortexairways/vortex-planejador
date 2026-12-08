@@ -16,6 +16,17 @@ const base = { capturedAt: "2026-11-10T12:00:00Z", reportedFleet: 1,
   fleet: [{ prefix: "NABCDE", model: "Test Plane", airport: "LEMD", base: "LEMD", status: "Disponivel" }],
   hubs: ["LEMD"], routes: [{ origin: "LEMD", destination: "KRDU", code: "VTX0001" }], pilots: [], flights: [],
 };
+
+test("voo concluído com pagamento oculto entra sem inventar receita nem duplicar a leitura completa", () => {
+  const existing = flight("2026-11-09", 1234, 900);
+  const masked = flight("2026-11-10", null, null);
+  const partial = buildSnapshot({ ...base, flights: [{ ...existing, revenue: null, fuel: null }, masked] }, { ...base, flights: [existing] });
+  assert.equal(partial.report.flightsAdded, 1);
+  assert.deepEqual(partial.snapshot.flights.map(row => row.revenue), [null, 1234]);
+  const complete = buildSnapshot({ ...base, flights: [flight("2026-11-10", 4567, 1200)] }, partial.snapshot);
+  assert.equal(complete.report.flightsAdded, 0);
+  assert.deepEqual(complete.snapshot.flights.map(row => row.revenue), [4567, 1234]);
+});
 const forbidden = new Set(["revenue", "payload", "price", "activeFlights", "activeFlightsCapturedAt", "balance", "value", "reference"]);
 function audit(value) {
   if (Array.isArray(value)) return value.forEach(audit);
@@ -54,7 +65,9 @@ test("uma coleta posterior não recoloca valores financeiros nem voos em andamen
   const raw = buildSnapshot({ ...base, flights: [flight("2026-11-09", 200)] }, null).snapshot;
   const next = buildSnapshot({ ...base, activeFlights: [{ pilot: "Sigilo" }], flights: [flight("2026-11-10", 180)] }, raw).snapshot;
   const safe = publicSnapshot(next); audit(safe);
-  assert.equal(safe.flights.length, 2); assert.equal(safe.revenueMonitor.groups[0].change, -0.1);
+  assert.equal(safe.flights.length, 2);
+  assert.equal("revenueMonitor" in safe, false);
+  assert.equal(percentageMonitor(next.flights).groups[0].change, -0.1);
   assert.equal(next.flights[0].revenue, 180); assert.equal("activeFlights" in next, false);
 });
 
@@ -233,8 +246,7 @@ test("consumo público: só grupos com 3 voos ou mais, arredondados; o site publ
   for (const item of site.routes) assert.equal(item.fuel % 100, 0);
 });
 
-test("rotas mais rentáveis: o público recebe só a posição (por hora e por voo), nunca o P$", () => {
-  // Pedido do Rafael (29/11/2026): quadro das mais rentáveis e mais voadas no site aberto, sem valores.
+test("o público não recebe a posição nem os índices das rotas mais rentáveis", () => {
   const leg = (origin, destination, date, revenue, minutes, model = "Test Plane") =>
     ({ pilot: "Piloto", prefix: "NABCDE", model, origin, destination, date, minutes, nm: 500, revenue, fuel: 100 });
   const flights = [
@@ -257,8 +269,11 @@ test("rotas mais rentáveis: o público recebe só a posição (por hora e por v
   assert.deepEqual([...ranking.routes].sort((a, b) => a.byFlight - b.byFlight).map(item => item.origin + "-" + item.destination), byFlight);
   assert.equal(ranking.readCount, 5);
   audit(ranking);
-  const text = JSON.stringify(publicSnapshot({ ...base, flights }).profitRanking);
-  for (const secret of ["91234", "88765", "15432", "14876", "61111", "perHour", "perFlight"]) assert.ok(!text.includes(secret), secret);
+  const snapshot = publicSnapshot({ ...base, flights, profitRanking: ranking, revenueMonitor: percentageMonitor(flights) });
+  assert.equal("profitRanking" in snapshot, false);
+  assert.equal("revenueMonitor" in snapshot, false);
+  const text = JSON.stringify(snapshot);
+  for (const secret of ["91234", "88765", "15432", "14876", "61111", "perFlight"]) assert.ok(!text.includes(secret), secret);
   assert.deepEqual(Object.keys(ranking.routes[0]).sort(), ["byFlight", "byHour", "count", "destination", "lastDate", "origin"]);
   // Sem voos pagos (sincronização sem a chave), a lista vem vazia: quem sincroniza mantém a anterior.
   assert.deepEqual(profitRanking(flights.map(({ revenue, ...rest }) => rest)), { readCount: 0, routes: [] });

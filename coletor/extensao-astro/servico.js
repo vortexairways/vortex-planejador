@@ -75,9 +75,7 @@ function liveData(reading, previous, now) {
   const next = publicSnapshot(built.snapshot);
   // Variações e consumo de referência saem do histórico privado: ficam como estavam. Renda em P$ nunca é publicada.
   // O consumo reaproveitado passa pela mesma regra do público (3 voos ou mais, arredondado; revisão do Codex, 28/11).
-  if (previous.revenueMonitor) next.revenueMonitor = previous.revenueMonitor;
   if (previous.fuelStats) next.fuelStats = publicFuel(previous.fuelStats);
-  if (previous.profitRanking) next.profitRanking = previous.profitRanking;
   delete next.revenueEstimates;
   if (next.flights.some(flight => "revenue" in flight || "fuel" in flight || "payload" in flight)) {
     throw new Failure("format", "A publicação incluiria receita ou combustível de voo. Nada foi publicado.");

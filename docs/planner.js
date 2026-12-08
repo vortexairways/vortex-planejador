@@ -91,10 +91,7 @@ function isNewRoute(route) {
   return Boolean(day) && end - Date.parse(day + "T00:00:00Z") <= newRouteDays * 864e5;
 }
 let pilotsCapturedAt = null;
-let revenueMonitor = { readCount: 0, groups: [] };
 let fuelStats = { routes: [], models: [] };
-// Só a posição das rotas mais rentáveis (por hora e por voo), sem P$ (publicacao.mjs, profitRanking).
-let profitRanking = { readCount: 0, routes: [] };
 let standsData = null;
 // Reservas de avião publicadas pelos admins (reservas.json); vencidas somem sozinhas.
 let reservations = [], reservationsKey = "";
@@ -387,18 +384,19 @@ function drawMap(listed) {
     for (const { route, both } of pairs.values()) {
       const points = arc(route.origin, route.destination);
       const focused = samePair(state.focus, route);
-      drawArc(points, { color: focused ? efb.focus : efb.network, weight: focused ? 3 : 1.6, opacity: focused ? 1 : .6 },
+      const color = mapRouteColor(route.origin, route.destination);
+      drawArc(points, { color, weight: focused ? 3.5 : 1.6, opacity: focused ? 1 : .72 },
         focused ? { color: efb.ok, weight: 8, opacity: .3 } : null);
-      if (!both) markAlong(points, .6, "➤", "efb-arrow", focused ? efb.focus : efb.network, true);
+      if (!both) markAlong(points, .6, "➤", "efb-arrow", color, true);
     }
   } else {
     for (const { route, miles } of listed) {
       if (!valid(route)) continue;
       const points = arc(route.origin, route.destination);
       const focused = state.focus === route;
-      const color = focused ? efb.focus : routeColor(route, plane);
+      const color = mapRouteColor(route.origin, route.destination);
       drawArc(points, { color, weight: focused ? 3.6 : 2.6, opacity: 1 },
-        { color: focused ? routeColor(route, plane) : efb.casing, weight: focused ? 9 : 6, opacity: focused ? .35 : .75 });
+        { color: routeColor(route, plane), weight: focused ? 9 : 5, opacity: focused ? .65 : .45 });
       markAlong(points, .62, "➤", "efb-arrow", color, true);
       if (focused) markAlong(points, .45, nm(miles), "efb-distance", null, false);
     }
@@ -638,8 +636,8 @@ function paintFleetLegend() {
     ...(VortexStands.crowded(standsData).some(item => item.full === item.stands) ? [item("park-dot stand-full", T("Todas as vagas lotadas: precisa de voo saindo", "All stands full: needs flights out"))] : []),
     ...(mission.panel ? [
       item("ln", T("Nacional", "Domestic"), "--c:" + missionColors[missionTheme].nacional),
-      item("ln", T("Continental", "Continental"), "--c:" + missionColors[missionTheme].continental),
-      item("ln", T("Intercontinental", "Intercontinental"), "--c:" + missionColors[missionTheme].intercontinental),
+      item("ln", T("Regional (entre países do mesmo continente)", "Regional (between countries on the same continent)"), "--c:" + missionColors[missionTheme].continental),
+      item("ln", T("Internacional (intercontinental)", "International (intercontinental)"), "--c:" + missionColors[missionTheme].intercontinental),
     ] : []),
     item("ln", T("Linha mais grossa: mais voos", "Thicker line: more flights"), "--c:#5b8db8;height:.32rem"),
     item("ln dashed", T("Rota sem voo", "Route with no flights") + (flightsSince ? T(" desde ", " since ") + dayText(flightsSince) : ""), "--c:#5b8db8"),
@@ -890,11 +888,51 @@ function paintMissionInspector() {
     list.append(item);
   }
   mission.panel.append(list);
+  paintMissionLeaders();
+}
+
+function paintMissionLeaders() {
+  if (!mission.panel || mission.airport || (mission.screen === "route" && mission.route)) return;
+  let box = mission.panel.querySelector(".mission-leaders");
+  if (!box) {
+    box = element("div", "mission-leaders");
+    mission.panel.append(box);
+  }
+  const leaders = (monthlyShown?.ranking ?? []).slice(0, 3);
+  const standings = element("ol", "mission-links");
+  for (const pilot of leaders) {
+    const row = element("li");
+    const choose = button("@" + pilot.name, "pilot-link", () => openLogbook(pilot.name));
+    row.append(choose, element("span", "mission-muted", pointsText(pilot.minutes)));
+    standings.append(row);
+  }
+  const active = new Map(routes.map(route => [missionRouteKey(route), route]));
+  const ranking = protectedRouteRanking();
+  const best = (ranking?.routes ?? []).filter(item => item.count >= 3 && Number.isInteger(item.byHour) && active.has(missionRouteKey(item)))
+    .sort((a, b) => a.byHour - b.byHour).slice(0, 3);
+  const profitable = element("ol", "mission-links");
+  for (const item of best) {
+    const route = active.get(missionRouteKey(item));
+    const row = element("li");
+    const choose = button(route.origin + " → " + route.destination, "pilot-link", () => {
+      missionReset();
+      missionInspect(route);
+    });
+    row.append(choose, element("span", "mission-muted", adminRouteMoney()?.text(route) ??
+      plural(item.count, T("voo pago", "paid flight"), T("voos pagos", "paid flights"))));
+    profitable.append(row);
+  }
+  box.replaceChildren(
+    element("h3", "", T("Ranking mensal de pilotos", "Monthly pilot ranking")),
+    leaders.length ? standings : element("p", "mission-muted", T("Sem voos pontuados neste mês.", "No scored flights this month.")),
+    ...(ranking ? [element("h3", "", T("Melhores rotas por renda/hora", "Best routes by income/hour")),
+      best.length ? profitable : element("p", "mission-muted", T("Aguardando pelo menos 3 voos pagos por rota.", "Waiting for at least 3 paid flights per route."))] : []));
 }
 const missionColors = {
-  dark: { nacional: "#60dcc1", continental: "#72c3f2", intercontinental: "#8b9dfb", indefinida: "#9db4ce" },
-  light: { nacional: "#217f72", continental: "#186995", intercontinental: "#526ed1", indefinida: "#607997" },
+  dark: { nacional: "#60dcc1", continental: "#ffc46e", intercontinental: "#b6a2ff", indefinida: "#9db4ce" },
+  light: { nacional: "#087a64", continental: "#a15308", intercontinental: "#6742b5", indefinida: "#607997" },
 };
+const mapRouteColor = (origin, destination) => missionColors[missionTheme][scopeOf([origin, destination]).kind];
 mission.search?.addEventListener("submit", selectMissionAirport);
 mission.kind?.addEventListener("change", () => { mission.scope = mission.kind.value; missionDraw(); });
 mission.aircraft?.addEventListener("change", () => { mission.model = mission.aircraft.value; missionDraw(); });
@@ -904,7 +942,9 @@ const themeKey = "vortex-tema";
 let missionTheme = "dark";
 try { if (localStorage.getItem(themeKey) === "light") missionTheme = "light"; } catch { /* sem armazenamento */ }
 function paintMissionTheme() {
-  document.documentElement.dataset.vortexTheme = missionTheme;
+  const root = document.documentElement;
+  root.dataset.vortexTheme = missionTheme;
+  for (const [kind, color] of Object.entries(missionColors[missionTheme])) root.style.setProperty("--route-" + kind, color);
   const dark = missionTheme === "dark";
   themeButton?.setAttribute("aria-checked", String(dark));
   if (mission.input) mission.input.placeholder = T("Aeroporto ou cidade", "Airport or city");
@@ -914,6 +954,7 @@ themeButton?.addEventListener("click", () => {
   try { localStorage.setItem(themeKey, missionTheme); } catch { /* sem armazenamento */ }
   paintMissionTheme();
   drawFleetMap();
+  drawMap(listedRoutes());
   paintFleetLegend();
 });
 paintMissionTheme();
@@ -943,14 +984,14 @@ function drawFleetMap() {
     const choice = outward?.origin === mission.airport ? outward : inward?.origin === mission.airport ? inward : outward || inward;
     const active = mission.route === missionRouteKey(choice) || (inward && mission.route === missionRouteKey(inward)) ||
       (outward && mission.route === missionRouteKey(outward));
-    const context = scopeOf([pair.origin, pair.destination]);
     const label = outward && inward ? pair.origin + " ⇄ " + pair.destination : choice.origin + " → " + choice.destination;
     const info = label + " · " + nm(distance(pair.origin, pair.destination)) + " · " +
       (count ? plural(count, T("voo", "flight"), T("voos", "flights")) : T("sem voo", "no flights"));
     for (const offset of offsets) {
-      const line = L.polyline(shifted(points, offset), { color: active ? (missionTheme === "dark" ? "#ff8a87" : "#b93248") : missionColors[missionTheme][context.kind],
-        ...style, opacity: active ? 1 : style.opacity, weight: active ? 3.5 : style.weight, lineCap: "round" });
+      const line = L.polyline(shifted(points, offset), { color: active ? (missionTheme === "dark" ? "#ff8a87" : "#b93248") : mapRouteColor(pair.origin, pair.destination),
+        ...style, opacity: active ? 1 : style.opacity, weight: active ? Math.max(4.6, style.weight + 1.2) : style.weight, lineCap: "round" });
       line.bindTooltip(info, { className: "efb-tip", sticky: true }).addTo(fleetLayers.routes);
+      if (active) line.bringToFront();
       if (mission.panel) line.on("click", () => missionInspect(choice));
     }
   }
@@ -964,7 +1005,8 @@ function drawFleetMap() {
       icon.dataset.count = String(group.planes.length);
       icon.append(element("i"), element("b", "", group.code), element("em", "", String(group.planes.length)));
       L.marker([group.lat, group.lon + offset], {
-        icon: L.divIcon({ className: "fleet-park-icon", html: icon, iconSize: [0, 0] }), keyboard: false, zIndexOffset: 500,
+        icon: L.divIcon({ className: "fleet-park-icon", html: icon, iconSize: [0, 0] }),
+        keyboard: offset === 0, title: group.code + " · " + placeName(group.code), zIndexOffset: 500,
       }).bindPopup(() => parkPopup(group), { className: "efb-pop", maxWidth: 280 }).addTo(fleetLayers.parked);
     }
   }
@@ -975,7 +1017,8 @@ function drawFleetMap() {
       const icon = element("div", "fleet-park stand-full stand-only");
       icon.append(element("i"), element("b", "", item.code));
       L.marker([airports[item.code].lat, airports[item.code].lon + offset], {
-        icon: L.divIcon({ className: "fleet-park-icon", html: icon, iconSize: [0, 0] }), keyboard: false, zIndexOffset: 400,
+        icon: L.divIcon({ className: "fleet-park-icon", html: icon, iconSize: [0, 0] }),
+        keyboard: offset === 0, title: item.code + " · " + placeName(item.code), zIndexOffset: 400,
       }).bindPopup(() => crowdedPopup(item), { className: "efb-pop", maxWidth: 280 }).addTo(fleetLayers.parked);
     }
   }
@@ -2005,6 +2048,7 @@ function scopeOf(codes) {
   const countries = new Set(places.map(place => place.country));
   const continents = new Set(places.map(place => place.continent));
   if (countries.size === 1) return { kind: "nacional", label: T("Nacional · ", "Domestic · ") + countryName([...countries][0]) };
+  if (places.some(place => !place.continent)) return { kind: "indefinida", label: T("Sem classificação", "Unclassified") };
   if (continents.size === 1) return { kind: "continental", label: continentNames[lang][[...continents][0]] || "Continental" };
   return { kind: "intercontinental", label: "Intercontinental" };
 }
@@ -2812,6 +2856,10 @@ function renderLoadResults() {
     rank(b.perHour ?? b.grossPerHour) - rank(a.perHour ?? a.grossPerHour) || rank(b.net ?? b.gross) - rank(a.net ?? a.gross));
   // Os dois grupos não se comparam entre si: um aviso separa os cenários sem líquido por hora (revisão do Codex, 28/11).
   const withNet = sorted.some(([, scenario]) => scenario.perHour !== null);
+  const bestGross = sorted.reduce((best, [, scenario]) => Math.max(best, scenario.gross), 0);
+  const bestHourly = [true, false].map(net => sorted.filter(([, scenario]) => (scenario.perHour !== null) === net)
+    .reduce((best, [, scenario]) => Math.max(best, (net ? scenario.perHour : scenario.grossPerHour) ?? 0), 0));
+  const relative = (value, maximum) => value !== null && maximum > 0 ? number.format(Math.round(value / maximum * 100)) + "%" : "—";
   let grossShown = false;
   for (const [key, scenario] of sorted) {
     if (withNet && scenario.perHour === null && !grossShown) {
@@ -2831,11 +2879,13 @@ function renderLoadResults() {
     card.append(head);
     appendAirportWarning(card, route, plane.model);
     const stats = element("div", "load-metrics");
-    for (const [value, label] of [[gross, T("Bruto estimado", "Estimated gross")],
-      [net, T("Líquido por voo", "Net per flight")],
-      [perHour, net === null ? T("Bruto por hora", "Gross per hour") : T("Líquido por hora", "Net per hour")]]) {
+    const hasNetHour = scenario.perHour !== null;
+    for (const [value, label] of [[relative(gross, bestGross), T("Do melhor bruto entre os cenários", "Of best gross across scenarios")],
+      [relative(net, gross), T("Margem líquida do voo", "Net flight margin")],
+      [relative(perHour, bestHourly[hasNetHour ? 0 : 1]), hasNetHour ? T("Do melhor líquido por hora", "Of best net per hour") :
+        T("Do melhor bruto por hora do grupo", "Of best gross per hour in this group")]]) {
       const metric = element("div");
-      metric.append(element("strong", "", value === null ? "—" : loadMoney(value)), element("span", "meta", label));
+      metric.append(element("strong", "", value), element("span", "meta", label));
       stats.append(metric);
     }
     card.append(stats);
@@ -3118,9 +3168,7 @@ async function start() {
   routesSeen = data.routesSeen && typeof data.routesSeen === "object" ? data.routesSeen : {};
   capturedAt = data.capturedAt || null;
   pilotsCapturedAt = data.pilotsCapturedAt || null;
-  revenueMonitor = data.revenueMonitor || { readCount: 0, groups: [] };
   fuelStats = data.fuelStats || { routes: [], models: [] };
-  profitRanking = data.profitRanking || { readCount: 0, routes: [] };
   // Ao vivo mais rápido (30/11): o cadastro mundial de aeroportos (650 KB, só para admins ou link compartilhado) e os
   // demais arquivos descem juntos, não um depois do outro; o ao vivo dos admins liga assim que tudo chega.
   const world = full || missingAirports() || new URLSearchParams(location.search).has("legs")
@@ -3602,6 +3650,14 @@ let revenueOpen = false;
 function renderRevenue() {
   const list = document.querySelector("#revenue");
   if (!list) return;
+  const revenueMonitor = full?.revenueIndicators?.() ?? null;
+  document.querySelector("#revenue-card").hidden = !revenueMonitor;
+  document.querySelector("#nav-revenue").hidden = !revenueMonitor;
+  if (!revenueMonitor) {
+    list.replaceChildren();
+    document.querySelector("#revenue-alert").hidden = true;
+    return;
+  }
   const groups = revenueMonitor.groups || [];
   const compared = groups.filter(group => group.state !== "unico" && Number.isFinite(group.change));
   const count = key => compared.filter(group => group.state === key).length;
@@ -3643,7 +3699,11 @@ const board = { sort: "hora", open: {} };
 const boardShown = 6;
 const worldMapCard = () => document.querySelector("#map")?.closest(".map-card") ?? document.querySelector(".map-card");
 function adminRouteMoney() {
-  try { return window.vortexRouteBoard && typeof window.vortexRouteBoard.text === "function" ? window.vortexRouteBoard : null; } catch { return null; }
+  try { return full && window.vortexRouteBoard && typeof window.vortexRouteBoard.text === "function" ? window.vortexRouteBoard : null; } catch { return null; }
+}
+const hasProtectedFinance = () => Boolean(typeof full?.revenueIndicators === "function" ? full.revenueIndicators() : adminRouteMoney()?.ranking?.());
+function protectedRouteRanking() {
+  try { return hasProtectedFinance() ? adminRouteMoney()?.ranking?.() ?? null : null; } catch { return null; }
 }
 function showRouteOnMap(route) {
   // Na versão dos admins em modo foco o mapa mundial fica escondido: a extensão leva a rota ao preenchimento.
@@ -3732,7 +3792,7 @@ function boardColumn(key, className, title, count, rows, empty, extra = null) {
 function renderRouteBoard() {
   const grid = document.querySelector("#board");
   if (!grid || !routes.length) return;
-  const money = adminRouteMoney();
+  const money = hasProtectedFinance() ? adminRouteMoney() : null;
   const flown = flightsByPair();
   const seen = new Set();
   const registered = routes.filter(route => {
@@ -3758,9 +3818,7 @@ function renderRouteBoard() {
     money: money?.estimate?.(route) ?? null }));
 
   // Mais rentáveis: a ordem da extensão dos admins (mesmo histórico, mais nova) ou a publicada.
-  let ranking = null;
-  try { ranking = money?.ranking?.() ?? null; } catch { ranking = null; }
-  if (!ranking?.routes?.length) ranking = profitRanking;
+  const ranking = protectedRouteRanking();
   const place = board.sort === "voo" ? "byFlight" : "byHour";
   // Pente fino de 29/11: com 1 ou 2 voos pagos a ordem é fraca; essas rotas vão para o fim, sem posição e apagadas.
   const solid = entry => (entry.item.count || 0) >= 3;
@@ -3801,19 +3859,19 @@ function renderRouteBoard() {
   const added = registered.filter(isNewRoute).length;
   const addedText = added ? T(" " + added + (added === 1 ? " nova" : " novas") + " nos últimos " + newRouteDays + " dias (etiqueta Nova).",
     " " + added + " new in the last " + newRouteDays + " days (New tag).") : "";
+  const boardNote = money?.summaryNote?.() ?? (ranking ? T(" 100% por voo equivale à mediana da rota de referência. O índice por hora usa a mesma base.", " 100% per flight equals the reference route's median. The hourly index uses the same base.") : "");
   document.querySelector("#board-summary").textContent = T(
     registered.length + " rotas cadastradas: " + (registered.length - fresh.length) + " já voadas e " + fresh.length + " ainda sem nenhum voo" + since +
-    "." + addedText + " " + (clickHint ?? "Clique numa rota para vê-la no mapa.") + (money ? " Valores em P$ só nesta versão dos admins; são o total pago pelo voo, e a Vortex fica com 50%." : ""),
+    "." + addedText + " " + (clickHint ?? "Clique numa rota para vê-la no mapa.") + boardNote,
     registered.length + " registered routes: " + (registered.length - fresh.length) + " already flown and " + fresh.length + " with no flight yet" + since +
-    "." + addedText + " " + (clickHint ?? "Click a route to see it on the map.") + (money ? " P$ values only in this admin version; they are the total paid for the flight, and Vortex keeps 50%." : ""));
+    "." + addedText + " " + (clickHint ?? "Click a route to see it on the map.") + boardNote);
   renderDailyRoute(new Set(ranked.filter(solid).slice(0, 10).map(entry => pairKey(entry.route))));
   renderStarterRoutes();
   grid.replaceChildren(
     boardColumn("fresh", "fresh", T("Ainda sem voo", "Not flown yet"), fresh.length, freshRows,
       T("Todas as rotas cadastradas já tiveram voo.", "Every registered route has been flown.")),
-    boardColumn("profit", "profit", T("Mais rentáveis", "Most profitable"), ranked.length, profitRows,
-      T("A ordem aparece depois da próxima sincronização de um admin com a chave da Vortex.",
-        "The order shows up after the next sync by an admin with the Vortex key."), profitHead),
+    ...(ranking ? [boardColumn("profit", "profit", T("Mais rentáveis", "Most profitable"), ranked.length, profitRows,
+      T("Aguardando voos pagos no histórico.", "Waiting for paid flights in the history."), profitHead)] : []),
     boardColumn("flown", "flown", T("Mais voadas", "Most flown"), busy.length, flownRows,
       T("Nenhum voo registrado" + since + ".", "No flight recorded" + since + ".")));
 }
@@ -3857,9 +3915,7 @@ function applyData(data) {
   routesSeen = data.routesSeen && typeof data.routesSeen === "object" ? data.routesSeen : {};
   VortexNetwork.setFlown(flightLog);
   capturedAt = data.capturedAt; pilotsCapturedAt = data.pilotsCapturedAt || null;
-  revenueMonitor = data.revenueMonitor || { readCount: 0, groups: [] };
   fuelStats = data.fuelStats || { routes: [], models: [] };
-  profitRanking = data.profitRanking || { readCount: 0, routes: [] };
   const currentRoute = old => routes.find(route => VortexOperation.pair(route) === VortexOperation.pair(old));
   const plan = [];
   for (const route of state.plan) {
@@ -3982,6 +4038,7 @@ function renderOperation() {
 
 function renderMonthlyRanking(today = VortexActivity.today()) {
   monthlyShown = VortexCommunity.monthlyRanking(flightLog, today);
+  paintMissionLeaders();
   const ranking = monthlyShown?.ranking ?? [];
   document.querySelector("#monthly-image").hidden = !ranking.length;
   document.querySelector("#monthly-period").textContent = monthlyShown
@@ -4087,7 +4144,28 @@ document.querySelector("#share-copy").addEventListener("click", async () => {
 const siteUrl = "https://vortexairways.github.io/vortex-planejador/";
 const discordUrl = "https://discord.com/channels/1567263892584005743/1567263893485658144";
 let eventConfig = null, groupEvent = null, badgeMap = new Map(), recapMonth = null;
-let achievementRows = new Map(), achievementPilot = "";
+let achievementRows = new Map(), achievementPilot = "", signedPilot = null;
+const logbookKey = "vortex-piloto-livro";
+let logbookChoice = null;
+try { logbookChoice = localStorage.getItem(logbookKey); } catch { /* usa a sessão da página */ }
+
+function updateLogbookPilot(nickname) {
+  signedPilot = typeof nickname === "string" ? nickname.replace(/^@/, "").trim() : null;
+  renderAchievements();
+}
+
+function openLogbook(name) {
+  if (name) {
+    logbookChoice = name;
+    try { localStorage.setItem(logbookKey, name); } catch { /* usa a sessão da página */ }
+  } else {
+    logbookChoice = null;
+    try { localStorage.removeItem(logbookKey); } catch { /* usa a sessão da página */ }
+  }
+  renderAchievements();
+  if (location.hash === "#achievements-card") document.querySelector("#achievements-title")?.scrollIntoView({ block: "start" });
+  else location.hash = "achievements-card";
+}
 const pairKey = item => item.origin + "-" + item.destination;
 const uniqueRoutes = () => {
   const seen = new Set();
@@ -4122,15 +4200,27 @@ function renderAchievements() {
   const select = document.querySelector("#achievements-pilot");
   if (!select) return;
   const names = [...new Set([...pilots.map(pilot => pilot.name), ...achievementRows.keys()])].sort((a, b) => a.localeCompare(b, locale()));
-  if (!names.includes(achievementPilot)) {
-    achievementPilot = pilots.map(pilot => pilot.name).find(name => achievementRows.has(name)) ?? names[0] ?? "";
-  }
+  const matches = signedPilot ? pilots.filter(pilot => pilot.name.toLowerCase() === signedPilot.toLowerCase()) : [];
+  const myPilot = matches.length === 1 ? matches[0].name : null;
+  achievementPilot = names.includes(logbookChoice) ? logbookChoice : myPilot ?? names.find(name => achievementRows.has(name)) ?? names[0] ?? "";
   const selection = [T("Escolha um piloto", "Choose a pilot"), ...names].join("\n");
   if (select.dataset.selection !== selection) {
     select.replaceChildren(new Option(T("Escolha um piloto", "Choose a pilot"), ""), ...names.map(name => new Option("@" + name, name)));
     select.dataset.selection = selection;
   }
   select.value = achievementPilot;
+  const me = document.querySelector("#logbook-me");
+  me.hidden = !myPilot;
+  me.textContent = T("Meu Livro · @", "My Logbook · @") + (myPilot ?? "");
+  const profile = document.querySelector("#logbook-profile");
+  const current = achievementPilot ? hoursRankingRows(VortexActivity.today()).find(row => row.name === achievementPilot) : null;
+  profile.hidden = !current;
+  if (current) {
+    const rank = VortexCommunity.rankOf(current.minutes);
+    profile.replaceChildren(rankTag(current.minutes), " · ", pointsText(current.minutes), " · ", hoursText(current.minutes), " · ",
+      plural(current.flights, T("voo pontuado", "scored flight"), T("voos pontuados", "scored flights")));
+    if (rank?.next) profile.append(" · " + T("Faltam ", "Next rank in ") + hoursText(Math.ceil(rank.toNext)));
+  }
   const progressBox = document.querySelector("#achievements-progress"), list = document.querySelector("#achievements-list");
   const rows = achievementPilot ? achievementRows.get(achievementPilot) ?? VortexCommunity.achievements.map(entry => ({ ...entry, value: 0 })) : [];
   const earned = rows.filter(row => row.date).length;
@@ -4138,7 +4228,14 @@ function renderAchievements() {
   if (rows.length) progressBox.replaceChildren(element("strong", "", summary), achievementMeter(earned, rows.length, summary),
     element("p", "meta", T("Voos registrados desde ", "Flights recorded since ") + rankingStartText() + "."));
   else progressBox.replaceChildren(element("p", "meta", T("Escolha um piloto para consultar o progresso.", "Choose a pilot to view progress.")));
-  list.replaceChildren(...rows.map(row => {
+  const legacy = VortexCommunity.sortedBadges(badgeMap.get(achievementPilot)).map(({ id, detail }) => {
+    const item = element("li", "achievement-earned");
+    const texts = element("div");
+    texts.append(element("strong", "", badgeInfo(id)[1]), element("span", "meta", badgeDetail(id, detail)));
+    item.append(badgeIcon(id), texts);
+    return item;
+  });
+  list.replaceChildren(...legacy, ...rows.map(row => {
     const name = T(row.pt, row.en), progress = achievementLabel(row);
     const item = element("li", row.date ? "achievement-earned" : "achievement-locked");
     const icon = element("span", "achievement-icon", row.icon);
@@ -4149,6 +4246,7 @@ function renderAchievements() {
     item.append(icon, details);
     return item;
   }));
+  full?.paintLogbook?.(achievementPilot);
   const feed = [...achievementRows].flatMap(([pilot, items]) => items.filter(row => row.date).map(row => ({ pilot, row })))
     .sort((a, b) => b.row.date.localeCompare(a.row.date) || a.pilot.localeCompare(b.pilot, locale()) || a.row.id.localeCompare(b.row.id));
   document.querySelector("#achievements-feed").replaceChildren(...(feed.length ? feed.slice(0, 12).map(({ pilot, row }) => {
@@ -4161,9 +4259,9 @@ function renderAchievements() {
 }
 
 document.querySelector("#achievements-pilot")?.addEventListener("change", event => {
-  achievementPilot = event.target.value;
-  renderAchievements();
+  openLogbook(event.target.value);
 });
+document.querySelector("#logbook-me")?.addEventListener("click", () => openLogbook(null));
 
 // SimBrief já preenchido (ideia 26): origem, destino, tipo e matrícula do avião, número do voo. Login e plano com o piloto.
 function simbriefAnchor(route, plane) {
@@ -4350,7 +4448,7 @@ function drawPilotMap(flights) {
     const line = arc(from, to);
     points.push(...line);
     for (const offset of offsets) {
-      L.polyline(shifted(line, offset), { color: efb.ok, weight: count < 3 ? 1.8 : count < 10 ? 2.8 : 3.8, opacity: .85,
+      L.polyline(shifted(line, offset), { color: mapRouteColor(from, to), weight: count < 3 ? 1.8 : count < 10 ? 2.8 : 3.8, opacity: .85,
         interactive: false, lineCap: "round" }).addTo(pilotLayer);
     }
   }

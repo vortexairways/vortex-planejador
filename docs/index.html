@@ -27,7 +27,7 @@
   <script>
     try { if (localStorage.getItem("vortex-tema") === "light") document.documentElement.dataset.vortexTheme = "light"; } catch {}
   </script>
-  <link rel="stylesheet" href="./mission-console.css?v=6">
+  <link rel="stylesheet" href="./mission-console.css?v=7">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./aeroportos-rede.js?v=1"></script>
   <script defer src="./aeronaves.js?v=3"></script>
@@ -43,7 +43,7 @@
   <script defer src="./frota-mapa.js?v=10"></script>
   <script defer src="./reservas.js?v=3"></script>
   <script defer src="./escala.js?v=3"></script>
-  <script defer src="./planner.js?v=65"></script>
+  <script defer src="./planner.js?v=67"></script>
 </head>
 <body>
   <header class="top">
@@ -79,8 +79,8 @@
         <select id="mission-scope">
           <option value="" data-en="All routes">Todas as rotas</option>
           <option value="nacional" data-en="Domestic">Nacionais</option>
-          <option value="continental" data-en="Continental">Continentais</option>
-          <option value="intercontinental" data-en="Intercontinental">Intercontinentais</option>
+          <option value="continental" data-en="Regional">Regionais</option>
+          <option value="intercontinental" data-en="International">Internacionais</option>
         </select>
       </label>
       <label><span data-en="Aircraft model">Modelo</span><select id="mission-model"></select></label>
@@ -88,8 +88,10 @@
       <span class="mission-count" id="mission-count" role="status"></span>
     </div>
     <nav class="mapa-atalhos" aria-label="Links da Vortex" data-en-label="Vortex links">
+      <a id="mapa-carga" class="mapa-atalho" href="#load-card" title="Preparar carga" data-en-title="Plan your load" aria-label="Preparar carga" data-en-label="Plan your load"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4m-9 4v10"/></svg></a>
       <a class="mapa-atalho discord" href="https://discord.com/channels/1567263892584005743/1567263893485658144" target="_blank" rel="noopener noreferrer" title="Discord da Vortex" data-en-title="Vortex Discord" aria-label="Discord da Vortex" data-en-label="Vortex Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0L8.8 4a16.5 16.5 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.7 16.7A16.7 16.7 0 0 0 6.8 19.3l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 10.8 0l.4.3a10.8 10.8 0 0 1-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5.1-2.6c.4-4.3-.7-8-3-11.4ZM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg></a>
       <a class="mapa-atalho pilops" href="https://pilops.com/pt-BR/app/companies/cmpi0v4et3bukpl0d9hgcj5o1" target="_blank" rel="noopener noreferrer" title="Vortex no PilOps" data-en-title="Vortex on PilOps" aria-label="Vortex no PilOps" data-en-label="Vortex on PilOps"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 15.5v-2L13.5 8.5V3a1.5 1.5 0 0 0-3 0v5.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-5l8 2.5Z"/></svg></a>
+      <a class="mapa-atalho livro" href="#achievements-card" title="Livro do Piloto" data-en-title="Pilot Logbook" aria-label="Livro do Piloto" data-en-label="Pilot Logbook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1v14"/></svg></a>
       <a class="mapa-atalho descer" href="#page-heading" title="Ver o planejador" data-en-title="See the planner" aria-label="Ver o planejador" data-en-label="See the planner"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 4h2v12.2l4.6-4.6 1.4 1.4-7 7-7-7 1.4-1.4 4.6 4.6V4Z"/></svg></a>
     </nav>
     <div class="mission-viewport">
@@ -137,12 +139,12 @@
       <a href="#load-card" data-en="Loads">Cargas</a>
       <a href="#alerts-card" data-en="Movements">Movimentações</a>
       <a href="#realloc-card" data-en="Relocation">Realocação</a>
-      <a href="#revenue-card" data-en="Revenue">Receita</a>
+      <a href="#revenue-card" id="nav-revenue" data-en="Revenue" hidden>Receita</a>
       <a href="#ideas-card" data-en="Suggestions">Sugestões</a>
       <a href="#route-simulator" data-en="Simulate">Simular rota</a>
       <a href="#coverage-card" data-en="Coverage">Cobertura</a>
       <a href="#recap-card" data-en="Recap">Retrospectiva</a>
-      <a href="#achievements-card" data-en="Achievements">Conquistas</a>
+      <a href="#achievements-card" data-en="Pilot Logbook">Livro do Piloto</a>
       <a href="#ranking-card" data-en="Pilots">Pilotos</a>
     </nav>
     <section id="scale-card" class="card wide scale-card" aria-labelledby="scale-title">
@@ -252,10 +254,12 @@
           <span><i class="sym hub"></i> Hub</span>
           <span><i class="sym"></i> <span data-en="Airport">Aeroporto</span></span>
           <span><i class="sym alert"></i> <span data-en="Aircraft outside the network">Aeronave fora da rede</span></span>
-          <span><i class="ln" style="--c:#5b8db8"></i> <span data-en="Vortex network">Malha da Vortex</span></span>
-          <span><i class="ln" style="--c:#22d3ee"></i> <span data-en="In range / ready">Alcança / pronta</span></span>
-          <span><i class="ln" style="--c:#fbbf24"></i> <span data-en="At the limit / reposition">No limite / reposicionar</span></span>
-          <span><i class="ln" style="--c:#fb7185"></i> <span data-en="Out of range / buy">Fora do alcance / comprar</span></span>
+          <span><i class="ln" style="--c:var(--route-nacional)"></i> <span data-en="Domestic">Nacional</span></span>
+          <span><i class="ln" style="--c:var(--route-continental)"></i> <span data-en="Regional (cross-border)">Regional (entre países)</span></span>
+          <span><i class="ln" style="--c:var(--route-intercontinental)"></i> <span data-en="International (intercontinental)">Internacional (intercontinental)</span></span>
+          <span><i class="ln" style="--c:#22d3ee"></i> <span data-en="Cyan outline: in range / ready">Contorno ciano: alcança / pronta</span></span>
+          <span><i class="ln" style="--c:#fbbf24"></i> <span data-en="Amber outline: at the limit / reposition">Contorno âmbar: no limite / reposicionar</span></span>
+          <span><i class="ln" style="--c:#fb7185"></i> <span data-en="Red outline: out of range / buy">Contorno vermelho: fora do alcance / comprar</span></span>
           <span><i class="ln planline" style="--c:#e040fb"></i> <span data-en="Flight plan">Plano de voo</span></span>
         </div>
       </section>
@@ -378,7 +382,7 @@
       </div>
       <ul id="realloc" class="list pad"></ul>
     </section>
-    <section id="revenue-card" class="card wide" aria-labelledby="revenue-title">
+    <section id="revenue-card" class="card wide" aria-labelledby="revenue-title" hidden>
       <div class="section-heading">
         <div><p class="eyebrow" data-en="PILOPS PAYMENTS">PAGAMENTOS DO PILOPS</p><h2 id="revenue-title" data-en="Revenue monitor">Monitor de receita</h2></div>
       </div>
@@ -448,11 +452,14 @@
       </div>
     </section>
     <section id="achievements-card" class="card wide" aria-labelledby="achievements-title">
-      <div class="section-heading"><h2 id="achievements-title" data-en="Vortex achievements">Conquistas da Vortex</h2></div>
+      <div class="section-heading"><h2 id="achievements-title" data-en="Pilot Logbook">Livro do Piloto</h2></div>
       <div class="pad achievements-body">
         <label class="achievements-pilot"><span data-en="Pilot">Piloto</span> <select id="achievements-pilot"></select></label>
+        <p id="logbook-profile" class="meta" hidden></p>
+        <button id="logbook-me" type="button" class="secondary small" hidden></button>
         <div id="achievements-progress"></div>
         <ul id="achievements-list" class="achievements-list"></ul>
+        <div id="logbook-finance" hidden></div>
         <h3 data-en="Recent unlocks">Desbloqueios recentes</h3>
         <ul id="achievements-feed" class="achievements-feed"></ul>
       </div>

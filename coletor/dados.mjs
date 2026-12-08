@@ -90,7 +90,7 @@ function cleanFlights(flights) {
   if (!flights.every(f => isRecord(f) && pilotName.test(f.pilot || "") && tailCode.test(f.prefix || "") && label(f.model, 120) &&
       validCode(f.origin) && validCode(f.destination) && isoDay.test(f.date || "") && count(f.minutes, 3000) &&
       amount(f.nm, 0, 20000) && [f.fuel, f.payload].every(v => v === undefined || v === null || amount(v, 0, 2_000_000)) &&
-      amount(f.revenue, -1e10, 1e10))) return null;
+      (f.revenue === null || amount(f.revenue, -1e10, 1e10)))) return null;
   return flights.map(withFuel);
 }
 
@@ -215,13 +215,17 @@ export function buildSnapshot(input, previous, now = new Date()) {
   const pilots = data.pilots === undefined || data.pilots === null ? null : cleanPilots(data.pilots);
   const newFlights = data.flights === undefined || data.flights === null ? null : cleanFlights(data.flights);
   const merged = new Map((previous?.flights || []).map(f => [flightKey(f), Number.isFinite(f.revenue) ? withFuel(f) : f]));
+  const observed = new Set([...merged.values()].map(operationalKey));
   let added = 0;
   for (const f of newFlights || []) {
+    const key = operationalKey(f);
+    if (f.revenue === null && observed.has(key)) continue;
     if (!merged.has(flightKey(f))) {
       // Sem o arquivo privado, recupera o histórico operacional público sem duplicar os voos relidos.
-      const recovered = [...merged].find(([, old]) => !Number.isFinite(old.revenue) && operationalKey(old) === operationalKey(f));
+      const recovered = [...merged].find(([, old]) => !Number.isFinite(old.revenue) && operationalKey(old) === key);
       if (recovered) merged.delete(recovered[0]); else added++;
       merged.set(flightKey(f), f);
+      observed.add(key);
     }
   }
   const flights = [...merged.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, maxStoredFlights);

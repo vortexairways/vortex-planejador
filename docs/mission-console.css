@@ -415,6 +415,14 @@ body:has(> .top + .tela-mapa) #fleet-map-card.tela-mapa { --mapa-topo: 4.6rem; }
 .tela-mapa .mapa-atalho:hover { text-decoration: none; transform: translateY(-1px); }
 .tela-mapa .mapa-atalho.discord { background: #5865f2; border-color: #7983f5; color: #fff; }
 .tela-mapa .mapa-atalho.pilops { background: #9eeaf2; border-color: #83d9ea; color: #0b2637; }
+.tela-mapa .mapa-atalho.livro { background: var(--mission-panel); color: var(--mission-accent); }
+.mission-leaders { border-top: 1px solid var(--mission-line); padding-top: .7rem; }
+.mission-leaders ol { list-style: decimal; padding-inline-start: 1.5rem; }
+.mission-leaders li { padding: .25rem 0; }
+.mission-leaders li .mission-muted { display: block; }
+.mission-leaders h3:not(:first-child) { margin-top: .8rem; }
+#logbook-profile { margin-block: .4rem; }
+#logbook-me { margin-bottom: .5rem; }
 /* Painel de aeroportos e rotas, à direita. */
 .tela-mapa .mission-inspector {
   position: absolute; z-index: 1000;

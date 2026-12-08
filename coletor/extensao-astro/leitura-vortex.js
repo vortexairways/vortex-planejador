@@ -235,7 +235,7 @@ function readCompany(section, openTab) {
       const labelled = name => { const at = own.findIndex(t => t.toUpperCase().startsWith(name)); return at < 0 ? null : clock(own[at + 1]); };
       const clocks = own.map(clock).filter(value => value !== null);
       const pilot = {
-        name: lines[i].slice(1), role: own.some(value => /^admin$/i.test(value)) ? "ADMIN" : null,
+        name: lines[i].slice(1), role: own.some(value => /^(admin|administrador|owner|dono|ceo)$/i.test(value)) ? "ADMIN" : null,
         level: Number(own.find(t => /^Nv\.\s*\d+$/.test(t))?.match(/\d+/)?.[0]) || null,
         totalMinutes: labelled("HORAS TOTAIS") ?? clocks[0] ?? null,
         companyMinutes: labelled("HORAS NA EMPRESA") ?? clocks[1] ?? null,
@@ -273,15 +273,15 @@ function readCompany(section, openTab) {
       // Bloco deste voo: até o @piloto seguinte, sem as duas linhas (modelo e prefixo) do próximo voo.
       const next = lines.findIndex((t, at) => at > i && pilotLine.test(t));
       const rest = lines.slice(i + 1, next < 0 ? i + 16 : next - 2);
-      if (rest.some(t => /^(Data:?\s*)?-{2,}$/.test(t))) continue;
       const find = pattern => rest.map(t => pattern.exec(t)).find(Boolean);
       const day = find(/^(?:Data:\s*)?([A-Za-z]{3})\w*\s+(\d{1,2}),\s+(\d{4})$/);
+      if (!day && rest.some(t => /^(Data:?\s*)?[—–-]+$/.test(t))) continue;
       const time = find(/^(\d+):(\d{2})$/);
       const nm = find(/^([\d.,]+)\s*nm$/i);
       const lbs = find(/^([\d.,]+)\s*lbs$/i);
       const money = find(/^P\$\s*(-?[\d,]+(?:\.\d+)?)$/);
       if (rest[0] !== "Rota" || !/^[A-Z0-9]{3,5}$/.test(rest[1] || "") || !/^[A-Z0-9]{3,5}$/.test(rest[2] || "") ||
-          !day || !isoDay(day[1], day[2], day[3]) || !time || !nm || !money || !/^[A-Z0-9-]{2,12}$/.test(prefix || "")) {
+          !day || !isoDay(day[1], day[2], day[3]) || !time || !nm || !/^[A-Z0-9-]{2,12}$/.test(prefix || "")) {
         // Guardado no mundo isolado da extensão para o diagnóstico de section() mostrar o bloco recusado.
         window.__vortexRecusado = ("voos: " + [model, prefix, lines[i], ...rest].join(" | ")).slice(0, 400);
         return null;
@@ -292,7 +292,7 @@ function readCompany(section, openTab) {
         // As "lbs" da lista são o COMBUSTÍVEL UTILIZADO no voo (conferido na página do voo em 27/11/2026),
         // no formato brasileiro (39.063,77); a receita vem no americano (4,616,708.05).
         fuel: lbs ? Math.round(Number(lbs[1].replace(/\./g, "").replace(",", "."))) : null,
-        revenue: Math.round(Number(money[1].replace(/,/g, "")) * 100) / 100,
+        revenue: money ? Math.round(Number(money[1].replace(/,/g, "")) * 100) / 100 : null,
       });
     }
     // Lista vazia é o histórico ainda carregando, não "nenhum voo": a Vortex sempre tem os 10 últimos (Codex, 28/11).
@@ -334,20 +334,25 @@ async function section(tabId, name) {
 }
 
 // Lê frota, hangares, hubs e rotas (obrigatórios) e pilotos e voos (opcionais) numa aba já aberta na Vortex.
-async function readVortex(tabId) {
-  const { fleet, reportedFleet } = await section(tabId, "Frota");
-  const hangars = await section(tabId, "Hangares");
-  const hubs = await section(tabId, "Hubs");
-  // Rotas vêm com o total da página (null quando ela não mostra): sem ele, a lista não está confirmada.
-  const { routes, inactive: routesInactive = [], total: routesTotal } = await section(tabId, "Rotas");
-  // Pilotos e voos são opcionais: se a aba não carregar, a frota e as rotas são publicadas assim mesmo.
+async function readVortex(tabId, { background = false } = {}) {
   const notes = [];
-  const optional = name => section(tabId, name).catch(error => { notes.push(error.message); return null; });
+  const optional = name => section(tabId, name).catch(error => {
+    notes.push(background ? name + ": leitura indisponível ou incompleta nesta conta." : error.message);
+    return null;
+  });
+  const core = background ? optional : name => section(tabId, name);
+  const { fleet, reportedFleet } = await core("Frota") ?? {};
+  const hangars = await core("Hangares") ?? {};
+  const hubs = await core("Hubs");
+  // Rotas vêm com o total da página (null quando ela não mostra): sem ele, a lista não está confirmada.
+  const { routes, inactive: routesInactive = [], total: routesTotal } = await core("Rotas") ?? {};
+  // Pilotos e voos são opcionais: se a aba não carregar, a frota e as rotas são publicadas assim mesmo.
   // O carregamento incremental depende da área visível. Em aba inativa, o Chrome pode suspender
   // a observação da sentinela. Ativa só a leitura dos pilotos, sem trazer a janela à frente.
   let previousTab;
   let pilots;
-  try {
+  if (background) pilots = await optional("Pilotos");
+  else try {
     const current = await chrome.tabs.get(tabId);
     [previousTab] = await chrome.tabs.query({ windowId: current.windowId, active: true });
     await chrome.tabs.update(tabId, { active: true });
@@ -359,9 +364,23 @@ async function readVortex(tabId) {
     }
   }
   const flights = await optional("Voos");
-  return { fleet: fleet.map(p => ({ ...p, base: hangars.bases[p.prefix] ?? null })), reportedFleet, hubs, routes,
+  let viewer = null;
+  try {
+    const [{ result }] = await chrome.scripting.executeScript({ target: { tabId }, func: readViewer });
+    if (typeof result === "string" && result) viewer = result;
+  } catch { /* sem cabeçalho do usuário */ }
+  return { ...(viewer ? { viewer } : {}), fleet: fleet?.map(p => ({ ...p, base: hangars.bases?.[p.prefix] ?? null })), reportedFleet, hubs, routes,
     routesConfirmed: Number.isInteger(routesTotal), routesInactive, basesConfirmed: hangars.complete === true,
     basesSeen: Array.isArray(hangars.seen) ? hangars.seen : [], pilots, flights, notes };
 }
 
-globalThis.VortexReader = { company, readCompany, section, readVortex };
+function readViewer() {
+  if (location.origin !== "https://pilops.com") return null;
+  const text = String(document.body?.innerText || "");
+  const cut = text.indexOf("Vortex Airways");
+  const head = (cut >= 0 ? text.slice(0, cut) : text.slice(0, 1200)).split("\n").map(line => line.trim());
+  const found = head.find(line => /^@[\w.-]{1,40}$/.test(line));
+  return found ? found.slice(1) : null;
+}
+
+globalThis.VortexReader = { company, readCompany, readViewer, section, readVortex };
