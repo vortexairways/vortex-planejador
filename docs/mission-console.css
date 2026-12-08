@@ -291,7 +291,7 @@ footer .meta, footer a { color: var(--mission-muted); }
   .fill-suggest, .fill-airport, .fill-airport-planes li, .admin-manual, .picks-vacate, .picks-list > li,
   .picks-more, .load-fill) { background-color: #17283d; color: #dceafa; border-color: #314b67; }
 :root:not([data-vortex-theme="light"]) .admin-fill :is(.fill-suggest-list li, .fill-fuel-chip, .fill-sequence-line,
-  .fill-route-watch:not(.alert), .fill-topup, .fill-bar) {
+  .fill-route-watch:not(.alert), .fill-topup, .fill-bar, .admin-sync-feedback) {
   background-color: var(--mission-panel);
   color: var(--mission-ink);
   border-color: var(--mission-line);
