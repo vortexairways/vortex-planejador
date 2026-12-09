@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-09T23:20:40.040Z",
+ "capturedAt": "2026-12-09T23:52:15.684Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -230,15 +230,15 @@
   {
    "prefix": "NLFTDW",
    "model": "Boeing 787-10 Dreamliner",
-   "airport": "LEMD",
+   "airport": "EFHK",
    "base": "SBGL",
-   "status": "EM USO",
+   "status": "Sem alerta no cartão",
    "wear": {
-    "engine": 67.4,
+    "engine": 71.2,
     "engineMax": 200,
-    "tires": 8,
+    "tires": 9,
     "tiresMax": 90,
-    "brakes": 8,
+    "brakes": 9,
     "brakesMax": 70
    }
   },
@@ -303,7 +303,7 @@
    }
   }
  ],
- "wearAt": "2026-12-09T23:20:40.040Z",
+ "wearAt": "2026-12-09T23:52:15.684Z",
  "routes": [
   {
    "origin": "LEMD",
@@ -789,6 +789,18 @@
    "nm": 5810.2,
    "paid": false,
    "landing": 62.96
+  },
+  {
+   "pilot": "Titanocs",
+   "prefix": "NLFTDW",
+   "model": "Boeing 787-10 Dreamliner",
+   "origin": "LEMD",
+   "destination": "EFHK",
+   "date": "2026-12-09",
+   "minutes": 228,
+   "nm": 1590.35,
+   "paid": false,
+   "landing": 77.94
   },
   {
    "pilot": "astronauta",
@@ -2621,7 +2633,8 @@
    "date": "2026-11-06",
    "minutes": 346,
    "nm": 2875.87,
-   "paid": true
+   "paid": true,
+   "landing": 78.74
   },
   {
    "pilot": "Titanocs",
@@ -2654,7 +2667,8 @@
    "date": "2026-11-05",
    "minutes": 329,
    "nm": 2372.45,
-   "paid": true
+   "paid": true,
+   "landing": 57.37
   },
   {
    "pilot": "astronauta",
@@ -2962,6 +2976,12 @@
   ],
   "models": [
    {
+    "model": "Boeing 787-10 Dreamliner",
+    "count": 9,
+    "perHour": 11750,
+    "perNm": 28
+   },
+   {
     "model": "Airbus A380",
     "count": 25,
     "perHour": 19950,
@@ -2972,12 +2992,6 @@
     "count": 30,
     "perHour": 12350,
     "perNm": 24.5
-   },
-   {
-    "model": "Boeing 787-10 Dreamliner",
-    "count": 8,
-    "perHour": 12150,
-    "perNm": 28
    },
    {
     "model": "Airbus A330",
