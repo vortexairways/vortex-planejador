@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-09T22:22:16.736Z",
+ "capturedAt": "2026-12-09T22:52:14.513Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -303,7 +303,7 @@
    }
   }
  ],
- "wearAt": "2026-12-09T22:22:16.736Z",
+ "wearAt": "2026-12-09T22:52:14.513Z",
  "routes": [
   {
    "origin": "LEMD",
@@ -1339,7 +1339,8 @@
    "date": "2026-11-30",
    "minutes": 279,
    "nm": 2372.45,
-   "paid": true
+   "paid": true,
+   "landing": 57.37
   },
   {
    "pilot": "Titanocs",
@@ -1455,7 +1456,8 @@
    "date": "2026-11-29",
    "minutes": 323,
    "nm": 2875.87,
-   "paid": true
+   "paid": true,
+   "landing": 78.74
   },
   {
    "pilot": "Titanocs",
@@ -1477,7 +1479,8 @@
    "date": "2026-11-29",
    "minutes": 205,
    "nm": 1590.35,
-   "paid": true
+   "paid": true,
+   "landing": 46.11
   },
   {
    "pilot": "FabianoEgidio",
@@ -1870,7 +1873,8 @@
    "date": "2026-11-22",
    "minutes": 692,
    "nm": 5810.2,
-   "paid": true
+   "paid": true,
+   "landing": 15.53
   },
   {
    "pilot": "Titanocs",
@@ -2580,7 +2584,8 @@
    "date": "2026-11-06",
    "minutes": 573,
    "nm": 4395.57,
-   "paid": true
+   "paid": true,
+   "landing": 76.14
   },
   {
    "pilot": "Titanocs",
@@ -2734,7 +2739,8 @@
    "date": "2026-11-02",
    "minutes": 655,
    "nm": 5810.2,
-   "paid": true
+   "paid": true,
+   "landing": 41.84
   },
   {
    "pilot": "astronauta",
