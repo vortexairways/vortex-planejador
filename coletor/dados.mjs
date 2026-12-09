@@ -14,6 +14,64 @@ const validCode = code => typeof code === "string" && airportCode.test(code);
 const count = (value, max) => Number.isInteger(value) && value >= 0 && value <= max;
 const amount = (value, min, max) => typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
 
+// ---- Desgaste da frota (pedido do Rafael, 09/12/2026) ----
+// Limites do próprio PilOps, conferidos no código da página em 09/12/2026: motor por categoria (linha aérea 200 h, jato
+// 160 h, turboélice 120 h, hélice 80 h), pneus 90 ciclos e freios 70 ciclos. O PilOps marca a peça como "Atenção" a
+// partir de 50% do limite e "Degradado" a partir de 80%; no limite o avião vai para AOG (em solo).
+export const wearLimits = Object.freeze({ engine: Object.freeze({ PROPELLERS: 80, TURBOPROPS: 120, JETS: 160, AIRLINERS: 200 }),
+  engineDefault: 80, tires: 90, brakes: 70 });
+const wearParts = ["engine", "tires", "brakes"];
+const wearNumber = value => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100000
+  ? Math.round(value * 10) / 10 : null;
+
+// Junta à frota lida na página o desgaste da lista de aeronaves da companhia (a mesma que a página do PilOps usa).
+export function fleetWear(fleet, list) {
+  if (!Array.isArray(fleet) || !Array.isArray(list)) return fleet;
+  const byPrefix = new Map(list.filter(item => isRecord(item) && typeof item.registration === "string").map(item => [item.registration, item]));
+  return fleet.map(plane => {
+    const item = isRecord(plane) ? byPrefix.get(plane.prefix) : null;
+    if (!item) return plane;
+    const wear = { engine: wearNumber(item.engineHours), engineMax: wearLimits.engine[item.type?.category] ?? wearLimits.engineDefault,
+      tires: wearNumber(item.tireCycles), tiresMax: wearLimits.tires, brakes: wearNumber(item.brakeCycles), brakesMax: wearLimits.brakes };
+    if (wearParts.every(part => wear[part] === null)) return plane;
+    const flags = String(plane.status || "").split(" · ").filter(part => part && part !== "Sem alerta no cartão");
+    if (item.status === "MAINTENANCE" && !flags.includes("MANUTENÇÃO")) flags.unshift("MANUTENÇÃO");
+    if (item.status === "AOG" && !flags.includes("AOG")) flags.unshift("AOG");
+    return { ...plane, status: flags.join(" · ") || "Sem alerta no cartão", wear };
+  });
+}
+
+// ---- Nota de pouso (pedido do Rafael, 09/12/2026) ----
+// A nota de pouso (0 a 100) que o PilOps dá a cada voo, a mesma que aparece ao clicar no voo do histórico da companhia
+// (/flight/info). A extensão manda as notas em "landings" (piloto, origem, destino, prefixo, distância e nota); cada uma
+// vai para o voo guardado de mesmo piloto, rota e avião com a mesma distância (a página mostra a distância com duas casas).
+const landingValue = value => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100;
+function cleanLandings(list) {
+  if (!Array.isArray(list)) return [];
+  return list.filter(item => isRecord(item) && pilotName.test(item.pilot || "") && validCode(item.origin) && validCode(item.destination) &&
+    tailCode.test(item.prefix || "") && amount(item.nm, 0, 20000) && landingValue(item.landing)).slice(0, 1000);
+}
+export function withLandings(flights, list) {
+  const landings = cleanLandings(list);
+  if (!landings.length || !Array.isArray(flights)) return flights;
+  const used = new Set();
+  return flights.map(flight => {
+    if (!isRecord(flight) || landingValue(flight.landing)) return flight;
+    const at = landings.findIndex((item, index) => !used.has(index) && item.pilot === flight.pilot && item.origin === flight.origin &&
+      item.destination === flight.destination && item.prefix === flight.prefix && Math.abs(item.nm - flight.nm) < 0.05);
+    if (at < 0) return flight;
+    used.add(at);
+    return { ...flight, landing: Math.round(landings[at].landing * 100) / 100 };
+  });
+}
+
+function cleanWear(wear) {
+  if (!isRecord(wear)) return null;
+  if (!wearParts.every(part => (wear[part] === null || amount(wear[part], 0, 100000)) && amount(wear[part + "Max"], 1, 100000))) return null;
+  if (wearParts.every(part => wear[part] === null)) return null;
+  return Object.fromEntries(wearParts.flatMap(part => [[part, wear[part]], [part + "Max", wear[part + "Max"]]]));
+}
+
 // O PilOps mostra só os 10 últimos voos; guardamos tudo o que já foi lido, sem repetir.
 const flightKey = f => [f.date, f.pilot, f.prefix, f.origin, f.destination, f.minutes, f.revenue].join("|");
 const operationalKey = f => [f.date, f.pilot, f.prefix, f.origin, f.destination, f.minutes, f.nm].join("|");
@@ -90,15 +148,16 @@ function cleanFlights(flights) {
   if (!flights.every(f => isRecord(f) && pilotName.test(f.pilot || "") && tailCode.test(f.prefix || "") && label(f.model, 120) &&
       validCode(f.origin) && validCode(f.destination) && isoDay.test(f.date || "") && count(f.minutes, 3000) &&
       amount(f.nm, 0, 20000) && [f.fuel, f.payload].every(v => v === undefined || v === null || amount(v, 0, 2_000_000)) &&
+      (f.landing === undefined || f.landing === null || landingValue(f.landing)) &&
       (f.revenue === null || amount(f.revenue, -1e10, 1e10)))) return null;
   return flights.map(withFuel);
 }
 
 // As "lbs" do histórico do PilOps são o combustível utilizado. Até a versão 1.5.0 a extensão chamava esse
 // número de "payload"; voos antigos são convertidos aqui.
-export function withFuel({ pilot, prefix, model, origin, destination, date, minutes, nm, fuel, payload, revenue }) {
+export function withFuel({ pilot, prefix, model, origin, destination, date, minutes, nm, fuel, payload, revenue, landing }) {
   const used = fuel ?? payload ?? null;
-  return { pilot, prefix, model, origin, destination, date, minutes, nm, fuel: used, revenue };
+  return { pilot, prefix, model, origin, destination, date, minutes, nm, fuel: used, revenue, ...(landingValue(landing) ? { landing } : {}) };
 }
 
 // Voos que a extensão do dono publicou no dados.json entre duas coletas do Rafael. Entram no histórico privado
@@ -106,13 +165,17 @@ export function withFuel({ pilot, prefix, model, origin, destination, date, minu
 // buildSnapshot troca essa versão pela completa (mesma chave operacional).
 export function withPublished(previous, published) {
   if (!isRecord(published) || !Array.isArray(published.flights)) return previous;
-  const base = isRecord(previous) ? previous : published;
+  const plain = isRecord(previous) ? previous : published;
+  // Nota de pouso publicada vale também para o mesmo voo do histórico privado que ainda não a tem.
+  const landingOf = new Map(published.flights.filter(f => isRecord(f) && landingValue(f.landing)).map(f => [operationalKey(f), f.landing]));
+  const base = landingOf.size && Array.isArray(plain.flights) ? { ...plain, flights: plain.flights.map(f =>
+    isRecord(f) && !landingValue(f.landing) && landingOf.has(operationalKey(f)) ? { ...f, landing: landingOf.get(operationalKey(f)) } : f) } : plain;
   const known = new Set((base.flights || []).map(operationalKey));
   const extra = published.flights.filter(f => isRecord(f) && pilotName.test(f.pilot || "") && tailCode.test(f.prefix || "") &&
     label(f.model, 120) && validCode(f.origin) && validCode(f.destination) && isoDay.test(f.date || "") &&
     count(f.minutes, 3000) && amount(f.nm, 0, 20000) && !known.has(operationalKey(f)))
-    .map(({ pilot, prefix, model, origin, destination, date, minutes, nm, paid }) =>
-      ({ pilot, prefix, model, origin, destination, date, minutes, nm, paid: paid === true }));
+    .map(({ pilot, prefix, model, origin, destination, date, minutes, nm, paid, landing }) =>
+      ({ pilot, prefix, model, origin, destination, date, minutes, nm, paid: paid === true, ...(landingValue(landing) ? { landing } : {}) }));
   const routesSeen = base.routesSeen || published.routesSeen || null;
   if (!extra.length) return routesSeen ? { ...base, routesSeen } : base;
   return { ...base, flights: [...(base.flights || []), ...extra], flightsSince: base.flightsSince || published.flightsSince || null,
@@ -203,13 +266,20 @@ export function buildSnapshot(input, previous, now = new Date()) {
     .map(p => [p.prefix, p.base]));
   const seenHangars = new Set(Array.isArray(data.basesSeen) ? data.basesSeen.filter(validCode) : []);
   let basesKept = 0;
-  const fleetOut = fleet.map(({ prefix, model, airport, base, status }) => {
+  // Desgaste: leitura com horas e ciclos vale para a frota toda; sem nenhum (extensão antiga ou PilOps fora do ar), fica
+  // o publicado de cada avião.
+  const wearRead = fleet.some(p => cleanWear(p.wear));
+  const oldWear = new Map((Array.isArray(previous?.fleet) ? previous.fleet : []).filter(p => isRecord(p) && cleanWear(p.wear))
+    .map(p => [p.prefix, cleanWear(p.wear)]));
+  const fleetOut = fleet.map(({ prefix, model, airport, base, status, wear }) => {
     if (base === null && oldBases.has(prefix) && (data.basesConfirmed !== true || !seenHangars.has(oldBases.get(prefix)))) {
       basesKept++;
       base = oldBases.get(prefix);
     }
-    return { prefix, model, airport, base, status };
+    const condition = wearRead ? cleanWear(wear) : oldWear.get(prefix) ?? null;
+    return { prefix, model, airport, base, status, ...(condition ? { wear: condition } : {}) };
   });
+  const wearAt = wearRead ? now.toISOString() : fleetOut.some(p => p.wear) && typeof previous?.wearAt === "string" ? previous.wearAt : null;
 
   // Pilotos e voos são opcionais: se a leitura falhar, mantemos o que já estava publicado.
   const pilots = data.pilots === undefined || data.pilots === null ? null : cleanPilots(data.pilots);
@@ -217,18 +287,23 @@ export function buildSnapshot(input, previous, now = new Date()) {
   const merged = new Map((previous?.flights || []).map(f => [flightKey(f), Number.isFinite(f.revenue) ? withFuel(f) : f]));
   const observed = new Set([...merged.values()].map(operationalKey));
   let added = 0;
-  for (const f of newFlights || []) {
+  for (const read of newFlights || []) {
+    let f = read;
     const key = operationalKey(f);
     if (f.revenue === null && observed.has(key)) continue;
     if (!merged.has(flightKey(f))) {
       // Sem o arquivo privado, recupera o histórico operacional público sem duplicar os voos relidos.
       const recovered = [...merged].find(([, old]) => !Number.isFinite(old.revenue) && operationalKey(old) === key);
-      if (recovered) merged.delete(recovered[0]); else added++;
+      if (recovered) {
+        merged.delete(recovered[0]);
+        // A versão pública já tinha a nota de pouso: ela continua no voo completo.
+        if (landingValue(recovered[1].landing) && !landingValue(f.landing)) f = { ...f, landing: recovered[1].landing };
+      } else added++;
       merged.set(flightKey(f), f);
       observed.add(key);
     }
   }
-  const flights = [...merged.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, maxStoredFlights);
+  const flights = withLandings([...merged.values()], data.landings).sort((a, b) => b.date.localeCompare(a.date)).slice(0, maxStoredFlights);
   const today = now.toISOString().slice(0, 10);
   const oldSeen = isRecord(previous?.routesSeen) ? previous.routesSeen : {};
   const routesSeen = {};
@@ -242,6 +317,7 @@ export function buildSnapshot(input, previous, now = new Date()) {
       capturedAt: now.toISOString(),
       reportedFleet: data.reportedFleet,
       fleet: fleetOut,
+      ...(wearAt ? { wearAt } : {}),
       routes: finalRoutes.map(({ origin, destination, code }) => ({ origin, destination, code })),
       hubs,
       pilots: pilots || previous?.pilots || [],

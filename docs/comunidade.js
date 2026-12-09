@@ -84,6 +84,31 @@ const VortexCommunity = (() => {
       .map((row, index) => ({ ...row, position: index + 1 })) };
   }
 
+  // Melhores pousos do mês (pedido do Rafael, 09/12/2026): média das notas de pouso do PilOps (0 a 100) de cada piloto
+  // nos voos do mês, com pelo menos 2 pousos com nota; no empate, o melhor pouso. Vale todo voo com nota, traslado também.
+  const minLandings = 2;
+  function landingRanking(flights, month) {
+    if (typeof month !== "string" || !/^\d{4}-\d{2}$/.test(month)) return null;
+    const pilots = new Map();
+    let scored = 0, best = null;
+    for (const flight of flights || []) {
+      if (!flight || typeof flight.date !== "string" || flight.date.slice(0, 7) !== month ||
+          typeof flight.landing !== "number" || !Number.isFinite(flight.landing)) continue;
+      scored++;
+      const row = pilots.get(flight.pilot) || { name: flight.pilot, landings: 0, total: 0, best: -1 };
+      row.landings++;
+      row.total += flight.landing;
+      row.best = Math.max(row.best, flight.landing);
+      pilots.set(flight.pilot, row);
+      if (!best || flight.landing > best.landing) best = flight;
+    }
+    const ranking = [...pilots.values()].filter(row => row.landings >= minLandings)
+      .map(row => ({ name: row.name, landings: row.landings, average: row.total / row.landings, best: row.best }))
+      .sort((a, b) => b.average - a.average || b.best - a.best || a.name.localeCompare(b.name, "pt-BR"))
+      .map((row, index) => ({ ...row, position: index + 1 }));
+    return { month, scored, minLandings, ranking, best };
+  }
+
   // Somente pódios publicados geram selos permanentes. Coletas tardias não alteram um resultado registrado.
   function monthlyPodiums(config, today) {
     if (config?.version !== 1 || !Array.isArray(config.months)) return null;
@@ -326,6 +351,6 @@ const VortexCommunity = (() => {
     return "https://dispatch.simbrief.com/options/custom?" + params;
   }
 
-  return { ranks, rankOf, hoursRankingStart, hoursRankingFlights, achievements, achievementProgress, compareHoursRanking, firstMonthlyRanking, monthlyRanking, monthlyPodiums, monthBadgeIds, weeklyWinners, challengeFinishers, badges, sortedBadges, badgeOrder, pick, dailyRoute, starterRoutes,
+  return { ranks, rankOf, hoursRankingStart, hoursRankingFlights, achievements, achievementProgress, compareHoursRanking, firstMonthlyRanking, monthlyRanking, landingRanking, monthlyPodiums, monthBadgeIds, weeklyWinners, challengeFinishers, badges, sortedBadges, badgeOrder, pick, dailyRoute, starterRoutes,
     weeklySuggestion, suggestionProgress, months, monthRecap, readEvent, eventPilots, simbriefType, simbriefUrl, dayIn };
 })();

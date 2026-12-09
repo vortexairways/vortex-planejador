@@ -267,6 +267,19 @@ footer a { color: var(--blue); }
 }
 .fleet-alert { margin-top: .35rem; }
 .fleet-alert[hidden] { display: none; }
+/* Alerta de manutenção (09/12/2026): vermelho = crítico/AOG, amarelo = perto da manutenção */
+.maintenance-alert { margin-top: .45rem; display: flex; flex-direction: column; gap: .4rem; font-size: .82rem; }
+.maintenance-alert[hidden] { display: none; }
+.maintenance-group { padding: .45rem .6rem; border-radius: .45rem; border: 1px solid; }
+.maintenance-group > strong { display: block; margin-bottom: .2rem; }
+.maintenance-group ul { margin: 0; padding-left: 1.1rem; }
+.maintenance-group li { margin: .15rem 0; }
+.maintenance-group.red { color: #8c1d2c; background: #fde6e9; border-color: #f2a7b2; }
+.maintenance-group.yellow { color: #6b4a00; background: #fff4d6; border-color: #f1d48a; }
+.maintenance-plane { border: 0; padding: 0; background: none; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.maintenance-alert > small { color: var(--muted, #667); font-size: .72rem; }
+:root:not([data-vortex-theme="light"]) .maintenance-group.red { color: #ffd6dc; background: #3a1820; border-color: #8c3442; }
+:root:not([data-vortex-theme="light"]) .maintenance-group.yellow { color: #ffe9b8; background: #33290f; border-color: #8a6a1f; }
 .alert-link { border: 0; background: #fde6e9; color: #8c1d2c; border-radius: .4rem; padding: .25rem .55rem; font-size: .8rem; }
 .alert-link:hover { text-decoration: underline; }
 #alerts li { border-bottom: 1px solid #e4eaf3; padding: .7rem .2rem; }

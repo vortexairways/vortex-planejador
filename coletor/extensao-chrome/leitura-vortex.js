@@ -45,9 +45,13 @@ function readCompany(section, openTab) {
       const prefix = lines.find(t => /^N[A-Z0-9]{5}$/.test(t));
       const fuel = lines.findIndex(t => /^\d+%$/.test(t));
       const airport = lines[fuel - 1];
-      const flags = ["MANUTENÇÃO", "EM USO", "FORA DA ÁREA"].filter(status => lines.includes(status));
+      const flags = ["AOG", "MANUTENÇÃO", "EM USO", "FORA DA ÁREA"].filter(status => lines.includes(status));
+      // Condição de cada peça no cartão (09/12/2026): o PilOps escreve "Atenção" a partir de 50% do limite e
+      // "Degradado" a partir de 80%.
       for (const part of ["Motor", "Freios", "Pneus"]) {
-        if (lines[lines.indexOf(part) + 1] === "ATENÇÃO") flags.push("Atenção em " + part.toLowerCase());
+        const state = lines[lines.indexOf(part) + 1];
+        if (state === "ATENÇÃO") flags.push("Atenção em " + part.toLowerCase());
+        else if (state === "DEGRADADO") flags.push("Degradado em " + part.toLowerCase());
       }
       return prefix && /^[A-Z0-9]{3,5}$/.test(airport || "")
         ? { prefix, model, airport, status: flags.join(" · ") || "Sem alerta no cartão" } : null;

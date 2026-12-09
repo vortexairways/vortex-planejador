@@ -23,16 +23,16 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="./style.css?v=40">
+  <link rel="stylesheet" href="./style.css?v=41">
   <script>
     try { if (localStorage.getItem("vortex-tema") === "light") document.documentElement.dataset.vortexTheme = "light"; } catch {}
   </script>
-  <link rel="stylesheet" href="./mission-console.css?v=11">
+  <link rel="stylesheet" href="./mission-console.css?v=12">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./aeroportos-rede.js?v=1"></script>
   <script defer src="./aeronaves.js?v=3"></script>
   <script defer src="./operacao.js?v=9"></script>
-  <script defer src="./comunidade.js?v=6"></script>
+  <script defer src="./comunidade.js?v=7"></script>
   <script defer src="./atividade.js?v=4"></script>
   <script defer src="./movimentacoes.js?v=3"></script>
   <script defer src="./tempos.js?v=3"></script>
@@ -43,7 +43,7 @@
   <script defer src="./frota-mapa.js?v=10"></script>
   <script defer src="./reservas.js?v=3"></script>
   <script defer src="./escala.js?v=3"></script>
-  <script defer src="./planner.js?v=71"></script>
+  <script defer src="./planner.js?v=72"></script>
 </head>
 <body>
   <header class="top">
@@ -186,6 +186,7 @@
         <p id="owner-feedback" class="meta" role="status"></p>
       </div>
       <p id="fleet-alert" class="fleet-alert" hidden></p>
+      <div id="maintenance-alert" class="maintenance-alert" role="status" hidden></div>
       <p id="revenue-alert" class="fleet-alert" hidden></p>
     </aside>
     <section id="group-card" class="card wide group-card" aria-labelledby="group-title" hidden>

@@ -103,7 +103,9 @@ export function profitRanking(flights) {
 export function publicSnapshot(data) {
   return {
     capturedAt: data.capturedAt, reportedFleet: data.reportedFleet,
-    fleet: data.fleet.map(({ prefix, model, airport, base, status }) => ({ prefix, model, airport, base, status })),
+    fleet: data.fleet.map(({ prefix, model, airport, base, status, wear }) => ({ prefix, model, airport, base, status, ...(wear ? { wear: { ...wear } } : {}) })),
+    // Hora da leitura de horas e ciclos (desgaste) da frota, quando houver.
+    ...(data.wearAt ? { wearAt: data.wearAt } : {}),
     routes: data.routes.map(({ origin, destination, code }) => ({ origin, destination, code })),
     hubs: [...data.hubs],
     pilots: (data.pilots || []).map(({ name, role, level, totalMinutes, companyMinutes, joined }) =>
@@ -111,7 +113,9 @@ export function publicSnapshot(data) {
     pilotsCapturedAt: data.pilotsCapturedAt || null,
     flights: (data.flights || []).map(f => ({ pilot: f.pilot, prefix: f.prefix, model: f.model,
       origin: f.origin, destination: f.destination, date: f.date, minutes: f.minutes, nm: f.nm,
-      paid: Number.isFinite(f.revenue) ? f.revenue > 0 : f.paid === true })),
+      paid: Number.isFinite(f.revenue) ? f.revenue > 0 : f.paid === true,
+      // Nota de pouso do PilOps (0 a 100), quando já lida (09/12/2026).
+      ...(typeof f.landing === "number" && Number.isFinite(f.landing) ? { landing: f.landing } : {}) })),
     flightsSince: data.flightsSince || null,
     // Dia em que cada rota apareceu (etiqueta "Nova" no quadro de destaques).
     routesSeen: Object.fromEntries(data.routes.map(r => [r.origin + "-" + r.destination, data.routesSeen?.[r.origin + "-" + r.destination]])

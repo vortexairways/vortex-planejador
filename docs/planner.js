@@ -104,6 +104,7 @@ function isNewRoute(route) {
   return Boolean(day) && end - Date.parse(day + "T00:00:00Z") <= newRouteDays * 864e5;
 }
 let pilotsCapturedAt = null;
+let wearAt = null; // hora da leitura de horas e ciclos da frota (alerta de manutenção)
 let fuelStats = { routes: [], models: [] };
 let standsData = null;
 // Horários do que está PUBLICADO no site (09/12/2026). A extensão do admin pode mostrar uma coleta que ficou só no
@@ -216,9 +217,84 @@ function reach(plane, miles) {
 const unavailable = plane => /em uso|manuten|em voo/i.test(plane.status);
 
 // Os estados vêm do PilOps em português; em inglês, cada parte conhecida é traduzida.
-const statusEnglish = { "MANUTENÇÃO": "Maintenance", "EM USO": "In use", "FORA DA ÁREA": "Out of area",
+const statusEnglish = { "MANUTENÇÃO": "Maintenance", "EM USO": "In use", "FORA DA ÁREA": "Out of area", "AOG": "AOG (grounded)",
   "Sem alerta no cartão": "No alerts on card", "Atenção em motor": "Attention: engine", "Atenção em freios": "Attention: brakes",
-  "Atenção em pneus": "Attention: tyres" };
+  "Atenção em pneus": "Attention: tyres", "Degradado em motor": "Degraded: engine", "Degradado em freios": "Degraded: brakes",
+  "Degradado em pneus": "Degraded: tyres" };
+
+// ---- Alerta de manutenção (pedido do Rafael, 09/12/2026) ----
+// Pelas horas de motor e ciclos de pneu e freio de cada avião, com os limites do PilOps (motor 200 h na linha aérea,
+// pneus 90 ciclos, freios 70 ciclos). Amarelo: alguma peça a partir de 50% do limite (o PilOps mostra "Atenção").
+// Vermelho: a partir de 80% ("Degradado"), perto de o PilOps travar o avião em AOG, ou já em AOG. Sem os números
+// (coleta antiga), vale o que o cartão do PilOps diz.
+const wearNames = { engine: ["motor", "engine"], tires: ["pneus", "tyres"], brakes: ["freios", "brakes"] };
+const cardPart = { motor: "engine", freios: "brakes", pneus: "tires" };
+function maintenanceOf(plane) {
+  const flags = String(plane?.status || "").split(" · ");
+  const parts = [];
+  const wear = plane?.wear;
+  if (wear && typeof wear === "object") {
+    for (const part of ["engine", "tires", "brakes"]) {
+      const used = wear[part], max = wear[part + "Max"];
+      if (!Number.isFinite(used) || !(max > 0)) continue;
+      const pct = used / max * 100;
+      if (pct >= 50) parts.push({ part, used, max, pct, left: Math.max(0, max - used), level: pct >= 80 ? "red" : "yellow" });
+    }
+  } else {
+    for (const flag of flags) {
+      const match = /^(Atenção|Degradado) em (motor|freios|pneus)$/.exec(flag);
+      if (match) parts.push({ part: cardPart[match[2]], level: match[1] === "Degradado" ? "red" : "yellow", pct: match[1] === "Degradado" ? 80 : 50 });
+    }
+  }
+  const aog = flags.includes("AOG");
+  if (!aog && !parts.length) return null;
+  parts.sort((a, b) => b.pct - a.pct);
+  return { level: aog || parts.some(item => item.level === "red") ? "red" : "yellow", aog, parts, worst: aog ? 100 : parts[0].pct };
+}
+function maintenanceText(m) {
+  const one = item => {
+    const [pt, en] = wearNames[item.part];
+    if (!Number.isFinite(item.used)) return T(pt + (item.level === "red" ? " degradado" : " em atenção") + " no PilOps",
+      en + (item.level === "red" ? " degraded" : " needs attention") + " in PilOps");
+    const unit = item.part === "engine" ? " h" : T(" ciclos", " cycles");
+    const amount = value => Math.round(value).toLocaleString(locale());
+    return T(pt + " ", en + " ") + amount(item.used) + T(" de ", " of ") + amount(item.max) + unit + " (" + Math.round(item.pct) + "%), " +
+      (item.left > 0 ? T("faltam ", "") + amount(item.left) + unit + T("", " left") : T("no limite", "at the limit"));
+  };
+  return [m.aog ? T("AOG: em solo no PilOps, precisa de manutenção", "AOG: grounded in PilOps, needs maintenance") : null,
+    ...m.parts.map(one)].filter(Boolean).join(" · ");
+}
+function renderMaintenance() {
+  const box = document.querySelector("#maintenance-alert");
+  if (!box) return;
+  const items = fleet.map(plane => ({ plane, m: maintenanceOf(plane) })).filter(item => item.m);
+  box.replaceChildren();
+  box.hidden = !items.length;
+  if (!items.length) return;
+  for (const level of ["red", "yellow"]) {
+    const group = items.filter(item => item.m.level === level).sort((a, b) => b.m.worst - a.m.worst);
+    if (!group.length) continue;
+    const block = element("div", "maintenance-group " + level);
+    block.append(element("strong", "", level === "red"
+      ? T("⚠ Manutenção crítica: perto de o PilOps travar o avião (AOG)", "⚠ Critical maintenance: close to PilOps grounding the aircraft (AOG)")
+      : T("⚠ Perto da manutenção", "⚠ Maintenance coming up")));
+    const list = element("ul");
+    for (const { plane, m } of group) {
+      const row = element("li");
+      row.append(button(plane.prefix, "maintenance-plane", () => focusPlane(plane)),
+        " · " + plane.model + " · " + where(plane.airport) + ": " + maintenanceText(m));
+      list.append(row);
+    }
+    block.append(list);
+    box.append(block);
+  }
+  const stamp = wearAt && Number.isFinite(Date.parse(wearAt))
+    ? new Intl.DateTimeFormat(locale(), { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(new Date(wearAt)) : null;
+  box.append(element("small", "", T("Limites do PilOps: motor 200 h (linha aérea), pneus 90 ciclos, freios 70 ciclos. Amarelo a partir de 50% do limite, vermelho a partir de 80%. ",
+    "PilOps limits: engine 200 h (airliners), tyres 90 cycles, brakes 70 cycles. Yellow from 50% of the limit, red from 80%. ") +
+    (stamp ? T("Horas e ciclos lidos em ", "Hours and cycles read on ") + stamp + T(" (Brasília).", " (Brasília time).")
+      : T("Pelo cartão do avião no PilOps.", "From the aircraft card in PilOps."))));
+}
 function statusLabel(status) {
   return status.split(" · ").map(part => lang === "en" && statusEnglish[part] ? statusEnglish[part]
     : part === part.toUpperCase() ? part.charAt(0) + part.slice(1).toLowerCase() : part).join(" · ");
@@ -939,9 +1015,29 @@ function paintMissionLeaders() {
       plural(item.count, T("voo pago", "paid flight"), T("voos pagos", "paid flights"))));
     profitable.append(row);
   }
+  // Melhores pousos do mês (09/12/2026): média das notas de pouso do PilOps, com o melhor pouso do mês embaixo.
+  const landing = VortexCommunity.landingRanking(flightLog, monthlyShown?.month ?? VortexActivity.today().slice(0, 7));
+  const score = value => new Intl.NumberFormat(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
+  const landers = element("ol", "mission-links");
+  for (const pilot of (landing?.ranking ?? []).slice(0, 3)) {
+    const row = element("li");
+    row.append(button("@" + pilot.name, "pilot-link", () => openLogbook(pilot.name)),
+      element("span", "mission-muted", T("média ", "average ") + score(pilot.average) + T(" · melhor ", " · best ") + score(pilot.best) +
+        " · " + plural(pilot.landings, T("pouso", "landing"), T("pousos", "landings"))));
+    landers.append(row);
+  }
+  const top = landing?.best;
+  const landingBox = [element("h3", "", T("Melhores pousos do mês", "Best landings this month")),
+    landers.childElementCount ? landers : element("p", "mission-muted", landing?.scored
+      ? T("Aguardando pelo menos 2 pousos com nota por piloto.", "Waiting for at least 2 scored landings per pilot.")
+      : T("Aguardando as notas de pouso do PilOps.", "Waiting for the PilOps landing scores.")),
+    ...(top ? [element("p", "mission-muted landing-best", T("Melhor pouso: @", "Best landing: @") + top.pilot + " · " + score(top.landing) +
+      " · " + top.origin + " → " + top.destination + " · " + dayText(top.date))] : []),
+    element("p", "mission-muted landing-note", T("Nota de pouso do PilOps, de 0 a 100.", "PilOps landing score, 0 to 100."))];
   box.replaceChildren(
     element("h3", "", T("Ranking mensal de pilotos", "Monthly pilot ranking")),
     leaders.length ? standings : element("p", "mission-muted", T("Sem voos pontuados neste mês.", "No scored flights this month.")),
+    ...landingBox,
     ...(ranking ? [element("h3", "", T("Melhores rotas por renda/hora", "Best routes by income/hour")),
       best.length ? profitable : element("p", "mission-muted", T("Aguardando pelo menos 3 voos pagos por rota.", "Waiting for at least 3 paid flights per route."))] : []));
 }
@@ -1943,6 +2039,7 @@ function pilotBadge(name, kind) {
 }
 
 function renderAlerts() {
+  renderMaintenance();
   const list = document.querySelector("#alerts");
   if (!list) return;
   const network = networkAirports();
@@ -3193,6 +3290,7 @@ async function start() {
   capturedAt = data.capturedAt || null;
   publishedAt = newerStamp(publishedAt, capturedAt);
   pilotsCapturedAt = data.pilotsCapturedAt || null;
+  wearAt = data.wearAt || null;
   fuelStats = data.fuelStats || { routes: [], models: [] };
   // Ao vivo mais rápido (30/11): o cadastro mundial de aeroportos (650 KB, só para admins ou link compartilhado) e os
   // demais arquivos descem juntos, não um depois do outro; o ao vivo dos admins liga assim que tudo chega.
@@ -3605,8 +3703,9 @@ function reallocRow(card) {
   const [levelLabel, levelTone] = activityLevels()[card.item.level];
   tags.append(element("span", "tag " + levelTone, levelLabel));
   if (card.hangar) tags.append(element("span", "tag neutral", T("Volta ao hangar", "Back to its hangar")));
-  const attention = plane.status.split(" · ").filter(part => /atenção/i.test(part));
-  if (attention.length) tags.append(element("span", "tag warn", statusLabel(attention.join(" · "))));
+  const maintenance = maintenanceOf(plane);
+  if (maintenance) tags.append(element("span", "tag " + (maintenance.level === "red" ? "bad" : "warn"),
+    maintenance.level === "red" ? T("Manutenção crítica", "Critical maintenance") : T("Perto da manutenção", "Maintenance soon")));
   head.append(tags);
   row.append(head);
   row.append(element("span", "meta", T("Agora em ", "Now at ") + where(plane.airport) + " · hangar " + (plane.base || T("não informado", "not given")) +
@@ -4001,7 +4100,7 @@ function applyData(data) {
   pilots = data.pilots || []; flightLog = data.flights || []; flightsSince = data.flightsSince || null;
   routesSeen = data.routesSeen && typeof data.routesSeen === "object" ? data.routesSeen : {};
   VortexNetwork.setFlown(flightLog);
-  capturedAt = data.capturedAt; pilotsCapturedAt = data.pilotsCapturedAt || null;
+  capturedAt = data.capturedAt; pilotsCapturedAt = data.pilotsCapturedAt || null; wearAt = data.wearAt || null;
   fuelStats = data.fuelStats || { routes: [], models: [] };
   const currentRoute = old => routes.find(route => VortexOperation.pair(route) === VortexOperation.pair(old));
   const plan = [];
