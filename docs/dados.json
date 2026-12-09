@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-09T21:38:00.929Z",
+ "capturedAt": "2026-12-09T21:52:21.372Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -172,13 +172,13 @@
    "model": "Douglas MD-11",
    "airport": "RJTT",
    "base": "RJTT",
-   "status": "Sem alerta no cartão",
+   "status": "EM USO",
    "wear": {
-    "engine": 73.7,
+    "engine": 85.5,
     "engineMax": 200,
-    "tires": 7,
+    "tires": 8,
     "tiresMax": 90,
-    "brakes": 7,
+    "brakes": 8,
     "brakesMax": 70
    }
   },
@@ -303,7 +303,7 @@
    }
   }
  ],
- "wearAt": "2026-12-09T20:01:02.327Z",
+ "wearAt": "2026-12-09T21:52:21.372Z",
  "routes": [
   {
    "origin": "LEMD",
@@ -414,11 +414,6 @@
    "origin": "RJTT",
    "destination": "OMDM",
    "code": "VTX4444"
-  },
-  {
-   "origin": "RJTT",
-   "destination": "LEMD",
-   "code": "VTX0002"
   },
   {
    "origin": "KRDU",
@@ -564,6 +559,11 @@
    "origin": "SBKP",
    "destination": "SBGL",
    "code": "VTX0006"
+  },
+  {
+   "origin": "RJTT",
+   "destination": "LEMD",
+   "code": "VTX0002"
   }
  ],
  "hubs": [
@@ -787,7 +787,8 @@
    "date": "2026-12-09",
    "minutes": 711,
    "nm": 5810.2,
-   "paid": false
+   "paid": false,
+   "landing": 62.96
   },
   {
    "pilot": "astronauta",
@@ -1179,7 +1180,8 @@
    "date": "2026-12-03",
    "minutes": 314,
    "nm": 2875.87,
-   "paid": true
+   "paid": true,
+   "landing": 53
   },
   {
    "pilot": "nassis89",
@@ -1202,7 +1204,8 @@
    "date": "2026-12-03",
    "minutes": 174,
    "nm": 1590.35,
-   "paid": true
+   "paid": true,
+   "landing": 92.31
   },
   {
    "pilot": "astronauta",
@@ -1400,7 +1403,8 @@
    "date": "2026-11-29",
    "minutes": 196,
    "nm": 1565.88,
-   "paid": true
+   "paid": true,
+   "landing": 86.48
   },
   {
    "pilot": "astronauta",
@@ -1478,7 +1482,8 @@
    "date": "2026-11-28",
    "minutes": 194,
    "nm": 1565.88,
-   "paid": true
+   "paid": true,
+   "landing": 70.72
   },
   {
    "pilot": "FabianoEgidio",
@@ -1511,7 +1516,8 @@
    "date": "2026-11-28",
    "minutes": 341,
    "nm": 2780.13,
-   "paid": true
+   "paid": true,
+   "landing": 59.68
   },
   {
    "pilot": "FabianoEgidio",
@@ -1601,7 +1607,8 @@
    "date": "2026-11-27",
    "minutes": 515,
    "nm": 4395.57,
-   "paid": true
+   "paid": true,
+   "landing": 64.75
   },
   {
    "pilot": "astronauta",
@@ -1612,7 +1619,8 @@
    "date": "2026-11-27",
    "minutes": 267,
    "nm": 976.34,
-   "paid": true
+   "paid": true,
+   "landing": 80.71
   },
   {
    "pilot": "FabianoEgidio",
@@ -1634,7 +1642,8 @@
    "date": "2026-11-27",
    "minutes": 249,
    "nm": 1689.74,
-   "paid": true
+   "paid": true,
+   "landing": 32.23
   },
   {
    "pilot": "FabianoEgidio",
@@ -1733,7 +1742,8 @@
    "date": "2026-11-25",
    "minutes": 559,
    "nm": 4395.57,
-   "paid": true
+   "paid": true,
+   "landing": 85.88
   },
   {
    "pilot": "astronauta",
@@ -2074,7 +2084,8 @@
    "date": "2026-11-18",
    "minutes": 338,
    "nm": 2875.87,
-   "paid": true
+   "paid": true,
+   "landing": 94.11
   },
   {
    "pilot": "PaxArcturia",
@@ -2184,7 +2195,8 @@
    "date": "2026-11-17",
    "minutes": 290,
    "nm": 2372.45,
-   "paid": true
+   "paid": true,
+   "landing": 95.24
   },
   {
    "pilot": "astronauta",
@@ -2195,7 +2207,8 @@
    "date": "2026-11-16",
    "minutes": 551,
    "nm": 4453.88,
-   "paid": true
+   "paid": true,
+   "landing": 70.67
   },
   {
    "pilot": "PaxArcturia",
@@ -2750,7 +2763,6 @@
   "SBMA-SBRF": "2026-11-04",
   "LEMD-KRDU": "2026-11-04",
   "RJTT-OMDM": "2026-11-06",
-  "RJTT-LEMD": "2026-11-04",
   "KRDU-SBGL": "2026-11-04",
   "LEMD-RJTT": "2026-11-04",
   "GCTS-CYYT": "2026-11-11",
@@ -2779,7 +2791,8 @@
   "ENTC-GCTS": "2026-11-27",
   "LEMD-EFHK": "2026-11-04",
   "RODN-KSTL": "2026-12-02",
-  "SBKP-SBGL": "2026-11-06"
+  "SBKP-SBGL": "2026-11-06",
+  "RJTT-LEMD": "2026-11-04"
  },
  "fuelStats": {
   "routes": [
@@ -2919,16 +2932,16 @@
   ],
   "models": [
    {
-    "model": "Douglas MD-11",
-    "count": 30,
-    "perHour": 12350,
-    "perNm": 25
-   },
-   {
     "model": "Airbus A380",
     "count": 25,
     "perHour": 19950,
     "perNm": 43
+   },
+   {
+    "model": "Douglas MD-11",
+    "count": 30,
+    "perHour": 12350,
+    "perNm": 24.5
    },
    {
     "model": "Boeing 787-10 Dreamliner",

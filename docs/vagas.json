@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-09T21:38:00.929Z",
+ "capturedAt": "2026-12-09T21:52:21.372Z",
  "total": 225,
  "stands": [
   {
@@ -2405,7 +2405,7 @@
    }
   },
   {
-   "airport": "ZYTL",
+   "airport": "UUWW",
    "cargo": {
     "max": 90000,
     "pct": 0,
@@ -2413,8 +2413,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Ganjingzi, Dalian, CN",
-   "code": "ZYTL-C-06",
+   "city": "Moscow, RU",
+   "code": "UUWW-C-05",
    "expires": "2026-12-26",
    "pax": {
     "max": 1500,
@@ -2454,7 +2454,7 @@
    }
   },
   {
-   "airport": "UUWW",
+   "airport": "ZYTL",
    "cargo": {
     "max": 90000,
     "pct": 0,
@@ -2462,8 +2462,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Moscow, RU",
-   "code": "UUWW-C-05",
+   "city": "Ganjingzi, Dalian, CN",
+   "code": "ZYTL-C-06",
    "expires": "2026-12-26",
    "pax": {
     "max": 1500,
@@ -5203,14 +5203,14 @@
    "size": "large",
    "ritmo": {
     "carga": [
-     17534.9,
      6310,
      0,
      5556.1,
      0,
      3128.3,
      0,
-     10874
+     10874,
+     0
     ],
     "pax": [
      476.5,
@@ -6859,14 +6859,14 @@
    "size": "large",
    "ritmo": {
     "carga": [
-     19676.3,
      6952,
      0,
      8648.2,
      0,
      26723.6,
      0,
-     10935.9
+     10935.9,
+     0
     ],
     "pax": [
      0,
@@ -8077,6 +8077,7 @@
      0
     ],
     "pax": [
+     0,
      0
     ]
    }
@@ -8110,14 +8111,14 @@
    "size": "large",
    "ritmo": {
     "carga": [
-     4003.4,
      7190,
      0,
      29456.7,
      0,
      21741.9,
      0,
-     17469.1
+     17469.1,
+     0
     ],
     "pax": [
      0,
@@ -9230,7 +9231,8 @@
     ],
     "pax": [
      0,
-     117.8
+     117.8,
+     0
     ]
    }
   },
@@ -9633,62 +9635,20 @@
   {
    "airport": "RJTT",
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.995 lbs / 90.000 lbs 100%",
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
     "unit": "lb",
-    "value": 89995
-   },
-   "city": "Tokyo, JP",
-   "code": "RJTT-C-01",
-   "expires": "2027-10-29",
-   "pax": {
-    "max": 1500,
-    "pct": 99,
-    "text": "1489 / 1500 Passageiros 99%",
-    "value": 1489
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     16592.1,
-     13702.7,
-     15857.2,
-     6604.5,
-     5149.3,
-     4909.3,
-     9534.2,
-     6787
-    ]
-   }
-  },
-  {
-   "airport": "RJTT",
-   "cargo": {
-    "full": true,
-    "max": 90000,
-    "pct": 100,
-    "text": "89.958 lbs / 90.000 lbs 100%",
-    "unit": "lb",
-    "value": 89958
+    "value": 0
    },
    "city": "Tokyo, JP",
    "code": "RJTT-C-05",
    "expires": "2027-10-29",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1500 / 1500 Passageiros 100%",
-    "value": 1500
+    "pct": 75,
+    "text": "1119 / 1500 Passageiros 75%",
+    "value": 1119
    },
    "routes": {
     "codes": [],
@@ -9785,6 +9745,46 @@
     ],
     "pax": [
      0
+    ]
+   }
+  },
+  {
+   "airport": "RJTT",
+   "cargo": {
+    "full": true,
+    "max": 90000,
+    "pct": 100,
+    "text": "89.995 lbs / 90.000 lbs 100%",
+    "unit": "lb",
+    "value": 89995
+   },
+   "city": "Tokyo, JP",
+   "code": "RJTT-C-01",
+   "expires": "2027-10-29",
+   "pax": {
+    "max": 1500,
+    "pct": 99,
+    "text": "1489 / 1500 Passageiros 99%",
+    "value": 1489
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     16592.1,
+     13702.7,
+     15857.2,
+     6604.5,
+     5149.3,
+     4909.3,
+     9534.2,
+     6787
     ]
    }
   },
@@ -10397,14 +10397,14 @@
    "size": "large",
    "ritmo": {
     "carga": [
-     55072.7,
      12728.4,
      0,
      0,
      4972.6,
      8706.4,
      0,
-     26212.6
+     26212.6,
+     0
     ],
     "pax": [
      0
