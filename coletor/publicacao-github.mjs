@@ -37,7 +37,15 @@ export function newerThan(published, startedAt, now = Date.now()) {
   return Number.isFinite(at) && at > startedAt && at <= now + 5 * 60 * 1000;
 }
 
-const fromBase64 = text => new TextDecoder().decode(Uint8Array.from(atob(text.replace(/\s/g, "")), c => c.charCodeAt(0)));
+// Laço simples: Uint8Array.from(texto, função) chamava uma função por caractere e era quase metade da CPU do
+// Porteiro numa sincronização (medido em 09/12/2026; o plano gratuito da Cloudflare dá 10 ms por pedido).
+function base64Bytes(text) {
+  const binary = atob(String(text).replace(/\s/g, ""));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+const fromBase64 = text => new TextDecoder().decode(base64Bytes(text));
 const asText = data => JSON.stringify(data, null, 1) + "\n";
 
 // Motivo de uma recusa do GitHub, pelo código, pelos cabeçalhos de limite e pela mensagem da API.

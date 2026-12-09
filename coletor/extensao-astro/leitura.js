@@ -8,7 +8,7 @@
 // num contexto isolado. Só lê o que a tabela mostra: código, cidade, tamanho, barras de carga e passageiros,
 // rotas e validade. Para quem não é dono da companhia, carga, passageiros e rotas aparecem como "—".
 globalThis.VortexStandsReader = (() => {
-  const companyPath = "/pt-BR/app/companies/cmpi0v4et3bukpl0d9hgcj5o1";
+  const companyPath = "/app/companies/cmpi0v4et3bukpl0d9hgcj5o1";
   const months = { jan: 1, fev: 2, feb: 2, mar: 3, abr: 4, apr: 4, mai: 5, may: 5, jun: 6, jul: 7, ago: 8, aug: 8,
     set: 9, sep: 9, out: 10, oct: 10, nov: 11, dez: 12, dec: 12 };
   const sizeNames = { large: "large", grande: "large", medium: "medium", "médio": "medium", medio: "medium",
@@ -101,7 +101,7 @@ globalThis.VortexStandsReader = (() => {
 
   function readPage(doc = document) {
     // Fora da página da Vortex (por exemplo, redirecionado ao login do PilOps).
-    if (doc.location.origin !== "https://pilops.com" || doc.location.pathname !== companyPath) return { state: "page" };
+    if (doc.location.origin !== "https://pilops.com" || doc.location.pathname.replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/)/i, "").replace(/\/+$/, "") !== companyPath) return { state: "page" };
     const tab = [...doc.querySelectorAll('[role="tab"]')].find(el => el.innerText.trim() === "Vagas");
     if (!tab) return { state: "loading" };
     if (tab.getAttribute("aria-selected") !== "true") { tab.click(); return { state: "loading" }; }

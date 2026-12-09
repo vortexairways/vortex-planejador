@@ -2685,10 +2685,15 @@ async function loadStands() {
     // O ritmo guardado à parte (04/12): sem ele, as vagas aparecem do mesmo jeito.
     const saved = await fetch(dataUrl("vagas-ritmo.json"), { cache: "no-store" }).then(answer => answer.ok ? answer.json() : null).catch(() => null);
     const data = VortexStands.read(await response.json(), saved);
+    // O horário publicado vale mesmo quando a coleta local do admin (mais nova) continua na tela.
+    if (data) {
+      const before = publishedStandsAt;
+      publishedStandsAt = newerStamp(publishedStandsAt, data.capturedAt);
+      if (before !== publishedStandsAt && standsData) renderSyncStatus();
+    }
     // Logo após sincronizar, o site pode ainda servir a versão anterior: a mais nova fica.
     if (!data || (standsData && Date.parse(data.capturedAt) <= Date.parse(standsData.capturedAt))) return false;
     standsData = data;
-    publishedStandsAt = newerStamp(publishedStandsAt, data.capturedAt);
     return true;
   } catch { return false; }
 }

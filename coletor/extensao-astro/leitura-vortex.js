@@ -16,7 +16,7 @@ function readCompany(section, openTab) {
   // (segunda revisão do Codex, 28/11).
   const notYet = () => { if (section === "Rotas") window.__vortexRotas = null; return null; };
   if (location.origin !== "https://pilops.com" ||
-      location.pathname !== "/pt-BR/app/companies/cmpi0v4et3bukpl0d9hgcj5o1") return notYet();
+      location.pathname.replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/)/i, "").replace(/\/+$/, "") !== "/app/companies/cmpi0v4et3bukpl0d9hgcj5o1") return notYet();
   const heading = [...document.querySelectorAll("h1")].find(el => /Vortex Airways/i.test(el.innerText));
   if (!heading) return notYet();
   const tabs = [...document.querySelectorAll('[role="tab"]')];
@@ -311,8 +311,7 @@ async function section(tabId, name) {
       });
       if (result !== null && result !== undefined) return result;
       const tab = await chrome.tabs.get(tabId);
-      opened = tab.url?.startsWith(company + "?tab=") &&
-        new URL(tab.url).searchParams.get("tab") === { Frota:"fleet", Hangares:"hangars", Hubs:"hubs", Rotas:"routes", Pilotos:"pilots", Voos:"flights" }[name];
+      opened = Boolean(tab.url) && new URL(tab.url).searchParams.get("tab") === { Frota:"fleet", Hangares:"hangars", Hubs:"hubs", Rotas:"routes", Pilotos:"pilots", Voos:"flights" }[name];
     } catch { /* Wait for the company's page to finish loading. */ }
     await new Promise(resolve => setTimeout(resolve, 500));
   }
@@ -323,7 +322,7 @@ async function section(tabId, name) {
       const body = document.body.innerText;
       const selected = document.querySelector('[role="tab"][aria-selected="true"]')?.innerText.trim() || "nenhuma";
       const start = body.indexOf("Histórico de voos");
-      return "aba aberta: " + selected + "; " + location.search + "; " +
+      return "aba aberta: " + selected + "; " +
         body.split("\n").filter(t => /^@[\w.-]{1,40}$/.test(t.trim())).length + " linhas com @piloto" +
         (window.__vortexRecusado ? "; bloco recusado: " + window.__vortexRecusado
           : start >= 0 ? "; início do histórico: " + body.slice(start, start + 300).replace(/\n+/g, " | ") : "");
