@@ -5,6 +5,13 @@
  */
 "use strict";
 
+// Ao recarregar (F5), a página abre no topo em vez de voltar para onde estava, mesmo depois de um atalho com #.
+// Um link com # aberto de fora (sem ser recarga) continua indo direto à seção.
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+if (location.hash && performance.getEntriesByType?.("navigation")[0]?.type === "reload")
+  history.replaceState(history.state, "", location.pathname + location.search);
+if (!location.hash) window.scrollTo(0, 0);
+
 const airportSelect = document.querySelector("#airport");
 const aircraftSelect = document.querySelector("#aircraft");
 const results = document.querySelector("#results");
