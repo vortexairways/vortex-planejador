@@ -307,6 +307,31 @@ footer .meta, footer a { color: var(--mission-muted); }
   border-color: #84602d;
   border-left-color: #dda647;
 }
+:root:not([data-vortex-theme="light"]) .ferry {
+  background-color: var(--mission-raised);
+  color: var(--mission-ink);
+  border-color: var(--mission-line);
+}
+/* Tema claro: títulos dos próximos eventos sobre o painel claro do mapa. */
+:root[data-vortex-theme="light"] .tela-mapa .fleet-events :is(h3, .fleet-events-note) { color: var(--mission-muted); }
+:root[data-vortex-theme="light"] .tela-mapa .fleet-events-note a { color: var(--mission-accent); }
+/* Tema escuro: superfícies que o style.css pinta de claro com cor fixa. */
+:root:not([data-vortex-theme="light"]) :is(.chip, .monthly-ranking tbody tr:first-child, .activity-panel, .selo-mais,
+  .starter-list li, .board-col.fresh, .return-option, .plan, .load-form input, .load-form textarea, .load-picks li,
+  .load-fleet-row) { background-color: var(--mission-raised); border-color: var(--mission-line); color: var(--mission-ink); }
+:root:not([data-vortex-theme="light"]) div.stat:hover { background-color: #24415e; }
+:root:not([data-vortex-theme="light"]) :is(.monthly-ranking th, #ranking th, .revenue-table th) { background-color: var(--mission-panel); color: var(--mission-muted); }
+:root:not([data-vortex-theme="light"]) :is(#ranking, .revenue-table) :is(th, td) { border-bottom-color: var(--mission-line); }
+:root:not([data-vortex-theme="light"]) .monthly-ranking :is(th, td) { border-bottom-color: var(--mission-line); }
+:root:not([data-vortex-theme="light"]) .board-col.fresh { border-color: #3f7a57; }
+/* Fundo claro (var(--navy)) com texto branco vira texto escuro. */
+:root:not([data-vortex-theme="light"]) :is(#ranking .rank, .chip[aria-pressed="true"]) { background-color: var(--navy); color: #0b1630; }
+/* Textos com azul/verde escuro fixo. */
+:root:not([data-vortex-theme="light"]) :is(.route-cities, .monthly-ranking td:first-child, .load-form legend) { color: #b5d3f2; }
+:root:not([data-vortex-theme="light"]) .board-col.fresh h3 small { color: #8fe0ae; }
+:root:not([data-vortex-theme="light"]) .activity-panel :is(h3, .detail, .meta) { color: var(--mission-ink); }
+/* Link dentro de etiqueta clara mantém a cor da etiqueta. */
+:root:not([data-vortex-theme="light"]) .list .tag a { color: inherit; }
 :root:not([data-vortex-theme="light"]) .admin-fill .fill-crowded {
   background-color: #321f29;
   border-color: #864653;
