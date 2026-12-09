@@ -27,7 +27,7 @@
   <script>
     try { if (localStorage.getItem("vortex-tema") === "light") document.documentElement.dataset.vortexTheme = "light"; } catch {}
   </script>
-  <link rel="stylesheet" href="./mission-console.css?v=10">
+  <link rel="stylesheet" href="./mission-console.css?v=11">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./aeroportos-rede.js?v=1"></script>
   <script defer src="./aeronaves.js?v=3"></script>
@@ -43,13 +43,14 @@
   <script defer src="./frota-mapa.js?v=10"></script>
   <script defer src="./reservas.js?v=3"></script>
   <script defer src="./escala.js?v=3"></script>
-  <script defer src="./planner.js?v=68"></script>
+  <script defer src="./planner.js?v=69"></script>
 </head>
 <body>
   <header class="top">
     <div class="shell top-inner">
       <div class="brand"><img class="emblem" src="./img/logo-192.webp" alt="" width="48" height="48"><div><strong>VORTEX</strong><small>AIRWAYS</small></div></div>
       <div class="top-actions">
+        <button id="sync-alert" class="sync-alert" type="button" hidden></button>
         <a id="instalar-extensao" class="instalar-extensao" href="https://chromewebstore.google.com/detail/vortex-airways/kgkmelleckblbbjogpijmdcdkmchclik" target="_blank" rel="noopener noreferrer" hidden title="Libera a ligação com o PilOps e o preenchimento automático da carga. Já instalou? Abra a extensão e ative a ligação com o PilOps." data-en-title="Unlocks the PilOps link and automatic cargo filling. Already installed? Open the extension and turn on the PilOps link." aria-label="Instalar extensão Vortex" data-en-label="Install Vortex extension" data-en="⬇ Install<span class=&quot;ext-longo&quot;> Vortex extension</span>">⬇ Instalar<span class="ext-longo"> extensão Vortex</span></a>
         <button id="mission-theme" class="mission-theme" type="button" role="switch" aria-checked="true" aria-label="Modo escuro" data-en-label="Dark mode">
           <span data-en="Light">Claro</span><span data-en="Dark">Escuro</span>
@@ -165,9 +166,19 @@
       <div id="board" class="board-grid"></div>
     </section>
     <aside class="notice" aria-label="Situação dos dados" data-en-label="Data status">
-      <div class="snapshot-heading">
-        <strong id="snapshot-time">Carregando dados da Vortex…</strong>
-        <span id="snapshot-age" class="tag neutral" hidden></span>
+      <div class="sync-status">
+        <div class="snapshot-heading sync-row">
+          <span class="sync-label" data-en="Pilots' sync">Sincronismo dos pilotos</span>
+          <strong id="snapshot-time">Carregando dados da Vortex…</strong>
+          <span id="snapshot-age" class="tag neutral" hidden></span>
+          <span id="snapshot-stale" class="tag bad" hidden></span>
+        </div>
+        <div id="admin-sync" class="snapshot-heading sync-row sync-admin" hidden>
+          <span class="sync-label" data-en="Admin sync">Sincronismo do admin</span>
+          <strong id="admin-sync-time"></strong>
+          <span id="admin-sync-age" class="tag neutral"></span>
+          <span id="admin-sync-stale" class="tag bad" hidden></span>
+        </div>
       </div>
       <p id="snapshot-note">A frota e as rotas vêm da última coleta no PilOps.</p>
       <div class="owner-sync" hidden>

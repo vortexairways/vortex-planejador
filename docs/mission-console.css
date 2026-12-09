@@ -523,3 +523,22 @@ body:has(> .top + .tela-mapa) > .top .top-actions > a { display: none; }
 .top-actions a.instalar-extensao:hover { background: #ffd060; }
 :root[data-vortex-theme="light"] .top-actions a.instalar-extensao { color: #1b1300; }
 @media (max-width: 640px) { .top-actions a.instalar-extensao { font-size: .68rem; padding: .3rem .55rem; } .instalar-extensao .ext-longo { display: none; } }
+
+/* Quadro da coleta: sincronismo dos pilotos | sincronismo do admin, com alerta quando defasado (09/12/2026). */
+.sync-status { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 0; }
+.sync-status .sync-row { padding-right: 1rem; }
+.sync-status .sync-admin { padding-left: 1rem; border-left: 2px solid rgba(140, 170, 210, .5); }
+.sync-status .sync-label { font-size: .7rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+.sync-status .tag.bad { font-weight: 800; }
+@media (max-width: 760px) {
+  .sync-status { flex-direction: column; align-items: flex-start; }
+  .sync-status .sync-admin { padding: .45rem 0 0; border-left: 0; border-top: 2px solid rgba(140, 170, 210, .5); width: 100%; }
+}
+.top-actions .sync-alert { padding: .4rem .75rem; border: 0; border-radius: 999px; background: #d93a4a; color: #fff;
+  font: inherit; font-size: .78rem; font-weight: 800; white-space: nowrap; cursor: pointer; animation: sync-alert-pulse 2s ease-in-out 3; }
+.top-actions .sync-alert[hidden] { display: none; }
+.top-actions .sync-alert:hover { background: #ef4b5b; }
+@keyframes sync-alert-pulse { 50% { box-shadow: 0 0 0 .35rem rgba(217, 58, 74, .3); } }
+@media (prefers-reduced-motion: reduce) { .top-actions .sync-alert { animation: none; } }
+@media (max-width: 640px) { .top-actions .sync-alert { font-size: .66rem; padding: .3rem .5rem; white-space: normal; max-width: 9rem; } }
+.sync-status .tag[hidden], .sync-status .sync-row[hidden] { display: none; }

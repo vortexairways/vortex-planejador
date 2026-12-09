@@ -2712,6 +2712,7 @@ function renderStandsStatus() {
       " · " + standsData.stands.length + T(" vagas.", " stands.")
     : T("Vagas ainda não sincronizadas. Só o dono da Vortex vê a carga e os passageiros de cada vaga no PilOps.",
       "Stands not synced yet. Only the Vortex owner sees each stand's cargo and passengers in PilOps.");
+  renderSyncStatus();
 }
 
 function askStandsExtension(message, timeout) {
@@ -3247,16 +3248,61 @@ function renderSnapshotStatus() {
   const hours = Math.floor(minutes / 60);
   const stale = hours >= 24;
   age.className = "tag " + (stale ? "warn" : "neutral");
-  age.textContent = new Intl.RelativeTimeFormat(locale(), { numeric: "auto" }).format(
-    hours ? -hours : -minutes, hours ? "hour" : "minute");
-  time.textContent = T("Última coleta · ", "Last sync · ") + date +
-    T(" (Brasília)", " (Brasília time)");
+  age.textContent = syncAge(stamp);
+  time.textContent = date + T(" (Brasília)", " (Brasília time)");
+  renderSyncStatus();
   note.textContent = stale
     ? T("Coleta de 24 horas ou mais. Confira as posições da frota, a carga e os passageiros no PilOps antes de voar.",
       "This sync is at least 24 hours old. Check fleet positions, cargo and passengers in PilOps before flying.")
     : T("Dados da última sincronização manual. Confira a disponibilidade atual de aeronaves, carga e passageiros no PilOps.",
       "Data from the last manual sync. Check current aircraft, cargo and passenger availability in PilOps.");
 }
+
+// Sincronismo defasado (09/12/2026): em 07/12 a sincronização do admin parou 36 horas sem ninguém notar. O quadro da
+// coleta mostra as duas (pilotos e admin) e, se uma passar de syncStaleHours, aparece o alerta nela e no topo da página.
+const syncStaleHours = 6;
+function syncAge(stamp) {
+  const minutes = Math.max(0, Math.floor((Date.now() - stamp) / 60000));
+  const hours = Math.floor(minutes / 60);
+  return new Intl.RelativeTimeFormat(locale(), { numeric: "auto" }).format(hours ? -hours : -minutes, hours ? "hour" : "minute");
+}
+const syncIsStale = stamp => Number.isFinite(stamp) && Date.now() - stamp >= syncStaleHours * 3600000;
+function renderSyncStatus() {
+  const staleText = T("⚠ Defasado · requer atualização do dono", "⚠ Out of date · needs the owner to update");
+  const pilotsStamp = Date.parse(capturedAt);
+  const pilotsStale = syncIsStale(pilotsStamp);
+  const pilotsTag = document.querySelector("#snapshot-stale");
+  pilotsTag.hidden = !pilotsStale;
+  pilotsTag.textContent = staleText;
+
+  const adminRow = document.querySelector("#admin-sync");
+  const adminStamp = Date.parse(standsData?.capturedAt);
+  const adminKnown = Number.isFinite(adminStamp);
+  const adminStale = adminKnown && syncIsStale(adminStamp);
+  adminRow.hidden = !adminKnown;
+  if (adminKnown) {
+    document.querySelector("#admin-sync-time").textContent = standsDate(standsData.capturedAt) + T(" (Brasília)", " (Brasília time)");
+    const age = document.querySelector("#admin-sync-age");
+    age.textContent = syncAge(adminStamp);
+    age.className = "tag " + (adminStale ? "warn" : "neutral");
+    const tag = document.querySelector("#admin-sync-stale");
+    tag.hidden = !adminStale;
+    tag.textContent = staleText;
+  }
+
+  const alert = document.querySelector("#sync-alert");
+  if (!alert) return;
+  const which = pilotsStale && adminStale ? T("Sincronismos dos pilotos e do admin defasados", "Pilots' and admin sync out of date")
+    : adminStale ? T("Sincronismo do admin defasado", "Admin sync out of date")
+    : pilotsStale ? T("Sincronismo dos pilotos defasado", "Pilots' sync out of date") : "";
+  alert.hidden = !which;
+  alert.textContent = which ? "⚠ " + which : "";
+  alert.title = which ? T("Requer atualização do dono. Clique para ver os horários.", "Needs the owner to update. Click to see the times.") : "";
+}
+document.querySelector("#sync-alert")?.addEventListener("click", () =>
+  document.querySelector(".sync-status")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+// A idade muda com o tempo: confere de novo a cada 5 minutos, mesmo sem nova coleta.
+setInterval(() => { if (fleet.length) renderSnapshotStatus(); }, 300000);
 
 // Tudo o que depende do idioma: textos fixos, cabeçalho da coleta, listas dos filtros e todas as seções.
 function paintAll() {
