@@ -42,6 +42,19 @@ window.addEventListener("message", event => {
 // antes deste arquivo (a resposta com outro id é ignorada por ela).
 if (full) window.postMessage({ vortexAdmin: "pedido", id: "vtx-site-versao", type: "status" }, location.origin);
 
+// Botão "Instalar extensão Vortex" no topo, só para quem está sem ela. A ponte da extensão avisa "pronta" ao entrar na
+// página e responde ao "ola"; como este arquivo pode chegar depois do aviso, a página pergunta e espera um pouco antes
+// de mostrar o botão. Se a resposta chegar depois, o botão some.
+let extensionPresent = Boolean(full);
+const installButton = document.querySelector("#instalar-extensao");
+window.addEventListener("message", event => {
+  if (event.source !== window || event.origin !== location.origin || event.data?.vortexAdmin !== "pronta") return;
+  extensionPresent = true;
+  if (installButton) installButton.hidden = true;
+});
+window.postMessage({ vortexAdmin: "ola" }, location.origin);
+setTimeout(() => { if (installButton && !extensionPresent && !window.VortexFull) installButton.hidden = false; }, 1500);
+
 function paintAdminUpdate() {
   let box = document.querySelector("#admin-update");
   if (!adminVersion || !olderThan(adminVersion, adminMinimum)) { box?.remove(); return; }
