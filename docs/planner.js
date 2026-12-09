@@ -106,6 +106,10 @@ function isNewRoute(route) {
 let pilotsCapturedAt = null;
 let fuelStats = { routes: [], models: [] };
 let standsData = null;
+// Horários do que está PUBLICADO no site (09/12/2026). A extensão do admin pode mostrar uma coleta que ficou só no
+// navegador dele; o quadro de sincronismo usa estes, para o aviso de defasado não sumir justamente para quem publica.
+let publishedAt = null, publishedStandsAt = null;
+const newerStamp = (a, b) => !b ? a : !a ? b : Date.parse(a) >= Date.parse(b) ? a : b;
 // Reservas de avião publicadas pelos admins (reservas.json); vencidas somem sozinhas.
 let reservations = [], reservationsKey = "";
 let refreshingData = false;
@@ -2684,6 +2688,7 @@ async function loadStands() {
     // Logo após sincronizar, o site pode ainda servir a versão anterior: a mais nova fica.
     if (!data || (standsData && Date.parse(data.capturedAt) <= Date.parse(standsData.capturedAt))) return false;
     standsData = data;
+    publishedStandsAt = newerStamp(publishedStandsAt, data.capturedAt);
     return true;
   } catch { return false; }
 }
@@ -3181,6 +3186,7 @@ async function start() {
   flightsSince = data.flightsSince || null;
   routesSeen = data.routesSeen && typeof data.routesSeen === "object" ? data.routesSeen : {};
   capturedAt = data.capturedAt || null;
+  publishedAt = newerStamp(publishedAt, capturedAt);
   pilotsCapturedAt = data.pilotsCapturedAt || null;
   fuelStats = data.fuelStats || { routes: [], models: [] };
   // Ao vivo mais rápido (30/11): o cadastro mundial de aeroportos (650 KB, só para admins ou link compartilhado) e os
@@ -3229,7 +3235,7 @@ async function start() {
 }
 
 function renderSnapshotStatus() {
-  const stamp = Date.parse(capturedAt);
+  const stamp = Date.parse(publishedAt || capturedAt);
   const time = document.querySelector("#snapshot-time");
   const note = document.querySelector("#snapshot-note");
   const age = document.querySelector("#snapshot-age");
@@ -3269,19 +3275,31 @@ function syncAge(stamp) {
 const syncIsStale = stamp => Number.isFinite(stamp) && Date.now() - stamp >= syncStaleHours * 3600000;
 function renderSyncStatus() {
   const staleText = T("⚠ Defasado · requer atualização do dono", "⚠ Out of date · needs the owner to update");
-  const pilotsStamp = Date.parse(capturedAt);
+  const pilotsStamp = Date.parse(publishedAt || capturedAt);
   const pilotsStale = syncIsStale(pilotsStamp);
+  // Coleta mais nova só neste navegador (admin sem publicar): avisa, em vez de esconder o atraso do site.
+  const localOnly = Date.parse(capturedAt) - pilotsStamp > 60000;
+  let localTag = document.querySelector("#snapshot-local");
+  if (!localTag) {
+    localTag = element("span", "tag warn");
+    localTag.id = "snapshot-local";
+    document.querySelector("#snapshot-stale")?.after(localTag);
+  }
+  localTag.hidden = !localOnly;
+  localTag.textContent = localOnly ? T("⚠ Coleta de ", "⚠ Collection from ") + standsDate(capturedAt) +
+    T(" só neste navegador, não publicada", " only in this browser, not published") : "";
   const pilotsTag = document.querySelector("#snapshot-stale");
   pilotsTag.hidden = !pilotsStale;
   pilotsTag.textContent = staleText;
 
   const adminRow = document.querySelector("#admin-sync");
-  const adminStamp = Date.parse(standsData?.capturedAt);
+  const adminIso = publishedStandsAt || standsData?.capturedAt;
+  const adminStamp = Date.parse(adminIso);
   const adminKnown = Number.isFinite(adminStamp);
   const adminStale = adminKnown && syncIsStale(adminStamp);
   adminRow.hidden = !adminKnown;
   if (adminKnown) {
-    document.querySelector("#admin-sync-time").textContent = standsDate(standsData.capturedAt) + T(" (Brasília)", " (Brasília time)");
+    document.querySelector("#admin-sync-time").textContent = standsDate(adminIso) + T(" (Brasília)", " (Brasília time)");
     const age = document.querySelector("#admin-sync-age");
     age.textContent = syncAge(adminStamp);
     age.className = "tag " + (adminStale ? "warn" : "neutral");
@@ -3958,7 +3976,12 @@ async function refreshData() {
     let applied = false;
     try {
       const response = await fetch(dataUrl("dados.json"), { cache: "no-store" });
-      if (response.ok) applied = applyData(await response.json());
+      if (response.ok) {
+        const published = await response.json();
+        if (Number.isFinite(Date.parse(published?.capturedAt))) publishedAt = newerStamp(publishedAt, published.capturedAt);
+        applied = applyData(published);
+        if (!applied) renderSnapshotStatus();
+      }
     } catch { /* Mantém a coleta anterior, seu horário e o aviso de dados antigos. */ }
     if (!applied && (booked || newPodiums)) paintAll();
   } catch { /* Idem. */ }
