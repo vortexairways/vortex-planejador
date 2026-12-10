@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-10T14:22:15.607Z",
+ "capturedAt": "2026-12-10T14:52:13.264Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -260,15 +260,15 @@
   {
    "prefix": "N0IBXC",
    "model": "Boeing 747-8",
-   "airport": "LEMD",
+   "airport": "EFHK",
    "base": "SBGL",
-   "status": "EM USO",
+   "status": "Sem alerta no cartão",
    "wear": {
-    "engine": 31.7,
+    "engine": 35.4,
     "engineMax": 200,
-    "tires": 4,
+    "tires": 5,
     "tiresMax": 90,
-    "brakes": 4,
+    "brakes": 5,
     "brakesMax": 70
    }
   },
@@ -303,8 +303,13 @@
    }
   }
  ],
- "wearAt": "2026-12-10T14:22:15.607Z",
+ "wearAt": "2026-12-10T14:52:13.264Z",
  "routes": [
+  {
+   "origin": "LEMD",
+   "destination": "RJTT",
+   "code": "VTX0001"
+  },
   {
    "origin": "RODN",
    "destination": "KSTL",
@@ -547,11 +552,6 @@
   },
   {
    "origin": "LEMD",
-   "destination": "RJTT",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "LEMD",
    "destination": "EFHK",
    "code": "VTX0090"
   },
@@ -741,6 +741,18 @@
    "nm": 3653.85,
    "paid": false,
    "landing": 74.34
+  },
+  {
+   "pilot": "Titanocs",
+   "prefix": "N0IBXC",
+   "model": "Boeing 747-8",
+   "origin": "LEMD",
+   "destination": "EFHK",
+   "date": "2026-12-10",
+   "minutes": 227,
+   "nm": 1590.35,
+   "paid": false,
+   "landing": 73.85
   },
   {
    "pilot": "astronauta",
@@ -2821,6 +2833,7 @@
  ],
  "flightsSince": "2026-11-02",
  "routesSeen": {
+  "LEMD-RJTT": "2026-11-04",
   "RODN-KSTL": "2026-12-02",
   "UUWW-HLLM": "2026-11-27",
   "LEMD-OTHH": "2026-11-04",
@@ -2869,7 +2882,6 @@
   "SABE-SBCT": "2026-11-04",
   "SBMA-SBRF": "2026-11-04",
   "SBCP-OMDM": "2026-11-04",
-  "LEMD-RJTT": "2026-11-04",
   "LEMD-EFHK": "2026-11-04",
   "GCTS-ENTC": "2026-11-27",
   "SBKP-SBGL": "2026-11-06"
