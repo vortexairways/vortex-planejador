@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-10T02:33:35.701Z",
+ "capturedAt": "2026-12-10T02:52:12.325Z",
  "total": 225,
  "stands": [
   {
@@ -2405,7 +2405,7 @@
    }
   },
   {
-   "airport": "ZYTL",
+   "airport": "UUWW",
    "cargo": {
     "max": 90000,
     "pct": 0,
@@ -2413,8 +2413,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Ganjingzi, Dalian, CN",
-   "code": "ZYTL-C-06",
+   "city": "Moscow, RU",
+   "code": "UUWW-C-05",
    "expires": "2026-12-26",
    "pax": {
     "max": 1500,
@@ -2454,7 +2454,7 @@
    }
   },
   {
-   "airport": "UUWW",
+   "airport": "ZYTL",
    "cargo": {
     "max": 90000,
     "pct": 0,
@@ -2462,8 +2462,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Moscow, RU",
-   "code": "UUWW-C-05",
+   "city": "Ganjingzi, Dalian, CN",
+   "code": "ZYTL-C-06",
    "expires": "2026-12-26",
    "pax": {
     "max": 1500,
@@ -5207,14 +5207,14 @@
    "size": "large",
    "ritmo": {
     "carga": [
-     0,
      7145,
      0,
      16395.4,
      0,
      34845.2,
      0,
-     30079.2
+     30079.2,
+     0
     ],
     "pax": [
      476.5,
@@ -9687,14 +9687,14 @@
    "size": "large",
    "ritmo": {
     "carga": [
-     0,
      4542.4,
      0,
      3446.2,
      0,
      4419.6,
      0,
-     16083.1
+     16083.1,
+     0
     ]
    }
   },
@@ -10427,14 +10427,14 @@
    "size": "large",
    "ritmo": {
     "carga": [
-     0,
      2879.1,
      0,
      7322.2,
      0,
      17330.7,
      0,
-     27528.3
+     27528.3,
+     0
     ],
     "pax": [
      0

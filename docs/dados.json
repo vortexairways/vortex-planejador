@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-10T02:33:35.701Z",
+ "capturedAt": "2026-12-10T02:52:12.325Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -262,7 +262,7 @@
    "model": "Boeing 747-8",
    "airport": "LEMD",
    "base": "SBGL",
-   "status": "EM USO",
+   "status": "Sem alerta no cartão",
    "wear": {
     "engine": 31.7,
     "engineMax": 200,
@@ -303,7 +303,7 @@
    }
   }
  ],
- "wearAt": "2026-12-10T02:33:35.701Z",
+ "wearAt": "2026-12-10T02:52:12.325Z",
  "routes": [
   {
    "origin": "OTHH",
