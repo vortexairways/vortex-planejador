@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-10T04:22:12.906Z",
+ "capturedAt": "2026-12-10T04:24:06.896Z",
  "total": 225,
  "stands": [
   {
@@ -5079,6 +5079,55 @@
    }
   },
   {
+   "airport": "KSTL",
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 lbs / 90.000 lbs 0%",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "St Louis, US",
+   "code": "KSTL-C-04",
+   "expires": "2027-01-02",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1500 Passageiros 0%",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
    "airport": "RODN",
    "cargo": {
     "max": 90000,
@@ -5285,55 +5334,6 @@
    },
    "city": "Kadena Air Base, JP",
    "code": "RODN-C-05",
-   "expires": "2027-01-02",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1500 Passageiros 0%",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "pax": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "KSTL",
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 lbs / 90.000 lbs 0%",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "St Louis, US",
-   "code": "KSTL-C-04",
    "expires": "2027-01-02",
    "pax": {
     "max": 1500,

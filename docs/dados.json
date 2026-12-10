@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-10T04:22:12.906Z",
+ "capturedAt": "2026-12-10T04:24:06.896Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -290,20 +290,20 @@
   {
    "prefix": "NG2MKY",
    "model": "Douglas MD-11",
-   "airport": "RODN",
+   "airport": "KSTL",
    "base": "SBBE",
    "status": "EM USO",
    "wear": {
-    "engine": 21.4,
+    "engine": 32.1,
     "engineMax": 200,
-    "tires": 3,
+    "tires": 4,
     "tiresMax": 90,
-    "brakes": 3,
+    "brakes": 4,
     "brakesMax": 70
    }
   }
  ],
- "wearAt": "2026-12-10T04:22:12.906Z",
+ "wearAt": "2026-12-10T04:24:06.896Z",
  "routes": [
   {
    "origin": "KSTL",
@@ -583,8 +583,8 @@
    "name": "astronauta",
    "role": "ADMIN",
    "level": null,
-   "totalMinutes": 150408,
-   "companyMinutes": 140108,
+   "totalMinutes": 151047,
+   "companyMinutes": 140747,
    "joined": "2026-05-23"
   },
   {
@@ -711,13 +711,25 @@
    "name": "xFlynz",
    "role": null,
    "level": null,
-   "totalMinutes": 2229,
+   "totalMinutes": 2414,
    "companyMinutes": 0,
    "joined": "2026-12-05"
   }
  ],
- "pilotsCapturedAt": "2026-12-10T03:21:14.052Z",
+ "pilotsCapturedAt": "2026-12-10T04:24:06.896Z",
  "flights": [
+  {
+   "pilot": "astronauta",
+   "prefix": "NG2MKY",
+   "model": "Douglas MD-11",
+   "origin": "RODN",
+   "destination": "KSTL",
+   "date": "2026-12-10",
+   "minutes": 638,
+   "nm": 6346.16,
+   "paid": false,
+   "landing": 84.45
+  },
   {
    "pilot": "astronauta",
    "prefix": "NG2MKY",
@@ -2988,16 +3000,16 @@
   ],
   "models": [
    {
-    "model": "Airbus A380",
-    "count": 25,
-    "perHour": 19950,
-    "perNm": 43
-   },
-   {
     "model": "Douglas MD-11",
     "count": 30,
     "perHour": 12350,
     "perNm": 24.5
+   },
+   {
+    "model": "Airbus A380",
+    "count": 25,
+    "perHour": 19950,
+    "perNm": 43
    },
    {
     "model": "Boeing 787-10 Dreamliner",
