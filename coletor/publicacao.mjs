@@ -146,7 +146,8 @@ export function standRates(previous, stands, at) {
   const hours = (now - then) / 3600e3;
   const before = new Map((Array.isArray(previous?.stands) ? previous.stands : []).filter(stand => stand && typeof stand.code === "string").map(stand => [stand.code, stand]));
   const usable = Number.isFinite(hours) && hours >= 0.2 && hours <= 12;
-  return stands.map(stand => {
+  // O aluguel (P$) lido pelo dono nunca sai no vagas.json público (10/12/2026): vai cifrado, por standRents.
+  return stands.map(({ rent, ...stand }) => {
     const old = before.get(stand.code);
     const kept = old?.ritmo && typeof old.ritmo === "object" ? old.ritmo : {};
     const ritmo = {};
@@ -159,6 +160,23 @@ export function standRates(previous, stands, at) {
     }
     return Object.keys(ritmo).length ? { ...stand, ritmo } : stand;
   });
+}
+
+// ---- Aluguel das vagas (pedido do Rafael, 10/12/2026) ----
+// O PilOps passou a cobrar o aluguel conforme a lotação do aeroporto (até 74% preço base, 75-99% ×1,5, 100% ×2, também
+// nas renovações automáticas). Só o dono vê o aluguel por mês na aba Vagas. O valor nunca vai ao vagas.json público
+// (standRates tira o campo "rent"); esta coleção vai para o histórico cifrado (reservado.json), que a Admin com a
+// chave abre. Sem nenhum aluguel lido, null: o histórico guarda o da última leitura do dono.
+export function standRents(stands, at) {
+  const rents = {};
+  for (const stand of Array.isArray(stands) ? stands : []) {
+    const rent = stand?.rent;
+    if (!stand || typeof stand.code !== "string" || !rent || typeof rent !== "object") continue;
+    const value = key => typeof rent[key] === "number" && Number.isFinite(rent[key]) && rent[key] >= 0 ? rent[key] : null;
+    if (value("money") === null && value("coins") === null) continue;
+    rents[stand.code] = { money: value("money"), coins: value("coins") };
+  }
+  return Object.keys(rents).length ? { capturedAt: at, stands: rents } : null;
 }
 
 // ---- Ritmo guardado à parte (04/12/2026) ----

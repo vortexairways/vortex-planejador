@@ -43,6 +43,7 @@ const VortexStands = (() => {
     const stands = data.stands.filter(stand => stand && typeof stand.code === "string" && /^[A-Z0-9]{3,5}$/.test(stand.airport))
       .map(stand => ({
         code: stand.code, airport: stand.airport, size: stand.size ?? null, expires: stand.expires ?? null,
+        autoRenew: typeof stand.autoRenew === "boolean" ? stand.autoRenew : null,
         cargo: reading(stand.cargo), pax: reading(stand.pax),
         routes: stand.routes ? { codes: list(stand.routes.codes), destinations: list(stand.routes.destinations),
           count: Number.isInteger(stand.routes.count) ? stand.routes.count : null } : null,
@@ -144,5 +145,22 @@ const VortexStands = (() => {
       capturedAt: data.capturedAt };
   }
 
-  return { read, forRoute, routeBinding, fill, crowded, isFull, flow };
+  // Vagas vencendo (pedido do Rafael, 10/12/2026). Desde 10/12 o PilOps cobra o aluguel conforme a lotação do aeroporto
+  // (até 74% preço base, 75-99% ×1,5, 100% ×2), também na renovação automática, e só renova até 3 meses à frente.
+  // Lista as vagas que vencem até "days" dias depois de "today" (AAAA-MM-DD; as já vencidas também), da mais próxima à
+  // mais distante. unused: vaga sem nenhuma rota ligada (candidata a deixar vencer).
+  const dayMs = 864e5;
+  function expiring(data, { today, days = 30 } = {}) {
+    const start = Date.parse(String(today ?? "") + "T00:00:00Z");
+    if (!data || !Array.isArray(data.stands) || !Number.isFinite(start)) return [];
+    const limit = start + days * dayMs;
+    return data.stands.map(stand => ({ stand, at: /^\d{4}-\d{2}-\d{2}$/.test(stand.expires ?? "") ? Date.parse(stand.expires + "T00:00:00Z") : NaN }))
+      .filter(item => Number.isFinite(item.at) && item.at <= limit)
+      .map(({ stand, at }) => ({ code: stand.code, airport: stand.airport, size: stand.size ?? null, expires: stand.expires,
+        daysLeft: Math.round((at - start) / dayMs), autoRenew: typeof stand.autoRenew === "boolean" ? stand.autoRenew : null,
+        routes: Number.isInteger(stand.routes?.count) ? stand.routes.count : null, unused: stand.routes?.count === 0 }))
+      .sort((a, b) => a.expires.localeCompare(b.expires) || a.code.localeCompare(b.code));
+  }
+
+  return { read, forRoute, routeBinding, fill, crowded, isFull, flow, expiring };
 })();

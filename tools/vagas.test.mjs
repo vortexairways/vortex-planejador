@@ -120,3 +120,83 @@ test("vagas lotadas: carga ou passageiros em 95% ou mais, por aeroporto, o mais 
   assert.deepEqual(plain(stands.crowded(data)), [{ code: "LEMD", stands: 2, full: 2 }, { code: "OTHH", stands: 2, full: 1 }]);
   assert.deepEqual(plain(stands.crowded(null)), []);
 });
+
+// ---- Aluguel e renovação automática das vagas (pedido do Rafael, 10/12/2026) ----
+test("leitor entende o aluguel por mês e a renovação automática que o dono vê", () => {
+  assert.deepEqual(plain(reader.rentOf("P$ 150,000.00 + Pp$ 800.00")), { money: 150000, coins: 800, text: "P$ 150,000.00 + Pp$ 800.00" });
+  assert.deepEqual(plain(reader.rentOf("P$ 150.000,00 + Pp$ 800,00")), { money: 150000, coins: 800, text: "P$ 150.000,00 + Pp$ 800,00" });
+  assert.deepEqual(plain(reader.rentOf("P$ 1,234,567.50")), { money: 1234567.5, text: "P$ 1,234,567.50" });
+  assert.equal(reader.rentOf("—"), null);
+  assert.equal(reader.rentOf(""), null);
+  const cell = (text, control = null) => ({ innerText: text, querySelector: () => control, querySelectorAll: () => [] });
+  const attrs = values => ({ getAttribute: name => values[name] ?? null });
+  assert.equal(reader.renewOf(cell("", attrs({ "aria-checked": "true" }))), true);
+  assert.equal(reader.renewOf(cell("", attrs({ "data-state": "unchecked" }))), false);
+  assert.equal(reader.renewOf(cell("", { getAttribute: () => null, checked: true })), true);
+  assert.equal(reader.renewOf(cell("Desativada")), false, "desativada não é ativada");
+  assert.equal(reader.renewOf(cell("Ativada")), true);
+  assert.equal(reader.renewOf(cell("Não")), false);
+  assert.equal(reader.renewOf(cell("—")), null);
+});
+
+// Tabela mínima da aba Vagas, com ou sem as colunas que só o dono vê.
+function standsPage(owner) {
+  const cell = (text, extra = {}) => ({ innerText: text, innerHTML: text, querySelectorAll: () => [],
+    querySelector: selector => (selector.startsWith("img") ? extra.img : selector.includes("switch") ? extra.control : null) ?? null });
+  const head = ["VAGA", "TAMANHO", "CARGA", "PASSAGEIROS", "ROTAS", "EXPIRA", ...(owner ? ["RENOVAÇÃO AUTOMÁTICA", "ALUGUEL / MÊS"] : [])];
+  const row = (code, renew, rent) => ({ querySelectorAll: () => [
+    cell(code + "\nMadrid, ES", { img: { getAttribute: () => "Stand type LARGE" } }), cell("Grande"),
+    cell("0 lbs / 90.000 lbs 0%"), cell("0 / 1500 Passageiros 0%"), cell("0 / 10"), cell("16 dez 2026"),
+    ...(owner ? [cell("", { control: { getAttribute: name => name === "aria-checked" ? String(renew) : null } }), cell(rent)] : [])] });
+  const rows = [row("LEMD-C-01", true, "P$ 150,000.00 + Pp$ 800.00"), row("LEMD-C-02", false, "P$ 225,000.00 + Pp$ 1,200.00")];
+  const table = { querySelector: () => ({ innerText: head.join(" ") }),
+    querySelectorAll: selector => selector === "thead th" ? head.map(innerText => ({ innerText })) : rows };
+  const tab = { innerText: "Vagas", getAttribute: () => "true" };
+  return { location: new URL("https://pilops.com/pt-BR/app/companies/cmpi0v4et3bukpl0d9hgcj5o1/"), body: { innerText: "2 Vagas" },
+    querySelectorAll: selector => selector === '[role="tab"]' ? [tab] : selector === "table" ? [table] : [] };
+}
+
+test("a leitura da página traz renovação e aluguel só quando as colunas do dono existem", () => {
+  const owner = plain(reader.readPage(standsPage(true)));
+  assert.equal(owner.state, "ok");
+  assert.deepEqual(owner.stands.map(stand => [stand.code, stand.autoRenew, stand.rent?.money, stand.rent?.coins, stand.expires]),
+    [["LEMD-C-01", true, 150000, 800, "2026-12-16"], ["LEMD-C-02", false, 225000, 1200, "2026-12-16"]]);
+  const other = plain(reader.readPage(standsPage(false)));
+  assert.equal(other.state, "ok");
+  assert.ok(other.stands.every(stand => !("autoRenew" in stand) && !("rent" in stand)));
+});
+
+test("o aluguel (P$) nunca vai ao vagas.json público; vai à parte para o histórico cifrado", async () => {
+  const { standRates, standRents } = await import(file("coletor/publicacao.mjs"));
+  const rows = plain(reader.readPage(standsPage(true))).stands;
+  const at = "2026-12-10T12:00:00.000Z";
+  const published = standRates(null, rows, at);
+  assert.ok(published.every(stand => !("rent" in stand)), "standRates tira o aluguel");
+  assert.ok(!JSON.stringify(published).includes("150000"), "nenhum valor do aluguel sobra no público");
+  assert.deepEqual(published.map(stand => stand.autoRenew), [true, false], "a renovação automática (sem P$) fica");
+  assert.deepEqual(standRents(rows, at), { capturedAt: at, stands: {
+    "LEMD-C-01": { money: 150000, coins: 800 }, "LEMD-C-02": { money: 225000, coins: 1200 } } });
+  assert.equal(standRents(plain(reader.readPage(standsPage(false))).stands, at), null, "sem a coluna do dono, nada");
+  assert.equal(standRents([{ code: "X-1", rent: { money: -5 } }], at), null);
+});
+
+test("vagas vencendo: as próximas 30 dias (e as vencidas), por data, com as sem rota marcadas", () => {
+  const data = stands.read({ capturedAt: "2026-12-10T10:00:00Z", stands: [
+    { code: "ENTC-C-01", airport: "ENTC", size: "large", expires: "2026-12-25", autoRenew: true, routes: { codes: [], destinations: [], count: 0 } },
+    { code: "LEMD-C-01", airport: "LEMD", size: "large", expires: "2026-12-12", routes: { codes: ["VTX0090"], destinations: ["KRDU"], count: 1 } },
+    { code: "OLD-1", airport: "SBGL", expires: "2026-12-08" },
+    { code: "FAR-1", airport: "SBGL", expires: "2027-01-10" },
+    { code: "SEM-1", airport: "SBGL", expires: null },
+    { code: "RUIM-1", airport: "SBGL", expires: "25/12/2026" },
+  ] });
+  assert.equal(data.stands.find(stand => stand.code === "ENTC-C-01").autoRenew, true);
+  assert.equal(data.stands.find(stand => stand.code === "LEMD-C-01").autoRenew, null);
+  assert.deepEqual(plain(stands.expiring(data, { today: "2026-12-10" })), [
+    { code: "OLD-1", airport: "SBGL", size: null, expires: "2026-12-08", daysLeft: -2, autoRenew: null, routes: null, unused: false },
+    { code: "LEMD-C-01", airport: "LEMD", size: "large", expires: "2026-12-12", daysLeft: 2, autoRenew: null, routes: 1, unused: false },
+    { code: "ENTC-C-01", airport: "ENTC", size: "large", expires: "2026-12-25", daysLeft: 15, autoRenew: true, routes: 0, unused: true },
+  ]);
+  assert.equal(stands.expiring(data, { today: "2026-12-10", days: 31 }).length, 4, "10/01 entra com 31 dias");
+  assert.deepEqual(plain(stands.expiring(null, { today: "2026-12-10" })), []);
+  assert.deepEqual(plain(stands.expiring(data, {})), [], "sem o dia de hoje, nada");
+});

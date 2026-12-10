@@ -7,6 +7,8 @@
 // Leitor da aba Vagas da Vortex no PilOps. A extensão injeta este arquivo na página; os testes o carregam
 // num contexto isolado. Só lê o que a tabela mostra: código, cidade, tamanho, barras de carga e passageiros,
 // rotas e validade. Para quem não é dono da companhia, carga, passageiros e rotas aparecem como "—".
+// Só o dono vê também RENOVAÇÃO AUTOMÁTICA e ALUGUEL / MÊS (10/12/2026): lidas quando existem. O aluguel (P$) nunca
+// vai ao vagas.json público: standRates (publicacao.mjs) tira o campo "rent" antes de publicar.
 globalThis.VortexStandsReader = (() => {
   const companyPath = "/app/companies/cmpi0v4et3bukpl0d9hgcj5o1";
   const months = { jan: 1, fev: 2, feb: 2, mar: 3, abr: 4, apr: 4, mai: 5, may: 5, jun: 6, jul: 7, ago: 8, aug: 8,
@@ -52,6 +54,41 @@ globalThis.VortexStandsReader = (() => {
     const match = /(\d{1,2})\s+([a-zç]{3})[a-zç.]*\s+(\d{4})/i.exec(String(text ?? ""));
     const month = match && months[match[2].toLowerCase()];
     return month ? match[3] + "-" + String(month).padStart(2, "0") + "-" + match[1].padStart(2, "0") : null;
+  }
+
+  // Aluguel por mês como o dono vê (print do Astro, 27/11/2026): "P$ 150,000.00 + Pp$ 800.00". P$ é o dinheiro e Pp$
+  // as moedas. Aceita o formato americano (150,000.00) e o brasileiro (150.000,00). Sem valor ("—"), null.
+  function money(raw) {
+    const text = String(raw ?? "").trim();
+    if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(text) || /^\d+\.\d{1,2}$/.test(text)) return Number(text.replace(/,/g, ""));
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(text) || /^\d+,\d{1,2}$/.test(text)) return Number(text.replace(/\./g, "").replace(",", "."));
+    return /^\d+$/.test(text) ? Number(text) : NaN;
+  }
+  function rentOf(text) {
+    const clean = String(text ?? "").replace(/ /g, " ").replace(/\s+/g, " ").trim();
+    const result = {};
+    for (const match of clean.matchAll(/(?<![A-Za-z])(Pp|P)\$\s*(\d[\d.,]*\d|\d)/g)) {
+      const value = money(match[2]);
+      if (Number.isFinite(value)) result[match[1] === "P" ? "money" : "coins"] ??= value;
+    }
+    return result.money === undefined && result.coins === undefined ? null : { ...result, text: clean.slice(0, 80) };
+  }
+
+  // Renovação automática: chave (switch/checkbox) ou texto. Sem como saber, null.
+  function renewOf(cell) {
+    if (!cell) return null;
+    const control = cell.querySelector('[role="switch"], input[type="checkbox"], [aria-checked], [aria-pressed], [data-state="checked"], [data-state="unchecked"]');
+    if (control) {
+      const aria = control.getAttribute("aria-checked") ?? control.getAttribute("aria-pressed");
+      if (aria === "true" || aria === "false") return aria === "true";
+      const state = control.getAttribute("data-state");
+      if (state === "checked" || state === "unchecked") return state === "checked";
+      if (typeof control.checked === "boolean") return control.checked;
+    }
+    const text = cellText(cell).toLowerCase();
+    if (/(^|[^\p{L}])(n[ãa]o|desativad[ao]|desligad[ao]|off|no|disabled|inativ[ao])(?![\p{L}])/u.test(text)) return false;
+    if (/(^|[^\p{L}])(sim|ativad[ao]|ligad[ao]|on|yes|enabled|ativ[ao])(?![\p{L}])/u.test(text)) return true;
+    return null;
   }
 
   // Rotas ligadas à vaga: códigos VTX e aeroportos de destino que aparecem na célula. O dono vê "0 / 10"
@@ -115,6 +152,8 @@ globalThis.VortexStandsReader = (() => {
     const at = { stand: column("VAGA"), size: column("TAMANHO"), cargo: column("CARGA"), pax: column("PASSAGEIRO"),
       routes: column("ROTA"), expires: column("EXPIRA") };
     if (Object.values(at).some(index => index < 0)) return { state: "columns", head };
+    // Colunas só do dono; para quem não é dono elas não existem e a leitura segue sem elas.
+    const renewAt = column("RENOV"), rentAt = column("ALUGUEL");
     const total = Number(/(\d+)\s+Vagas\b/.exec(doc.body.innerText)?.[1]);
     const stands = [];
     let sample = null;
@@ -133,9 +172,13 @@ globalThis.VortexStandsReader = (() => {
         routes: routesOf(cellText(cells[at.routes]), match[1]),
         expires: expiry(cells[at.expires]?.innerText),
       };
+      if (renewAt >= 0) stand.autoRenew = renewOf(cells[renewAt]);
+      if (rentAt >= 0) stand.rent = rentOf(cellText(cells[rentAt]));
       if (!sample && (filled(stand.cargo) || filled(stand.pax) || cellText(cells[at.cargo]).replace(/[—–-]/g, "").trim())) {
         sample = { code, cargo: cells[at.cargo].innerHTML.slice(0, 1500), pax: cells[at.pax].innerHTML.slice(0, 1500),
-          routes: cells[at.routes].innerHTML.slice(0, 600) };
+          routes: cells[at.routes].innerHTML.slice(0, 600),
+          ...(renewAt >= 0 ? { renew: cells[renewAt]?.innerHTML.slice(0, 600) } : {}),
+          ...(rentAt >= 0 ? { rent: cells[rentAt]?.innerHTML.slice(0, 600) } : {}) };
       }
       stands.push(stand);
     }
@@ -143,5 +186,5 @@ globalThis.VortexStandsReader = (() => {
     return { state: "ok", total, stands, sample, withValues: stands.filter(stand => filled(stand.cargo) || filled(stand.pax)).length };
   }
 
-  return { number, amount, expiry, routesOf, readPage };
+  return { number, amount, expiry, routesOf, money, rentOf, renewOf, readPage };
 })();
