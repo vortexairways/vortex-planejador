@@ -162,6 +162,20 @@ export function standRates(previous, stands, at) {
   });
 }
 
+// ---- Vaga em construção (PilOps "New Stands", 10/12/2026) ----
+// A Vortex construiu vagas novas (SBGL-C-08, LEMD-C-08, KJFK-C-08): enquanto a obra dura (7 dias), carga e passageiros
+// mostram "Quando pronta" e a validade "Em construção · Pronta em 6d 18h". Sem barra nenhuma, elas não podem barrar a
+// publicação das outras (de 13:52 a 20h de 10/12 nenhuma vaga foi publicada por isso). Reconhece pelo texto, então vale
+// também para a leitura das extensões antigas, que não marcam "building".
+const standBuildingText = /quando pronta|em constru[çc][ãa]o|when ready|under construction/i;
+const standMeasured = item => Boolean(item && (Number.isFinite(item.value) || Number.isFinite(item.pct) || item.full === true));
+export function standBuilding(row) {
+  if (!row || typeof row !== "object") return false;
+  if (row.building === true) return true;
+  const said = item => item && typeof item === "object" && typeof item.text === "string" && standBuildingText.test(item.text) && !standMeasured(item);
+  return said(row.cargo) && said(row.pax);
+}
+
 // ---- Aluguel das vagas (pedido do Rafael, 10/12/2026) ----
 // O PilOps passou a cobrar o aluguel conforme a lotação do aeroporto (até 74% preço base, 75-99% ×1,5, 100% ×2, também
 // nas renovações automáticas). Só o dono vê o aluguel por mês na aba Vagas. O valor nunca vai ao vagas.json público

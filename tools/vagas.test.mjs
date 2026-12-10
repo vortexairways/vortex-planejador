@@ -200,3 +200,19 @@ test("vagas vencendo: as próximas 30 dias (e as vencidas), por data, com as sem
   assert.deepEqual(plain(stands.expiring(null, { today: "2026-12-10" })), []);
   assert.deepEqual(plain(stands.expiring(data, {})), [], "sem o dia de hoje, nada");
 });
+
+test("vaga em construção (10/12): reconhecida pelo texto e fora das contas de lotação do aeroporto", async () => {
+  const { standBuilding } = await import(file("coletor/publicacao.mjs"));
+  assert.equal(standBuilding({ cargo: { text: "Quando pronta" }, pax: { text: "Quando pronta" } }), true);
+  assert.equal(standBuilding({ building: true }), true);
+  assert.equal(standBuilding({ cargo: { text: "—" }, pax: null }), false);
+  assert.equal(standBuilding({ cargo: { text: "Quando pronta", pct: 10 }, pax: { text: "Quando pronta" } }), false, "com número, não é obra");
+  const bar = pct => ({ value: pct, max: 100, pct });
+  const data = stands.read({ capturedAt: "2026-12-10T22:00:00Z", stands: [
+    { code: "LEMD-C-01", airport: "LEMD", cargo: bar(99), pax: bar(99), routes: { codes: [], destinations: ["KRDU"], count: 1 } },
+    { code: "LEMD-C-08", airport: "LEMD", building: true, cargo: null, pax: null, routes: { codes: [], destinations: [], count: 0 } },
+  ] });
+  assert.equal(data.stands[1].building, true);
+  assert.deepEqual(plain(stands.crowded(data)), [{ code: "LEMD", stands: 1, full: 1 }], "a obra não impede 'todas as vagas lotadas'");
+  assert.equal(stands.forRoute(data, { origin: "LEMD", destination: "KRDU", code: "" }).atAirport, 1);
+});

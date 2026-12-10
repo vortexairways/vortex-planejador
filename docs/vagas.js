@@ -44,6 +44,8 @@ const VortexStands = (() => {
       .map(stand => ({
         code: stand.code, airport: stand.airport, size: stand.size ?? null, expires: stand.expires ?? null,
         autoRenew: typeof stand.autoRenew === "boolean" ? stand.autoRenew : null,
+        // Vaga em construção (PilOps, 10/12/2026): ainda não junta carga nem passageiros.
+        building: stand.building === true,
         cargo: reading(stand.cargo), pax: reading(stand.pax),
         routes: stand.routes ? { codes: list(stand.routes.codes), destinations: list(stand.routes.destinations),
           count: Number.isInteger(stand.routes.count) ? stand.routes.count : null } : null,
@@ -74,7 +76,7 @@ const VortexStands = (() => {
   // A lotação do aeroporto só pode ser atribuída a um trecho quando o vínculo é explícito ou 1:1.
   function routeBinding(data, route, activeRoutes) {
     if (!data || !route || !Array.isArray(activeRoutes)) return null;
-    const here = data.stands.filter(stand => stand.airport === route.origin);
+    const here = data.stands.filter(stand => stand.airport === route.origin && !stand.building);
     const directions = activeRoutes.filter(item => item.origin === route.origin);
     if (!directions.some(item => item.destination === route.destination)) return null;
     const codeIsUnique = route.code && !directions.some(item => item.code === route.code && item.destination !== route.destination);
@@ -90,7 +92,7 @@ const VortexStands = (() => {
   // Vagas na origem da rota. Se alguma vaga lista rotas e inclui esta (código VTX ou destino), valem só essas.
   function forRoute(data, route) {
     if (!data || !route) return null;
-    const here = data.stands.filter(stand => stand.airport === route.origin);
+    const here = data.stands.filter(stand => stand.airport === route.origin && !stand.building);
     const linked = here.filter(stand => stand.routes &&
       (stand.routes.codes.includes(route.code) || stand.routes.destinations.includes(route.destination)));
     const chosen = linked.length ? linked : here;
@@ -116,6 +118,7 @@ const VortexStands = (() => {
     if (!data) return [];
     const by = new Map();
     for (const stand of data.stands) {
+      if (stand.building) continue;
       const item = by.get(stand.airport) ?? { code: stand.airport, stands: 0, full: 0 };
       item.stands++;
       if (isFull(stand)) item.full++;
@@ -132,7 +135,7 @@ const VortexStands = (() => {
   const catKnown = item => Boolean(item && (item.full || finite(item.pct)));
   function flow(data, airport) {
     if (!data) return null;
-    const withRoute = data.stands.filter(stand => stand.airport === airport && (stand.routes?.count ?? 1) > 0);
+    const withRoute = data.stands.filter(stand => stand.airport === airport && !stand.building && (stand.routes?.count ?? 1) > 0);
     const rates = withRoute.filter(stand => stand.rate).map(stand => stand.rate);
     const cargo = rates.map(item => item.cargo).filter(finite), pax = rates.map(item => item.pax).filter(finite);
     if (!cargo.length && !pax.length) return null;
