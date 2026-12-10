@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-10T19:22:15.697Z",
+ "capturedAt": "2026-12-10T19:40:44.530Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -290,20 +290,20 @@
   {
    "prefix": "NG2MKY",
    "model": "Douglas MD-11",
-   "airport": "ENTC",
+   "airport": "UUWW",
    "base": "SBBE",
    "status": "EM USO",
    "wear": {
-    "engine": 44.6,
+    "engine": 46.4,
     "engineMax": 200,
-    "tires": 6,
+    "tires": 7,
     "tiresMax": 90,
-    "brakes": 6,
+    "brakes": 7,
     "brakesMax": 70
    }
   }
  ],
- "wearAt": "2026-12-10T19:22:15.697Z",
+ "wearAt": "2026-12-10T19:40:44.530Z",
  "routes": [
   {
    "origin": "LEMD",
@@ -583,8 +583,8 @@
    "name": "astronauta",
    "role": "ADMIN",
    "level": null,
-   "totalMinutes": 151800,
-   "companyMinutes": 141500,
+   "totalMinutes": 151907,
+   "companyMinutes": 141607,
    "joined": "2026-05-23"
   },
   {
@@ -716,7 +716,7 @@
    "joined": "2026-12-05"
   }
  ],
- "pilotsCapturedAt": "2026-12-10T19:12:26.444Z",
+ "pilotsCapturedAt": "2026-12-10T19:40:44.530Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -765,6 +765,18 @@
    "nm": 2780.13,
    "paid": false,
    "landing": 57.4
+  },
+  {
+   "pilot": "astronauta",
+   "prefix": "NG2MKY",
+   "model": "Douglas MD-11",
+   "origin": "ENTC",
+   "destination": "UUWW",
+   "date": "2026-12-10",
+   "minutes": 107,
+   "nm": 976.34,
+   "paid": false,
+   "landing": 34.32
   },
   {
    "pilot": "astronauta",
@@ -3036,16 +3048,16 @@
   ],
   "models": [
    {
-    "model": "Airbus A380",
-    "count": 25,
-    "perHour": 19950,
-    "perNm": 43
-   },
-   {
     "model": "Douglas MD-11",
     "count": 30,
     "perHour": 12350,
     "perNm": 24.5
+   },
+   {
+    "model": "Airbus A380",
+    "count": 25,
+    "perHour": 19950,
+    "perNm": 43
    },
    {
     "model": "Boeing 787-10 Dreamliner",
