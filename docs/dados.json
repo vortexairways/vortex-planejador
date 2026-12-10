@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-10T19:41:18.756Z",
+ "capturedAt": "2026-12-10T19:52:02.049Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -303,7 +303,7 @@
    }
   }
  ],
- "wearAt": "2026-12-10T19:41:18.756Z",
+ "wearAt": "2026-12-10T19:52:02.049Z",
  "routes": [
   {
    "origin": "LEMD",
@@ -334,11 +334,6 @@
    "origin": "RJTT",
    "destination": "KRDU",
    "code": "VTX0001"
-  },
-  {
-   "origin": "UUWW",
-   "destination": "GCTS",
-   "code": "VTX0000"
   },
   {
    "origin": "SBEG",
@@ -546,6 +541,11 @@
    "code": "VTX0000"
   },
   {
+   "origin": "UUWW",
+   "destination": "GCTS",
+   "code": "VTX0000"
+  },
+  {
    "origin": "GCTS",
    "destination": "CYYT",
    "code": "VTX2222"
@@ -716,7 +716,7 @@
    "joined": "2026-12-05"
   }
  ],
- "pilotsCapturedAt": "2026-12-10T19:41:18.756Z",
+ "pilotsCapturedAt": "2026-12-10T19:52:02.049Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -2863,7 +2863,6 @@
   "KSTL-GCTS": "2026-12-02",
   "UUWW-HLLM": "2026-11-27",
   "RJTT-KRDU": "2026-11-04",
-  "UUWW-GCTS": "2026-11-27",
   "SBEG-SBRF": "2026-11-04",
   "FALE-UTAA": "2026-12-02",
   "LPMT-LPPT": "2026-11-04",
@@ -2905,6 +2904,7 @@
   "LEMD-EFHK": "2026-11-04",
   "ENTC-UUWW": "2026-11-27",
   "GCTS-ENTC": "2026-11-27",
+  "UUWW-GCTS": "2026-11-27",
   "GCTS-CYYT": "2026-11-11",
   "ENTC-HLLM": "2026-11-27",
   "ENTC-GCTS": "2026-11-27",
