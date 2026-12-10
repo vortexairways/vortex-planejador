@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-10T02:22:12.568Z",
+ "capturedAt": "2026-12-10T02:33:35.701Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -303,7 +303,7 @@
    }
   }
  ],
- "wearAt": "2026-12-10T02:22:12.568Z",
+ "wearAt": "2026-12-10T02:33:35.701Z",
  "routes": [
   {
    "origin": "OTHH",
@@ -591,8 +591,8 @@
    "name": "Titanocs",
    "role": null,
    "level": null,
-   "totalMinutes": 29718,
-   "companyMinutes": 17605,
+   "totalMinutes": 29946,
+   "companyMinutes": 17833,
    "joined": "2026-10-20"
   },
   {
@@ -607,8 +607,8 @@
    "name": "nassis89",
    "role": null,
    "level": null,
-   "totalMinutes": 17263,
-   "companyMinutes": 3208,
+   "totalMinutes": 17822,
+   "companyMinutes": 3767,
    "joined": "2026-11-10"
   },
   {
@@ -711,12 +711,12 @@
    "name": "xFlynz",
    "role": null,
    "level": null,
-   "totalMinutes": 2060,
+   "totalMinutes": 2229,
    "companyMinutes": 0,
    "joined": "2026-12-05"
   }
  ],
- "pilotsCapturedAt": "2026-12-09T23:20:40.040Z",
+ "pilotsCapturedAt": "2026-12-10T02:33:35.701Z",
  "flights": [
   {
    "pilot": "astronauta",
