@@ -251,9 +251,15 @@ const VortexFleetMap = (() => {
   // Até a aproximação, a chegada parte do tempo esperado para a rota e o modelo. Em cruzeiro, a velocidade
   // recente sobre o solo ajusta a previsão quando é compatível com essa referência. Entre 240 e 120 nm do destino a
   // velocidade medida entra aos poucos (fora da subida), para a chegada não saltar ao cruzar 120 nm (Codex, 03/12).
-  function eta(remaining, speed, now, { total, minutes, phase } = {}) {
+  // Calibragem de 10/12/2026 (relato do Astro: no início do voo a chegada saía tarde demais e só acertava em cruzeiro).
+  // O tempo esperado da rota inclui uma parte fixa (táxi, subida e descida mais lentas): ~30 min, a mesma do catálogo,
+  // até 40% do tempo. A referência de velocidade passa a ser só a do trecho percorrido (distância / tempo sem a parte
+  // fixa), e a parte de saída (metade da fixa) só entra enquanto o avião não decolou. Antes, logo depois da decolagem,
+  // a conta somava o tempo inteiro da rota de novo, com o táxi e a subida que já tinham passado.
+  function eta(remaining, speed, now, { total, minutes, phase, departed = true } = {}) {
     if (!Number.isFinite(remaining) || remaining < 0 || !Number.isFinite(now)) return null;
-    const reference = total > 0 && minutes > 0 ? validGroundSpeed(total / minutes * 60) : null;
+    const fixed = minutes > 0 ? Math.min(30, minutes * 0.4) : 0;
+    const reference = total > 0 && minutes > 0 ? validGroundSpeed(total / (minutes - fixed) * 60) : null;
     const ground = validGroundSpeed(speed);
     const compatible = reference !== null && ground >= reference * 0.65 && ground <= reference * 1.5;
     if (ground === null && reference === null) return null;
@@ -261,7 +267,8 @@ const VortexFleetMap = (() => {
       : reference === null || remaining <= 120 || phase === "cruzeiro" && compatible ? 1
         : phase === "subida" ? 0 : Math.max(0, (240 - remaining) / 120);
     const hours = (share > 0 ? share / ground : 0) + (share < 1 ? (1 - share) / reference : 0);
-    return now + remaining * hours * 3600000;
+    const departure = !departed && ground === null ? fixed / 2 * 60000 : 0;
+    return now + remaining * hours * 3600000 + departure;
   }
 
   // A escala manda, não o PilOps (30/11): num voo com paradas o PilOps informa o destino final (LEMD → OTHH) enquanto a

@@ -1260,7 +1260,8 @@ function liveFacts(flight) {
   if (air && flight.placed && progress && Number.isFinite(read)) {
     const { total, remaining } = progress;
     const { minutes } = blockEstimate(total, { model: flight.aircraft }, flight.origin, flight.destination);
-    arrival = VortexFleetMap.eta(remaining, ground, read, { total, minutes, phase });
+    arrival = VortexFleetMap.eta(remaining, ground, read, { total, minutes, phase,
+      departed: Boolean(flight.takeoff) || ground !== null });
   }
   // Última leitura válida da trilha com mais de 3 min (revisão do Codex, 30/11): a altitude vem com a idade dela.
   const age = air && Number.isFinite(flight.telemetryAt) && Number.isFinite(read) ? (read - flight.telemetryAt) / 60000 : null;

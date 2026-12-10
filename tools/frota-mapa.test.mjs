@@ -228,7 +228,8 @@ test("painel do voo: chegada estimada pela velocidade sobre o solo", () => {
 test("chegada de um 787 no início de KRDU → SBGL usa a referência da rota", () => {
   const read = Date.parse("2026-12-01T12:38:00Z");
   const leg = { total: 4061, minutes: 530 };
-  const byRoute = read + 4053 / 4061 * 530 * 60000;
+  // A referência tira a parte fixa da rota (30 min de táxi, subida e descida): 500 min para os 4.061 nm.
+  const byRoute = read + 4053 / 4061 * 500 * 60000;
   for (const speed of [164, 245, 5900, null]) {
     assert.ok(Math.abs(fleetMap.eta(4053, speed, read, { ...leg, phase: "subida" }) - byRoute) < 1);
   }
@@ -246,10 +247,25 @@ test("chegada prevista não salta ao cruzar 240 e 120 nm em descida (Codex, 03/1
     }
   }
   assert.ok(Math.abs(fleetMap.eta(120, 220, 0, leg) - 120 / 220 * 3600000) < 1);
-  assert.ok(Math.abs(fleetMap.eta(240, 220, 0, leg) - 240 / 500 * 3600000) < 1);
-  assert.ok(Math.abs(fleetMap.eta(200, 220, 0, { ...leg, phase: "subida" }) - 200 / 500 * 3600000) < 1);
-  assert.ok(Math.abs(fleetMap.eta(200, null, 0, leg) - 200 / 500 * 3600000) < 1);
+  const cruise = 5000 / 570 * 60; // 600 min da rota menos 30 min fixos
+  assert.ok(Math.abs(fleetMap.eta(240, 220, 0, leg) - 240 / cruise * 3600000) < 1);
+  assert.ok(Math.abs(fleetMap.eta(200, 220, 0, { ...leg, phase: "subida" }) - 200 / cruise * 3600000) < 1);
+  assert.ok(Math.abs(fleetMap.eta(200, null, 0, leg) - 200 / cruise * 3600000) < 1);
   assert.ok(Math.abs(fleetMap.eta(200, 400, 0) - 200 / 400 * 3600000) < 1);
+});
+
+test("início do voo não soma de novo o táxi e a subida (relato do Astro, 10/12)", () => {
+  // MD-11 numa rota de 2.000 nm que leva 280 min no histórico: 30 min fixos, 250 min no trecho.
+  const leg = { total: 2000, minutes: 280 };
+  const min = stamp => stamp / 60000;
+  // Acabou de decolar (subindo, 10 nm percorridos): chega em ~249 min, não nos 280 min da rota inteira.
+  assert.ok(Math.abs(min(fleetMap.eta(1990, 180, 0, { ...leg, phase: "subida" })) - 1990 / 2000 * 250) < 0.01);
+  // Ainda parado, sem decolagem: soma a metade de saída da parte fixa (15 min).
+  assert.ok(Math.abs(min(fleetMap.eta(2000, null, 0, { ...leg, departed: false })) - (250 + 15)) < 0.01);
+  // Em cruzeiro, a velocidade medida continua mandando.
+  assert.equal(fleetMap.eta(1500, 500, 0, { ...leg, phase: "cruzeiro" }), 3 * 3600000);
+  // Rota curta: a parte fixa não passa de 40% do tempo (60 min → 24 min fixos).
+  assert.ok(Math.abs(min(fleetMap.eta(300, null, 0, { total: 300, minutes: 60 })) - 36) < 0.01);
 });
 
 test("painel do voo: horário de Brasília inclui o dia se a chegada for após a meia-noite", () => {
@@ -264,7 +280,8 @@ test("painel do voo: horário de Brasília inclui o dia se a chegada for após a
     lat: 35.77, lon: -78.77, placed: true, state: "IN_FLIGHT", altitude: 3500, heading: 173, speed: 245,
     motion: { ground: 164, rate: 1000 }, telemetryAt: Date.parse(liveState.at) };
   const facts = liveFacts(flight);
-  assert.match(facts.arrival, /^≈ 18:2[67]$/);
+  // Já subindo: 500 min da rota sem os 30 min fixos (calibragem de 10/12), não os 530 min.
+  assert.match(facts.arrival, /^≈ 17:5[67]$/);
   assert.equal(facts.speed, "245 kts");
   assert.equal(liveFacts({ ...flight, telemetryAt: flight.telemetryAt - 181000 }).phase, "voo");
   assert.equal(liveFacts({ ...flight, placed: false }).arrival, "");
