@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-11T04:18:11.570Z",
+ "capturedAt": "2026-12-11T04:29:56.068Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -262,7 +262,7 @@
    "model": "Boeing 747-8",
    "airport": "OTHH",
    "base": "SBGL",
-   "status": "Sem alerta no cartão",
+   "status": "EM USO",
    "wear": {
     "engine": 40.5,
     "engineMax": 200,
@@ -303,7 +303,7 @@
    }
   }
  ],
- "wearAt": "2026-12-11T04:18:11.570Z",
+ "wearAt": "2026-12-11T04:29:56.068Z",
  "routes": [
   {
    "origin": "GCTS",
