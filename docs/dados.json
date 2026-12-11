@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-11T12:27:26.183Z",
+ "capturedAt": "2026-12-11T12:40:48.073Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -303,7 +303,7 @@
    }
   }
  ],
- "wearAt": "2026-12-11T12:27:26.183Z",
+ "wearAt": "2026-12-11T12:40:48.073Z",
  "routes": [
   {
    "origin": "EFHK",
@@ -359,11 +359,6 @@
    "origin": "UUWW",
    "destination": "GCTS",
    "code": "VTX0000"
-  },
-  {
-   "origin": "LEMD",
-   "destination": "OTHH",
-   "code": "VTX0001"
   },
   {
    "origin": "LPMT",
@@ -564,6 +559,11 @@
    "origin": "SBKP",
    "destination": "SBGL",
    "code": "VTX0006"
+  },
+  {
+   "origin": "LEMD",
+   "destination": "OTHH",
+   "code": "VTX0001"
   }
  ],
  "hubs": [
@@ -2952,7 +2952,6 @@
   "OMDM-LEMD": "2026-12-07",
   "ENTC-HLLM": "2026-11-27",
   "UUWW-GCTS": "2026-11-27",
-  "LEMD-OTHH": "2026-11-04",
   "LPMT-LPPT": "2026-11-04",
   "SBEG-SBRF": "2026-11-04",
   "EFHK-OTHH": "2026-11-04",
@@ -2992,7 +2991,8 @@
   "OTHH-RJTT": "2026-11-04",
   "RJTT-LEMD": "2026-11-04",
   "GCTS-ENTC": "2026-11-27",
-  "SBKP-SBGL": "2026-11-06"
+  "SBKP-SBGL": "2026-11-06",
+  "LEMD-OTHH": "2026-11-04"
  },
  "fuelStats": {
   "routes": [
@@ -3132,16 +3132,16 @@
   ],
   "models": [
    {
-    "model": "Douglas MD-11",
-    "count": 30,
-    "perHour": 12350,
-    "perNm": 25
-   },
-   {
     "model": "Airbus A380",
     "count": 25,
     "perHour": 19950,
     "perNm": 43
+   },
+   {
+    "model": "Douglas MD-11",
+    "count": 30,
+    "perHour": 12350,
+    "perNm": 24.5
    },
    {
     "model": "Boeing 787-10 Dreamliner",
