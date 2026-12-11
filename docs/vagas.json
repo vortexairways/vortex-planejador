@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-11T02:40:10.394Z",
+ "capturedAt": "2026-12-11T02:46:15.167Z",
  "total": 228,
  "stands": [
   {
@@ -6806,10 +6806,10 @@
    "cargo": {
     "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.928 / 90.000 lbs 100% 89.928 lbs / 90.000 lbs",
+    "pct": 165,
+    "text": "148.945 / 90.000 lbs 165% 148.945 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 89928
+    "value": 148945
    },
    "city": "Moscow, RU",
    "code": "UUWW-C-02",
@@ -7673,11 +7673,12 @@
    "airport": "HLLM",
    "autoRenew": false,
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 20,
-    "text": "18.335 / 90.000 lbs 20% 18.335 lbs / 90.000 lbs",
+    "pct": 100,
+    "text": "89.985 / 90.000 lbs 100% 89.985 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 18335
+    "value": 89985
    },
    "city": "Tripoli, LY",
    "code": "HLLM-C-04",
@@ -8354,19 +8355,20 @@
    "cargo": {
     "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.991 / 90.000 lbs 100% 89.991 lbs / 90.000 lbs",
+    "pct": 200,
+    "text": "179.985 / 90.000 lbs 200% 179.985 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 89991
+    "value": 179985
    },
    "city": "Tromsø, NO",
    "code": "ENTC-C-03",
    "expires": "2027-04-24",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 98,
-    "text": "1.477 / 1.500 98% 1.477 / 1.500",
-    "value": 1477
+    "pct": 124,
+    "text": "1.858 / 1.500 124% 1.858 / 1.500",
+    "value": 1858
    },
    "routes": {
     "codes": [],
@@ -9806,6 +9808,47 @@
    }
   },
   {
+   "airport": "SBKP",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 99,
+    "text": "89.331 / 90.000 lbs 99% 89.331 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 89331
+   },
+   "city": "Campinas, BR",
+   "code": "SBKP-C-02",
+   "expires": "2027-10-28",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1.497 / 1.500 100% 1.497 / 1.500",
+    "value": 1497
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     1678.5,
+     0,
+     15711.7,
+     3997,
+     3661.2,
+     16495.2,
+     0,
+     0
+    ]
+   }
+  },
+  {
    "airport": "SBRJ",
    "autoRenew": false,
    "cargo": {
@@ -9850,47 +9893,6 @@
      0,
      0,
      0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "SBKP",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "89.331 / 90.000 lbs 99% 89.331 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 89331
-   },
-   "city": "Campinas, BR",
-   "code": "SBKP-C-02",
-   "expires": "2027-10-28",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1.497 / 1.500 100% 1.497 / 1.500",
-    "value": 1497
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     1678.5,
-     0,
-     15711.7,
-     3997,
-     3661.2,
-     16495.2,
      0,
      0
     ]

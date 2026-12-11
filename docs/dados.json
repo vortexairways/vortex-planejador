@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-11T02:40:10.394Z",
+ "capturedAt": "2026-12-11T02:46:15.167Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -303,8 +303,18 @@
    }
   }
  ],
- "wearAt": "2026-12-11T02:40:10.394Z",
+ "wearAt": "2026-12-11T02:46:15.167Z",
  "routes": [
+  {
+   "origin": "ENTC",
+   "destination": "GCTS",
+   "code": "VTX0000"
+  },
+  {
+   "origin": "UUWW",
+   "destination": "GCTS",
+   "code": "VTX0000"
+  },
   {
    "origin": "SBGL",
    "destination": "KRDU",
@@ -341,11 +351,6 @@
    "code": "VTX4444"
   },
   {
-   "origin": "ENTC",
-   "destination": "GCTS",
-   "code": "VTX0000"
-  },
-  {
    "origin": "FALE",
    "destination": "UTAA",
    "code": "VTX0002"
@@ -353,6 +358,11 @@
   {
    "origin": "HLLM",
    "destination": "GCTS",
+   "code": "VTX0000"
+  },
+  {
+   "origin": "HLLM",
+   "destination": "ENTC",
    "code": "VTX0000"
   },
   {
@@ -419,11 +429,6 @@
    "origin": "LEMD",
    "destination": "SBGL",
    "code": "VTX0009"
-  },
-  {
-   "origin": "UUWW",
-   "destination": "GCTS",
-   "code": "VTX0000"
   },
   {
    "origin": "LEMD",
@@ -554,11 +559,6 @@
    "origin": "EFHK",
    "destination": "OTHH",
    "code": "VTX0091"
-  },
-  {
-   "origin": "HLLM",
-   "destination": "ENTC",
-   "code": "VTX0000"
   },
   {
    "origin": "SBKP",
@@ -716,7 +716,7 @@
    "joined": "2026-12-05"
   }
  ],
- "pilotsCapturedAt": "2026-12-11T02:21:00.526Z",
+ "pilotsCapturedAt": "2026-12-11T02:46:15.167Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -2893,6 +2893,8 @@
  ],
  "flightsSince": "2026-11-02",
  "routesSeen": {
+  "ENTC-GCTS": "2026-11-27",
+  "UUWW-GCTS": "2026-11-27",
   "SBGL-KRDU": "2026-11-30",
   "RODN-KSTL": "2026-12-02",
   "KSTL-GCTS": "2026-12-02",
@@ -2900,9 +2902,9 @@
   "GCTS-SBRF": "2026-12-02",
   "UUWW-HLLM": "2026-11-27",
   "RJTT-OMDM": "2026-11-06",
-  "ENTC-GCTS": "2026-11-27",
   "FALE-UTAA": "2026-12-02",
   "HLLM-GCTS": "2026-11-27",
+  "HLLM-ENTC": "2026-11-27",
   "ENTC-UUWW": "2026-11-27",
   "SBRF-FALE": "2026-12-02",
   "OTHH-RJTT": "2026-11-04",
@@ -2916,7 +2918,6 @@
   "RJTT-EFHK": "2026-11-04",
   "RJTT-LEMD": "2026-11-04",
   "LEMD-SBGL": "2026-11-04",
-  "UUWW-GCTS": "2026-11-27",
   "LEMD-EFHK": "2026-11-04",
   "UUWW-ENTC": "2026-11-27",
   "OMDM-RJTT": "2026-11-06",
@@ -2943,7 +2944,6 @@
   "ENTC-HLLM": "2026-11-27",
   "LEMD-RJTT": "2026-11-04",
   "EFHK-OTHH": "2026-11-04",
-  "HLLM-ENTC": "2026-11-27",
   "SBKP-SBGL": "2026-11-06"
  },
  "fuelStats": {
