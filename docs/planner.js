@@ -1110,7 +1110,7 @@ function drawFleetMap() {
     for (const offset of offsets) {
       const line = L.polyline(shifted(points, offset), { color: active ? (missionTheme === "dark" ? "#ff8a87" : "#b93248") : mapRouteColor(pair.origin, pair.destination),
         ...style, opacity: active ? 1 : style.opacity, weight: active ? Math.max(4.6, style.weight + 1.2) : style.weight, lineCap: "round" });
-      line.bindTooltip(info, { className: "efb-tip", sticky: true }).addTo(fleetLayers.routes);
+      line.bindTooltip(element("span", "", info), { className: "efb-tip", sticky: true }).addTo(fleetLayers.routes);
       if (active) line.bringToFront();
       if (mission.panel) line.on("click", () => missionInspect(choice));
     }
@@ -1493,7 +1493,7 @@ function drawLive() {
       marker.setLatLng([flight.lat, flight.lon + offsets[index]]);
       marker.setIcon(liveIcon(flight));
       marker.setZIndexOffset(picked ? 4000 : 3000);
-      if (marker.getTooltip()) marker.setTooltipContent(tip);
+      if (marker.getTooltip()) marker.setTooltipContent(element("span", "", tip));
     });
   }
   // Com um voo escolhido, ele fica vermelho e os outros cinza (style.css).
@@ -4649,7 +4649,7 @@ function drawPilotMap(flights) {
   for (const code of new Set(known.flatMap(flight => [flight.origin, flight.destination]))) {
     for (const offset of offsets) {
       L.circleMarker([airports[code].lat, airports[code].lon + offset], { radius: 4, color: "#05080e", weight: 1.5,
-        fillColor: "#ffffff", fillOpacity: 1 }).bindTooltip(placeLabel(code)).addTo(pilotLayer);
+        fillColor: "#ffffff", fillOpacity: 1 }).bindTooltip(element("span", "", placeLabel(code))).addTo(pilotLayer);
     }
   }
   const frame = VortexFleetMap.bounds(points);

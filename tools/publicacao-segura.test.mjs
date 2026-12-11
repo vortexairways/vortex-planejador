@@ -292,3 +292,19 @@ test("rotas novas: cada rota guarda o dia em que apareceu; a data antiga segue e
   assert.deepEqual(safe.routesSeen, first.routesSeen);
   assert.deepEqual(publicSnapshot({ ...first, routesSeen: { "LEMD-KRDU": "ontem", "XXXX-YYYY": "2026-12-01" } }).routesSeen, {});
 });
+
+test("site com CSP e sem script embutido; balões do mapa só com texto (11/12/2026)", () => {
+  const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
+  const planner = readFileSync(new URL("../docs/planner.js", import.meta.url), "utf8");
+  const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(html)?.[1] ?? "";
+  assert.match(csp, /script-src 'self' https:\/\/unpkg\.com(;|$)/, "scripts só do próprio site e do Leaflet");
+  assert.doesNotMatch(csp, /script-src[^;]*'unsafe-(inline|eval)'/);
+  assert.match(csp, /object-src 'none'/);
+  assert.equal(/<script>/.test(html), false, "script embutido seria bloqueado pela CSP");
+  assert.equal(/\son[a-z]+="/.test(html), false, "atributo on... seria bloqueado pela CSP");
+  // O Leaflet trata texto em balão como HTML: só elemento montado por element() (textContent).
+  const tips = [...planner.matchAll(/\.(?:bindTooltip|setTooltipContent|bindPopup|setPopupContent)\((.{0,40})/g)].map(m => m[1].trim());
+  assert.ok(tips.length >= 5);
+  // Aceita: element(...), a variável tip (um element), "" (vazio) e () => função que monta o elemento (parkPopup/crowdedPopup).
+  for (const arg of tips) assert.match(arg, /^(element\(|tip,|"",|\(\) => (parkPopup|crowdedPopup)\()/, "balão com texto cru: " + arg);
+});

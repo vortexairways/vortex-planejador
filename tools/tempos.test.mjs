@@ -75,7 +75,8 @@ test("registros conferidos preservam referências diferentes para 787-10 e MD-11
 });
 
 test("interface remove importação e consultas SimBrief", () => {
-  const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
+  // A CSP (11/12/2026) libera www.simbrief.com para a importação da Admin; ela não é interface, então fica de fora.
+  const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8").replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, "");
   const planner = readFileSync(new URL("../docs/planner.js", import.meta.url), "utf8");
   assert.ok(!/simbrief|Pilot ID|Importar último plano/i.test(html));
   assert.ok(!/xml.fetcher|tempos-simbrief.json|renderSimBrief|loadSimBrief/.test(planner));

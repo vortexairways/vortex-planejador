@@ -7,6 +7,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://unpkg.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.simbrief.com https://api.flightplandatabase.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Mapa, frota, rotas e planejamento de trechos da Vortex Airways no PilOps. Map, fleet, routes and leg planning for Vortex Airways on PilOps.">
   <meta name="theme-color" content="#050b24">
@@ -24,9 +25,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="./style.css?v=41">
-  <script>
-    try { if (localStorage.getItem("vortex-tema") === "light") document.documentElement.dataset.vortexTheme = "light"; } catch {}
-  </script>
+  <script src="./tema.js?v=1"></script>
   <link rel="stylesheet" href="./mission-console.css?v=12">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./aeroportos-rede.js?v=1"></script>
@@ -43,7 +42,7 @@
   <script defer src="./frota-mapa.js?v=11"></script>
   <script defer src="./reservas.js?v=3"></script>
   <script defer src="./escala.js?v=3"></script>
-  <script defer src="./planner.js?v=74"></script>
+  <script defer src="./planner.js?v=75"></script>
 </head>
 <body>
   <header class="top">
