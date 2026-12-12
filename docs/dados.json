@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-12T16:20:13.384Z",
+ "capturedAt": "2026-12-12T16:40:10.575Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -303,7 +303,7 @@
    }
   }
  ],
- "wearAt": "2026-12-12T16:20:13.384Z",
+ "wearAt": "2026-12-12T16:40:10.575Z",
  "routes": [
   {
    "origin": "GCTS",
@@ -3228,6 +3228,12 @@
   ],
   "models": [
    {
+    "model": "Airbus A380",
+    "count": 25,
+    "perHour": 19950,
+    "perNm": 43
+   },
+   {
     "model": "Douglas MD-11",
     "count": 30,
     "perHour": 12350,
@@ -3235,15 +3241,9 @@
    },
    {
     "model": "Boeing 787-10 Dreamliner",
-    "count": 9,
-    "perHour": 11750,
+    "count": 8,
+    "perHour": 12150,
     "perNm": 28
-   },
-   {
-    "model": "Airbus A380",
-    "count": 25,
-    "perHour": 19950,
-    "perNm": 43
    },
    {
     "model": "Airbus A330",
