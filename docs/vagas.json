@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-12T05:31:53.481Z",
+ "capturedAt": "2026-12-12T05:40:09.262Z",
  "total": 228,
  "stands": [
   {
@@ -9172,6 +9172,46 @@
    }
   },
   {
+   "airport": "SBCT",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 99,
+    "text": "88.749 / 90.000 lbs 99% 88.749 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 88749
+   },
+   "city": "Curitiba, BR",
+   "code": "SBCT-C-02",
+   "expires": "2027-10-03",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1.499 / 1.500 100% 1.499 / 1.500",
+    "value": 1499
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     368.7
+    ],
+    "pax": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
    "airport": "LTAI",
    "autoRenew": false,
    "cargo": {
@@ -9295,46 +9335,6 @@
      0,
      0,
      0,
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "SBCT",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "88.749 / 90.000 lbs 99% 88.749 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 88749
-   },
-   "city": "Curitiba, BR",
-   "code": "SBCT-C-02",
-   "expires": "2027-10-03",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1.499 / 1.500 100% 1.499 / 1.500",
-    "value": 1499
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     0,
-     368.7
-    ],
-    "pax": [
      0,
      0,
      0
@@ -9994,6 +9994,46 @@
    "airport": "RJTT",
    "autoRenew": false,
    "cargo": {
+    "max": 90000,
+    "pct": 99,
+    "text": "88.781 / 90.000 lbs 99% 88.781 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 88781
+   },
+   "city": "Tokyo, JP",
+   "code": "RJTT-C-01",
+   "expires": "2027-10-29",
+   "pax": {
+    "max": 1500,
+    "pct": 97,
+    "text": "1.462 / 1.500 97% 1.462 / 1.500",
+    "value": 1462
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     16592.1,
+     13702.7,
+     15857.2,
+     6604.5,
+     5149.3,
+     4909.3,
+     9534.2,
+     6787
+    ]
+   }
+  },
+  {
+   "airport": "RJTT",
+   "autoRenew": false,
+   "cargo": {
     "full": true,
     "max": 90000,
     "pct": 100,
@@ -10114,46 +10154,6 @@
      0,
      0,
      0
-    ]
-   }
-  },
-  {
-   "airport": "RJTT",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "88.781 / 90.000 lbs 99% 88.781 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 88781
-   },
-   "city": "Tokyo, JP",
-   "code": "RJTT-C-01",
-   "expires": "2027-10-29",
-   "pax": {
-    "max": 1500,
-    "pct": 97,
-    "text": "1.462 / 1.500 97% 1.462 / 1.500",
-    "value": 1462
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     16592.1,
-     13702.7,
-     15857.2,
-     6604.5,
-     5149.3,
-     4909.3,
-     9534.2,
-     6787
     ]
    }
   },
@@ -10608,22 +10608,20 @@
    "airport": "LEMD",
    "autoRenew": false,
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "90.000 / 90.000 lbs 100% 90.000 lbs / 90.000 lbs",
+    "pct": 0,
+    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 90000
+    "value": 0
    },
    "city": "Madrid, ES",
    "code": "LEMD-C-05",
    "expires": "2027-11-28",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1.499 / 1.500 100% 1.499 / 1.500",
-    "value": 1499
+    "pct": 75,
+    "text": "1.119 / 1.500 75% 1.119 / 1.500",
+    "value": 1119
    },
    "routes": {
     "codes": [],
