@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-12T01:16:24.705Z",
+ "capturedAt": "2026-12-12T01:40:09.193Z",
  "total": 228,
  "stands": [
   {
@@ -8625,7 +8625,7 @@
    }
   },
   {
-   "airport": "SMJP",
+   "airport": "UWSG",
    "autoRenew": false,
    "cargo": {
     "max": 90000,
@@ -8634,8 +8634,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Zandery, SR",
-   "code": "SMJP-C-01",
+   "city": "Saratov, RU",
+   "code": "UWSG-C-02",
    "expires": "2027-04-24",
    "pax": {
     "max": 1500,
@@ -8675,7 +8675,7 @@
    }
   },
   {
-   "airport": "UWSG",
+   "airport": "SMJP",
    "autoRenew": false,
    "cargo": {
     "max": 90000,
@@ -8684,8 +8684,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Saratov, RU",
-   "code": "UWSG-C-02",
+   "city": "Zandery, SR",
+   "code": "SMJP-C-01",
    "expires": "2027-04-24",
    "pax": {
     "max": 1500,
@@ -9175,6 +9175,46 @@
    }
   },
   {
+   "airport": "SBCT",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 99,
+    "text": "88.793 / 90.000 lbs 99% 88.793 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 88793
+   },
+   "city": "Curitiba, BR",
+   "code": "SBCT-C-02",
+   "expires": "2027-10-03",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1.499 / 1.500 100% 1.499 / 1.500",
+    "value": 1499
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     368.7
+    ],
+    "pax": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
    "airport": "LTAI",
    "autoRenew": false,
    "cargo": {
@@ -9218,46 +9258,6 @@
      0,
      0,
      0,
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "SBCT",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "88.793 / 90.000 lbs 99% 88.793 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 88793
-   },
-   "city": "Curitiba, BR",
-   "code": "SBCT-C-02",
-   "expires": "2027-10-03",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1.499 / 1.500 100% 1.499 / 1.500",
-    "value": 1499
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     0,
-     368.7
-    ],
-    "pax": [
      0,
      0,
      0
@@ -9514,16 +9514,17 @@
    "size": "large",
    "ritmo": {
     "carga": [
-     3629.1,
      2589,
      63009.7,
      4977.3,
      25355.3,
      0,
      0,
+     0,
      0
     ],
     "pax": [
+     0,
      0,
      0,
      0,
@@ -9989,6 +9990,46 @@
    "airport": "RJTT",
    "autoRenew": false,
    "cargo": {
+    "max": 90000,
+    "pct": 99,
+    "text": "88.761 / 90.000 lbs 99% 88.761 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 88761
+   },
+   "city": "Tokyo, JP",
+   "code": "RJTT-C-01",
+   "expires": "2027-10-29",
+   "pax": {
+    "max": 1500,
+    "pct": 99,
+    "text": "1.485 / 1.500 99% 1.485 / 1.500",
+    "value": 1485
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     16592.1,
+     13702.7,
+     15857.2,
+     6604.5,
+     5149.3,
+     4909.3,
+     9534.2,
+     6787
+    ]
+   }
+  },
+  {
+   "airport": "RJTT",
+   "autoRenew": false,
+   "cargo": {
     "full": true,
     "max": 90000,
     "pct": 100,
@@ -10095,59 +10136,19 @@
    "size": "large",
    "ritmo": {
     "carga": [
-     0,
      11883.8,
      0,
      0,
      6026.3,
      0,
      5506.6,
+     0,
      0
     ],
     "pax": [
      0,
      0,
      0
-    ]
-   }
-  },
-  {
-   "airport": "RJTT",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "88.761 / 90.000 lbs 99% 88.761 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 88761
-   },
-   "city": "Tokyo, JP",
-   "code": "RJTT-C-01",
-   "expires": "2027-10-29",
-   "pax": {
-    "max": 1500,
-    "pct": 99,
-    "text": "1.485 / 1.500 99% 1.485 / 1.500",
-    "value": 1485
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     16592.1,
-     13702.7,
-     15857.2,
-     6604.5,
-     5149.3,
-     4909.3,
-     9534.2,
-     6787
     ]
    }
   },
@@ -10680,54 +10681,6 @@
    }
   },
   {
-   "airport": "LEMD",
-   "autoRenew": false,
-   "cargo": {
-    "full": true,
-    "max": 90000,
-    "pct": 100,
-    "text": "89.981 / 90.000 lbs 100% 89.981 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 89981
-   },
-   "city": "Madrid, ES",
-   "code": "LEMD-C-01",
-   "expires": "2028-01-18",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1.500 / 1.500 100% 1.500 / 1.500",
-    "value": 1500
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     1670.7,
-     0,
-     3677,
-     0,
-     9960,
-     0,
-     15105.3,
-     0
-    ],
-    "pax": [
-     0,
-     613.4,
-     0,
-     0
-    ]
-   }
-  },
-  {
    "airport": "EFHK",
    "autoRenew": false,
    "cargo": {
@@ -10818,6 +10771,54 @@
      0,
      0,
      79.7,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "LEMD",
+   "autoRenew": false,
+   "cargo": {
+    "full": true,
+    "max": 90000,
+    "pct": 100,
+    "text": "89.981 / 90.000 lbs 100% 89.981 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 89981
+   },
+   "city": "Madrid, ES",
+   "code": "LEMD-C-01",
+   "expires": "2028-01-18",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1.500 / 1.500 100% 1.500 / 1.500",
+    "value": 1500
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     1670.7,
+     0,
+     3677,
+     0,
+     9960,
+     0,
+     15105.3,
+     0
+    ],
+    "pax": [
+     0,
+     613.4,
+     0,
      0
     ]
    }
