@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-12T22:40:09.594Z",
+ "capturedAt": "2026-12-12T22:54:30.298Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -303,7 +303,7 @@
    }
   }
  ],
- "wearAt": "2026-12-12T22:40:09.594Z",
+ "wearAt": "2026-12-12T22:54:30.298Z",
  "routes": [
   {
    "origin": "GCTS",
@@ -620,8 +620,8 @@
    "name": "Flandy",
    "role": null,
    "level": null,
-   "totalMinutes": 9060,
-   "companyMinutes": 2261,
+   "totalMinutes": 9361,
+   "companyMinutes": 2426,
    "joined": "2026-12-07"
   },
   {
@@ -692,7 +692,7 @@
    "name": "wolfwet",
    "role": null,
    "level": null,
-   "totalMinutes": 3130,
+   "totalMinutes": 3327,
    "companyMinutes": 0,
    "joined": "2026-11-27"
   },
@@ -721,7 +721,7 @@
    "joined": "2026-12-05"
   }
  ],
- "pilotsCapturedAt": "2026-12-12T17:34:02.694Z",
+ "pilotsCapturedAt": "2026-12-12T22:54:30.298Z",
  "flights": [
   {
    "pilot": "astronauta",
