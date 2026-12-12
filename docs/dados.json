@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-12T12:40:11.232Z",
+ "capturedAt": "2026-12-12T12:45:38.666Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -292,7 +292,7 @@
    "model": "Douglas MD-11",
    "airport": "KRDU",
    "base": "SBBE",
-   "status": "Sem alerta no cartão",
+   "status": "EM USO",
    "wear": {
     "engine": 78,
     "engineMax": 200,
@@ -303,7 +303,7 @@
    }
   }
  ],
- "wearAt": "2026-12-12T12:40:11.232Z",
+ "wearAt": "2026-12-12T12:45:38.666Z",
  "routes": [
   {
    "origin": "GCTS",
@@ -583,8 +583,8 @@
    "name": "astronauta",
    "role": "ADMIN",
    "level": null,
-   "totalMinutes": 153381,
-   "companyMinutes": 143080,
+   "totalMinutes": 153802,
+   "companyMinutes": 143502,
    "joined": "2026-05-23"
   },
   {
@@ -716,7 +716,7 @@
    "joined": "2026-12-05"
   }
  ],
- "pilotsCapturedAt": "2026-12-12T11:08:39.492Z",
+ "pilotsCapturedAt": "2026-12-12T12:45:38.666Z",
  "flights": [
   {
    "pilot": "astronauta",
@@ -3204,16 +3204,16 @@
   ],
   "models": [
    {
-    "model": "Douglas MD-11",
-    "count": 30,
-    "perHour": 12350,
-    "perNm": 24.5
-   },
-   {
     "model": "Airbus A380",
     "count": 25,
     "perHour": 19950,
     "perNm": 43
+   },
+   {
+    "model": "Douglas MD-11",
+    "count": 30,
+    "perHour": 12350,
+    "perNm": 24.5
    },
    {
     "model": "Boeing 787-10 Dreamliner",
