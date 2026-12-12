@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-12T00:32:25.048Z",
+ "capturedAt": "2026-12-12T00:40:23.613Z",
  "total": 228,
  "stands": [
   {
@@ -9169,6 +9169,45 @@
    }
   },
   {
+   "airport": "SBCT",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 99,
+    "text": "89.544 / 90.000 lbs 99% 89.544 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 89544
+   },
+   "city": "Curitiba, BR",
+   "code": "SBCT-C-02",
+   "expires": "2027-10-03",
+   "pax": {
+    "max": 1500,
+    "pct": 99,
+    "text": "1.489 / 1.500 99% 1.489 / 1.500",
+    "value": 1489
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     368.7
+    ],
+    "pax": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
    "airport": "LTAI",
    "autoRenew": false,
    "cargo": {
@@ -9290,45 +9329,6 @@
      0,
      0,
      0,
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "SBCT",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "89.544 / 90.000 lbs 99% 89.544 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 89544
-   },
-   "city": "Curitiba, BR",
-   "code": "SBCT-C-02",
-   "expires": "2027-10-03",
-   "pax": {
-    "max": 1500,
-    "pct": 99,
-    "text": "1.489 / 1.500 99% 1.489 / 1.500",
-    "value": 1489
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     0,
-     368.7
-    ],
-    "pax": [
      0,
      0,
      0
@@ -9483,19 +9483,19 @@
    "autoRenew": false,
    "cargo": {
     "max": 90000,
-    "pct": 99,
-    "text": "88.901 / 90.000 lbs 99% 88.901 lbs / 90.000 lbs",
+    "pct": 0,
+    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 88901
+    "value": 0
    },
    "city": "Doha, QA",
    "code": "OTHH-C-03",
    "expires": "2027-10-18",
    "pax": {
     "max": 1500,
-    "pct": 98,
-    "text": "1.466 / 1.500 98% 1.466 / 1.500",
-    "value": 1466
+    "pct": 73,
+    "text": "1.092 / 1.500 73% 1.092 / 1.500",
+    "value": 1092
    },
    "routes": {
     "codes": [],
@@ -9981,6 +9981,46 @@
    "airport": "RJTT",
    "autoRenew": false,
    "cargo": {
+    "max": 90000,
+    "pct": 97,
+    "text": "87.590 / 90.000 lbs 97% 87.590 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 87590
+   },
+   "city": "Tokyo, JP",
+   "code": "RJTT-C-01",
+   "expires": "2027-10-29",
+   "pax": {
+    "max": 1500,
+    "pct": 97,
+    "text": "1.460 / 1.500 97% 1.460 / 1.500",
+    "value": 1460
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     16592.1,
+     13702.7,
+     15857.2,
+     6604.5,
+     5149.3,
+     4909.3,
+     9534.2,
+     6787
+    ]
+   }
+  },
+  {
+   "airport": "RJTT",
+   "autoRenew": false,
+   "cargo": {
     "full": true,
     "max": 90000,
     "pct": 100,
@@ -10100,46 +10140,6 @@
      0,
      0,
      0
-    ]
-   }
-  },
-  {
-   "airport": "RJTT",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 97,
-    "text": "87.590 / 90.000 lbs 97% 87.590 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 87590
-   },
-   "city": "Tokyo, JP",
-   "code": "RJTT-C-01",
-   "expires": "2027-10-29",
-   "pax": {
-    "max": 1500,
-    "pct": 97,
-    "text": "1.460 / 1.500 97% 1.460 / 1.500",
-    "value": 1460
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     16592.1,
-     13702.7,
-     15857.2,
-     6604.5,
-     5149.3,
-     4909.3,
-     9534.2,
-     6787
     ]
    }
   },
