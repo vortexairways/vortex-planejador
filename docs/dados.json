@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-13T20:40:14.359Z",
+ "capturedAt": "2026-12-13T20:45:46.054Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -290,20 +290,20 @@
   {
    "prefix": "NG2MKY",
    "model": "Douglas MD-11",
-   "airport": "LEMD",
+   "airport": "EFHK",
    "base": "SBBE",
    "status": "EM USO",
    "wear": {
-    "engine": 93.6,
+    "engine": 97.2,
     "engineMax": 200,
-    "tires": 15,
+    "tires": 16,
     "tiresMax": 90,
-    "brakes": 15,
+    "brakes": 16,
     "brakesMax": 70
    }
   }
  ],
- "wearAt": "2026-12-13T20:40:14.359Z",
+ "wearAt": "2026-12-13T20:45:46.054Z",
  "routes": [
   {
    "origin": "GCTS",
@@ -588,8 +588,8 @@
    "name": "astronauta",
    "role": "ADMIN",
    "level": null,
-   "totalMinutes": 154736,
-   "companyMinutes": 144436,
+   "totalMinutes": 154958,
+   "companyMinutes": 144657,
    "joined": "2026-05-23"
   },
   {
@@ -620,8 +620,8 @@
    "name": "Flandy",
    "role": null,
    "level": null,
-   "totalMinutes": 10077,
-   "companyMinutes": 2936,
+   "totalMinutes": 10363,
+   "companyMinutes": 3193,
    "joined": "2026-12-07"
   },
   {
@@ -692,7 +692,7 @@
    "name": "wolfwet",
    "role": null,
    "level": null,
-   "totalMinutes": 3852,
+   "totalMinutes": 4017,
    "companyMinutes": 0,
    "joined": "2026-11-27"
   },
@@ -721,7 +721,7 @@
    "joined": "2026-12-05"
   }
  ],
- "pilotsCapturedAt": "2026-12-13T16:55:14.461Z",
+ "pilotsCapturedAt": "2026-12-13T20:45:46.054Z",
  "flights": [
   {
    "pilot": "Flandy",
@@ -770,6 +770,18 @@
    "nm": 2372.45,
    "paid": false,
    "landing": 67.53
+  },
+  {
+   "pilot": "astronauta",
+   "prefix": "NG2MKY",
+   "model": "Douglas MD-11",
+   "origin": "LEMD",
+   "destination": "EFHK",
+   "date": "2026-12-13",
+   "minutes": 221,
+   "nm": 1590.35,
+   "paid": false,
+   "landing": 58.27
   },
   {
    "pilot": "astronauta",
@@ -3318,16 +3330,16 @@
   ],
   "models": [
    {
-    "model": "Airbus A380",
-    "count": 25,
-    "perHour": 19950,
-    "perNm": 43
-   },
-   {
     "model": "Douglas MD-11",
     "count": 30,
     "perHour": 12350,
     "perNm": 24.5
+   },
+   {
+    "model": "Airbus A380",
+    "count": 25,
+    "perHour": 19950,
+    "perNm": 43
    },
    {
     "model": "Boeing 787-10 Dreamliner",

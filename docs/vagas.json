@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-13T20:40:14.359Z",
+ "capturedAt": "2026-12-13T20:45:46.054Z",
  "total": 229,
  "stands": [
   {
@@ -9910,6 +9910,46 @@
    }
   },
   {
+   "airport": "SBKP",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 99,
+    "text": "88.684 / 90.000 lbs 99% 88.684 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 88684
+   },
+   "city": "Campinas, BR",
+   "code": "SBKP-C-02",
+   "expires": "2027-10-28",
+   "pax": {
+    "max": 1500,
+    "pct": 99,
+    "text": "1.483 / 1.500 99% 1.483 / 1.500",
+    "value": 1483
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     1678.5,
+     0,
+     15711.7,
+     3997,
+     3661.2,
+     16495.2,
+     0,
+     0
+    ]
+   }
+  },
+  {
    "airport": "SBRJ",
    "autoRenew": false,
    "cargo": {
@@ -9954,46 +9994,6 @@
      0,
      0,
      0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "SBKP",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "88.684 / 90.000 lbs 99% 88.684 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 88684
-   },
-   "city": "Campinas, BR",
-   "code": "SBKP-C-02",
-   "expires": "2027-10-28",
-   "pax": {
-    "max": 1500,
-    "pct": 99,
-    "text": "1.483 / 1.500 99% 1.483 / 1.500",
-    "value": 1483
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     1678.5,
-     0,
-     15711.7,
-     3997,
-     3661.2,
-     16495.2,
      0,
      0
     ]
