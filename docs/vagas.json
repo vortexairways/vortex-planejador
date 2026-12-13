@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-13T03:10:27.980Z",
+ "capturedAt": "2026-12-13T03:40:10.162Z",
  "total": 229,
  "stands": [
   {
@@ -65,6 +65,56 @@
    },
    "city": "Karachi, PK",
    "code": "OPKC-C-03",
+   "expires": "2026-12-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1.500 0% 0 / 1.500",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "GCXO",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Tenerife, ES",
+   "code": "GCXO-C-02",
    "expires": "2026-12-25",
    "pax": {
     "max": 1500,
@@ -215,56 +265,6 @@
    },
    "city": "Ningbo, CN",
    "code": "ZSNB-C-06",
-   "expires": "2026-12-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1.500 0% 0 / 1.500",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "pax": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "GCXO",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Tenerife, ES",
-   "code": "GCXO-C-02",
    "expires": "2026-12-25",
    "pax": {
     "max": 1500,
@@ -854,7 +854,7 @@
    }
   },
   {
-   "airport": "UUWW",
+   "airport": "ZYTL",
    "autoRenew": false,
    "cargo": {
     "max": 90000,
@@ -863,8 +863,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Moscow, RU",
-   "code": "UUWW-C-05",
+   "city": "Ganjingzi, Dalian, CN",
+   "code": "ZYTL-C-06",
    "expires": "2026-12-26",
    "pax": {
     "max": 1500,
@@ -904,7 +904,7 @@
    }
   },
   {
-   "airport": "ZYTL",
+   "airport": "UUWW",
    "autoRenew": false,
    "cargo": {
     "max": 90000,
@@ -913,8 +913,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Ganjingzi, Dalian, CN",
-   "code": "ZYTL-C-06",
+   "city": "Moscow, RU",
+   "code": "UUWW-C-05",
    "expires": "2026-12-26",
    "pax": {
     "max": 1500,
@@ -3976,14 +3976,164 @@
    }
   },
   {
+   "airport": "GCRR",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "San Bartolomé, ES",
+   "code": "GCRR-C-05",
+   "expires": "2027-02-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1.500 0% 0 / 1.500",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "GCXO",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Tenerife, ES",
+   "code": "GCXO-C-01",
+   "expires": "2027-02-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1.500 0% 0 / 1.500",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "KBNA",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Nashville, US",
+   "code": "KBNA-C-06",
+   "expires": "2027-02-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1.500 0% 0 / 1.500",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
    "airport": "ENTC",
    "autoRenew": false,
    "cargo": {
     "max": 90000,
-    "pct": 52,
-    "text": "47.155 / 90.000 lbs 52% 47.155 lbs / 90.000 lbs",
+    "pct": 70,
+    "text": "63.327 / 90.000 lbs 70% 63.327 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 47155
+    "value": 63327
    },
    "city": "Tromsø, NO",
    "code": "ENTC-C-06",
@@ -4005,14 +4155,14 @@
    "size": "large",
    "ritmo": {
     "carga": [
-     0,
      7905.6,
      0,
      12811.9,
      6107.8,
      0,
      12430.9,
-     0
+     0,
+     32667.4
     ],
     "pax": [
      0,
@@ -4438,156 +4588,6 @@
    },
    "city": "Ningbo, CN",
    "code": "ZSNB-C-05",
-   "expires": "2027-02-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1.500 0% 0 / 1.500",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "pax": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "GCRR",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "San Bartolomé, ES",
-   "code": "GCRR-C-05",
-   "expires": "2027-02-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1.500 0% 0 / 1.500",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "pax": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "GCXO",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Tenerife, ES",
-   "code": "GCXO-C-01",
-   "expires": "2027-02-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1.500 0% 0 / 1.500",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "pax": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "KBNA",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Nashville, US",
-   "code": "KBNA-C-06",
    "expires": "2027-02-25",
    "pax": {
     "max": 1500,
@@ -5078,20 +5078,19 @@
    "cargo": {
     "full": true,
     "max": 90000,
-    "pct": 101,
-    "text": "90.829 / 90.000 lbs 101% 90.829 lbs / 90.000 lbs",
+    "pct": 100,
+    "text": "90.099 / 90.000 lbs 100% 90.099 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 90829
+    "value": 90099
    },
    "city": "Milwaukee, US",
    "code": "KMKE-C-07",
    "expires": "2027-03-07",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1.494 / 1.500 100% 1.494 / 1.500",
-    "value": 1494
+    "pct": 99,
+    "text": "1.481 / 1.500 99% 1.481 / 1.500",
+    "value": 1481
    },
    "routes": {
     "codes": [],
@@ -5106,21 +5105,21 @@
    "airport": "GCTS",
    "autoRenew": false,
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 98,
-    "text": "88.177 / 90.000 lbs 98% 88.177 lbs / 90.000 lbs",
+    "pct": 100,
+    "text": "89.744 / 90.000 lbs 100% 89.744 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 88177
+    "value": 89744
    },
    "city": "Tenerife, ES",
    "code": "GCTS-C-06",
    "expires": "2027-03-09",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1.493 / 1.500 100% 1.493 / 1.500",
-    "value": 1493
+    "pct": 99,
+    "text": "1.492 / 1.500 99% 1.492 / 1.500",
+    "value": 1492
    },
    "routes": {
     "codes": [],
@@ -5500,9 +5499,9 @@
    "cargo": {
     "max": 90000,
     "pct": 97,
-    "text": "87.435 / 90.000 lbs 97% 87.435 lbs / 90.000 lbs",
+    "text": "87.335 / 90.000 lbs 97% 87.335 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 87435
+    "value": 87335
    },
    "city": "Campos Dos Goytacazes, BR",
    "code": "SBCP-C-01",
@@ -5510,8 +5509,8 @@
    "pax": {
     "max": 1500,
     "pct": 99,
-    "text": "1.486 / 1.500 99% 1.486 / 1.500",
-    "value": 1486
+    "text": "1.482 / 1.500 99% 1.482 / 1.500",
+    "value": 1482
    },
    "routes": {
     "codes": [],
@@ -5934,10 +5933,10 @@
    "autoRenew": false,
    "cargo": {
     "max": 90000,
-    "pct": 99,
-    "text": "88.812 / 90.000 lbs 99% 88.812 lbs / 90.000 lbs",
+    "pct": 98,
+    "text": "87.824 / 90.000 lbs 98% 87.824 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 88812
+    "value": 87824
    },
    "city": "Dubai, AE",
    "code": "OMDM-C-01",
@@ -5980,19 +5979,19 @@
    "autoRenew": false,
    "cargo": {
     "max": 90000,
-    "pct": 97,
-    "text": "87.367 / 90.000 lbs 97% 87.367 lbs / 90.000 lbs",
+    "pct": 98,
+    "text": "88.127 / 90.000 lbs 98% 88.127 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 87367
+    "value": 88127
    },
    "city": "Dubai, AE",
    "code": "OMDM-C-03",
    "expires": "2027-03-20",
    "pax": {
     "max": 1500,
-    "pct": 94,
-    "text": "1.415 / 1.500 94% 1.415 / 1.500",
-    "value": 1415
+    "pct": 99,
+    "text": "1.488 / 1.500 99% 1.488 / 1.500",
+    "value": 1488
    },
    "routes": {
     "codes": [],
@@ -6018,19 +6017,19 @@
    "autoRenew": false,
    "cargo": {
     "max": 90000,
-    "pct": 99,
-    "text": "89.235 / 90.000 lbs 99% 89.235 lbs / 90.000 lbs",
+    "pct": 97,
+    "text": "87.515 / 90.000 lbs 97% 87.515 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 89235
+    "value": 87515
    },
    "city": "Lisbon, PT",
    "code": "LPPT-C-06",
    "expires": "2027-03-20",
    "pax": {
     "max": 1500,
-    "pct": 98,
-    "text": "1.472 / 1.500 98% 1.472 / 1.500",
-    "value": 1472
+    "pct": 99,
+    "text": "1.481 / 1.500 99% 1.481 / 1.500",
+    "value": 1481
    },
    "routes": {
     "codes": [],
@@ -6192,106 +6191,6 @@
    }
   },
   {
-   "airport": "ROAH",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Naha, JP",
-   "code": "ROAH-C-07",
-   "expires": "2027-03-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1.500 0% 0 / 1.500",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "pax": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "URRP",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Rostov-on-Don, RU",
-   "code": "URRP-C-01",
-   "expires": "2027-03-25",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1.500 0% 0 / 1.500",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "pax": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
    "airport": "MYNN",
    "autoRenew": false,
    "cargo": {
@@ -6403,6 +6302,106 @@
    },
    "city": "El Matorral, ES",
    "code": "GCFV-C-06",
+   "expires": "2027-03-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1.500 0% 0 / 1.500",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "ROAH",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Naha, JP",
+   "code": "ROAH-C-07",
+   "expires": "2027-03-25",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1.500 0% 0 / 1.500",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "URRP",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Rostov-on-Don, RU",
+   "code": "URRP-C-01",
    "expires": "2027-03-25",
    "pax": {
     "max": 1500,
@@ -6756,11 +6755,10 @@
    "code": "UUWW-C-02",
    "expires": "2027-03-26",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1.500 / 1.500 100% 1.500 / 1.500",
-    "value": 1500
+    "pct": 98,
+    "text": "1.468 / 1.500 98% 1.468 / 1.500",
+    "value": 1468
    },
    "routes": {
     "codes": [],
@@ -6802,11 +6800,10 @@
    "code": "UUWW-C-03",
    "expires": "2027-03-26",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1.500 / 1.500 100% 1.500 / 1.500",
-    "value": 1500
+    "pct": 99,
+    "text": "1.479 / 1.500 99% 1.479 / 1.500",
+    "value": 1479
    },
    "routes": {
     "codes": [],
@@ -6837,10 +6834,10 @@
    "autoRenew": false,
    "cargo": {
     "max": 90000,
-    "pct": 94,
-    "text": "84.163 / 90.000 lbs 94% 84.163 lbs / 90.000 lbs",
+    "pct": 90,
+    "text": "81.120 / 90.000 lbs 90% 81.120 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 84163
+    "value": 81120
    },
    "city": "Moscow, RU",
    "code": "UUWW-C-04",
@@ -6849,8 +6846,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1.496 / 1.500 100% 1.496 / 1.500",
-    "value": 1496
+    "text": "1.495 / 1.500 100% 1.495 / 1.500",
+    "value": 1495
    },
    "routes": {
     "codes": [],
@@ -6985,22 +6982,20 @@
    "airport": "FALE",
    "autoRenew": false,
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.995 / 90.000 lbs 100% 89.995 lbs / 90.000 lbs",
+    "pct": 99,
+    "text": "89.169 / 90.000 lbs 99% 89.169 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 89995
+    "value": 89169
    },
    "city": "Durban, ZA",
    "code": "FALE-C-01",
    "expires": "2027-03-30",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1.500 / 1.500 100% 1.500 / 1.500",
-    "value": 1500
+    "pct": 93,
+    "text": "1.400 / 1.500 93% 1.400 / 1.500",
+    "value": 1400
    },
    "routes": {
     "codes": [],
@@ -7038,10 +7033,10 @@
    "autoRenew": false,
    "cargo": {
     "max": 90000,
-    "pct": 96,
-    "text": "86.376 / 90.000 lbs 96% 86.376 lbs / 90.000 lbs",
+    "pct": 98,
+    "text": "88.448 / 90.000 lbs 98% 88.448 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 86376
+    "value": 88448
    },
    "city": "Kadena Air Base, JP",
    "code": "RODN-C-01",
@@ -7140,11 +7135,12 @@
    "airport": "CYYT",
    "autoRenew": false,
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 99,
-    "text": "89.184 / 90.000 lbs 99% 89.184 lbs / 90.000 lbs",
+    "pct": 100,
+    "text": "89.983 / 90.000 lbs 100% 89.983 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 89184
+    "value": 89983
    },
    "city": "St. John's, CA",
    "code": "CYYT-C-07",
@@ -7153,8 +7149,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1.499 / 1.500 100% 1.499 / 1.500",
-    "value": 1499
+    "text": "1.500 / 1.500 100% 1.500 / 1.500",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -7750,8 +7746,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1.498 / 1.500 100% 1.498 / 1.500",
-    "value": 1498
+    "text": "1.500 / 1.500 100% 1.500 / 1.500",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -8342,11 +8338,10 @@
    "code": "ENTC-C-01",
    "expires": "2027-04-24",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1.500 / 1.500 100% 1.500 / 1.500",
-    "value": 1500
+    "pct": 96,
+    "text": "1.447 / 1.500 96% 1.447 / 1.500",
+    "value": 1447
    },
    "routes": {
     "codes": [],
@@ -8393,10 +8388,11 @@
    "code": "ENTC-C-02",
    "expires": "2027-04-24",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 96,
-    "text": "1.434 / 1.500 96% 1.434 / 1.500",
-    "value": 1434
+    "pct": 100,
+    "text": "1.493 / 1.500 100% 1.493 / 1.500",
+    "value": 1493
    },
    "routes": {
     "codes": [],
@@ -8438,10 +8434,11 @@
    "code": "ENTC-C-03",
    "expires": "2027-04-24",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 97,
-    "text": "1.449 / 1.500 97% 1.449 / 1.500",
-    "value": 1449
+    "pct": 100,
+    "text": "1.500 / 1.500 100% 1.500 / 1.500",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -9223,11 +9220,12 @@
    "airport": "SBCT",
    "autoRenew": false,
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 99,
-    "text": "88.703 / 90.000 lbs 99% 88.703 lbs / 90.000 lbs",
+    "pct": 100,
+    "text": "89.818 / 90.000 lbs 100% 89.818 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 88703
+    "value": 89818
    },
    "city": "Curitiba, BR",
    "code": "SBCT-C-02",
@@ -9315,18 +9313,18 @@
    "cargo": {
     "max": 90000,
     "pct": 99,
-    "text": "89.092 / 90.000 lbs 99% 89.092 lbs / 90.000 lbs",
+    "text": "88.718 / 90.000 lbs 99% 88.718 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 89092
+    "value": 88718
    },
    "city": "Buenos Aires, AR",
    "code": "SABE-C-02",
    "expires": "2027-10-03",
    "pax": {
     "max": 1500,
-    "pct": 99,
-    "text": "1.491 / 1.500 99% 1.491 / 1.500",
-    "value": 1491
+    "pct": 97,
+    "text": "1.454 / 1.500 97% 1.454 / 1.500",
+    "value": 1454
    },
    "routes": {
     "codes": [],
@@ -9502,10 +9500,11 @@
    "code": "EFHK-C-02",
    "expires": "2027-10-18",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 99,
-    "text": "1.481 / 1.500 99% 1.481 / 1.500",
-    "value": 1481
+    "pct": 100,
+    "text": "1.500 / 1.500 100% 1.500 / 1.500",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -9592,9 +9591,9 @@
    "cargo": {
     "max": 90000,
     "pct": 95,
-    "text": "85.259 / 90.000 lbs 95% 85.259 lbs / 90.000 lbs",
+    "text": "85.797 / 90.000 lbs 95% 85.797 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 85259
+    "value": 85797
    },
    "city": "Montijo, PT",
    "code": "LPMT-C-01",
@@ -9603,8 +9602,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1.498 / 1.500 100% 1.498 / 1.500",
-    "value": 1498
+    "text": "1.499 / 1.500 100% 1.499 / 1.500",
+    "value": 1499
    },
    "routes": {
     "codes": [],
@@ -9640,181 +9639,6 @@
    },
    "city": "Manaus, BR",
    "code": "SBEG-C-02",
-   "expires": "2027-10-20",
-   "pax": {
-    "max": 1500,
-    "pct": 0,
-    "text": "0 / 1.500 0% 0 / 1.500",
-    "value": 0
-   },
-   "routes": {
-    "codes": [],
-    "count": 0,
-    "destinations": [],
-    "limit": 10,
-    "text": "0 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "pax": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "SBEG",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 98,
-    "text": "88.357 / 90.000 lbs 98% 88.357 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 88357
-   },
-   "city": "Manaus, BR",
-   "code": "SBEG-C-03",
-   "expires": "2027-10-20",
-   "pax": {
-    "max": 1500,
-    "pct": 98,
-    "text": "1.473 / 1.500 98% 1.473 / 1.500",
-    "value": 1473
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large"
-  },
-  {
-   "airport": "SBRF",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 96,
-    "text": "86.037 / 90.000 lbs 96% 86.037 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 86037
-   },
-   "city": "Recife, BR",
-   "code": "SBRF-C-03",
-   "expires": "2027-10-20",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1.495 / 1.500 100% 1.495 / 1.500",
-    "value": 1495
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     4132.6,
-     0,
-     3434.9,
-     6673.7,
-     3074.3,
-     4298.9,
-     3414.4,
-     8096.3
-    ],
-    "pax": [
-     235,
-     0,
-     209.7,
-     219.3,
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "SBGL",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 11,
-    "text": "10.056 / 90.000 lbs 11% 10.056 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 10056
-   },
-   "city": "Rio De Janeiro, BR",
-   "code": "SBGL-C-04",
-   "expires": "2027-10-20",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1.499 / 1.500 100% 1.499 / 1.500",
-    "value": 1499
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     0,
-     0,
-     18427.7,
-     0,
-     6795,
-     0,
-     7615.8,
-     0
-    ],
-    "pax": [
-     0,
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "EDDH",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 0,
-    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 0
-   },
-   "city": "Hamburg, DE",
-   "code": "EDDH-C-02",
    "expires": "2027-10-20",
    "pax": {
     "max": 1500,
@@ -9905,6 +9729,180 @@
    }
   },
   {
+   "airport": "SBEG",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 98,
+    "text": "88.586 / 90.000 lbs 98% 88.586 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 88586
+   },
+   "city": "Manaus, BR",
+   "code": "SBEG-C-03",
+   "expires": "2027-10-20",
+   "pax": {
+    "max": 1500,
+    "pct": 98,
+    "text": "1.472 / 1.500 98% 1.472 / 1.500",
+    "value": 1472
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large"
+  },
+  {
+   "airport": "SBRF",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 95,
+    "text": "85.087 / 90.000 lbs 95% 85.087 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 85087
+   },
+   "city": "Recife, BR",
+   "code": "SBRF-C-03",
+   "expires": "2027-10-20",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1.495 / 1.500 100% 1.495 / 1.500",
+    "value": 1495
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     4132.6,
+     0,
+     3434.9,
+     6673.7,
+     3074.3,
+     4298.9,
+     3414.4,
+     8096.3
+    ],
+    "pax": [
+     235,
+     0,
+     209.7,
+     219.3,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "SBGL",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 16,
+    "text": "14.849 / 90.000 lbs 16% 14.849 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 14849
+   },
+   "city": "Rio De Janeiro, BR",
+   "code": "SBGL-C-04",
+   "expires": "2027-10-20",
+   "pax": {
+    "max": 1500,
+    "pct": 98,
+    "text": "1.471 / 1.500 98% 1.471 / 1.500",
+    "value": 1471
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     18427.7,
+     0,
+     6795,
+     0,
+     7615.8,
+     0,
+     9681.8
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "EDDH",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 0,
+    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 0
+   },
+   "city": "Hamburg, DE",
+   "code": "EDDH-C-02",
+   "expires": "2027-10-20",
+   "pax": {
+    "max": 1500,
+    "pct": 0,
+    "text": "0 / 1.500 0% 0 / 1.500",
+    "value": 0
+   },
+   "routes": {
+    "codes": [],
+    "count": 0,
+    "destinations": [],
+    "limit": 10,
+    "text": "0 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pax": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
    "airport": "SBRJ",
    "autoRenew": false,
    "cargo": {
@@ -9958,20 +9956,22 @@
    "airport": "SBKP",
    "autoRenew": false,
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 98,
-    "text": "88.488 / 90.000 lbs 98% 88.488 lbs / 90.000 lbs",
+    "pct": 100,
+    "text": "89.711 / 90.000 lbs 100% 89.711 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 88488
+    "value": 89711
    },
    "city": "Campinas, BR",
    "code": "SBKP-C-02",
    "expires": "2027-10-28",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 96,
-    "text": "1.443 / 1.500 96% 1.443 / 1.500",
-    "value": 1443
+    "pct": 100,
+    "text": "1.500 / 1.500 100% 1.500 / 1.500",
+    "value": 1500
    },
    "routes": {
     "codes": [],
@@ -10048,6 +10048,46 @@
    "airport": "RJTT",
    "autoRenew": false,
    "cargo": {
+    "max": 90000,
+    "pct": 98,
+    "text": "87.898 / 90.000 lbs 98% 87.898 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 87898
+   },
+   "city": "Tokyo, JP",
+   "code": "RJTT-C-01",
+   "expires": "2027-10-29",
+   "pax": {
+    "max": 1500,
+    "pct": 98,
+    "text": "1.468 / 1.500 98% 1.468 / 1.500",
+    "value": 1468
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     13702.7,
+     15857.2,
+     6604.5,
+     5149.3,
+     4909.3,
+     9534.2,
+     6787,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "RJTT",
+   "autoRenew": false,
+   "cargo": {
     "full": true,
     "max": 90000,
     "pct": 100,
@@ -10059,11 +10099,10 @@
    "code": "RJTT-C-05",
    "expires": "2027-10-29",
    "pax": {
-    "full": true,
     "max": 1500,
-    "pct": 100,
-    "text": "1.500 / 1.500 100% 1.500 / 1.500",
-    "value": 1500
+    "pct": 96,
+    "text": "1.440 / 1.500 96% 1.440 / 1.500",
+    "value": 1440
    },
    "routes": {
     "codes": [],
@@ -10099,18 +10138,19 @@
    "cargo": {
     "max": 90000,
     "pct": 99,
-    "text": "88.723 / 90.000 lbs 99% 88.723 lbs / 90.000 lbs",
+    "text": "89.176 / 90.000 lbs 99% 89.176 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 88723
+    "value": 89176
    },
    "city": "Tokyo, JP",
    "code": "RJTT-C-06",
    "expires": "2027-10-29",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 99,
-    "text": "1.481 / 1.500 99% 1.481 / 1.500",
-    "value": 1481
+    "pct": 100,
+    "text": "1.494 / 1.500 100% 1.494 / 1.500",
+    "value": 1494
    },
    "routes": {
     "codes": [],
@@ -10143,10 +10183,11 @@
    "code": "RJTT-C-07",
    "expires": "2027-10-29",
    "pax": {
+    "full": true,
     "max": 1500,
-    "pct": 99,
-    "text": "1.490 / 1.500 99% 1.490 / 1.500",
-    "value": 1490
+    "pct": 100,
+    "text": "1.494 / 1.500 100% 1.494 / 1.500",
+    "value": 1494
    },
    "routes": {
     "codes": [],
@@ -10170,46 +10211,6 @@
     "pax": [
      0,
      0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "RJTT",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "89.484 / 90.000 lbs 99% 89.484 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 89484
-   },
-   "city": "Tokyo, JP",
-   "code": "RJTT-C-01",
-   "expires": "2027-10-29",
-   "pax": {
-    "max": 1500,
-    "pct": 97,
-    "text": "1.459 / 1.500 97% 1.459 / 1.500",
-    "value": 1459
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     13702.7,
-     15857.2,
-     6604.5,
-     5149.3,
-     4909.3,
-     9534.2,
-     6787,
      0
     ]
    }
@@ -10269,10 +10270,10 @@
    "autoRenew": false,
    "cargo": {
     "max": 90000,
-    "pct": 37,
-    "text": "33.625 / 90.000 lbs 37% 33.625 lbs / 90.000 lbs",
+    "pct": 52,
+    "text": "47.231 / 90.000 lbs 52% 47.231 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 33625
+    "value": 47231
    },
    "city": "Raleigh/Durham, US",
    "code": "KRDU-C-03",
@@ -10294,14 +10295,14 @@
    "size": "large",
    "ritmo": {
     "carga": [
-     0,
      1955.9,
      0,
      12114,
      7446.3,
      0,
      28202.6,
-     0
+     0,
+     27484.1
     ],
     "pax": [
      0,
@@ -10317,10 +10318,10 @@
    "autoRenew": false,
    "cargo": {
     "max": 90000,
-    "pct": 95,
-    "text": "85.820 / 90.000 lbs 95% 85.820 lbs / 90.000 lbs",
+    "pct": 96,
+    "text": "85.964 / 90.000 lbs 96% 85.964 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 85820
+    "value": 85964
    },
    "city": "Antalya, TR",
    "code": "LTAI-C-02",
@@ -10401,19 +10402,19 @@
    "autoRenew": false,
    "cargo": {
     "max": 90000,
-    "pct": 97,
-    "text": "87.179 / 90.000 lbs 97% 87.179 lbs / 90.000 lbs",
+    "pct": 98,
+    "text": "88.552 / 90.000 lbs 98% 88.552 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 87179
+    "value": 88552
    },
    "city": "Helsinki, FI",
    "code": "EFHK-C-04",
    "expires": "2027-11-09",
    "pax": {
     "max": 1500,
-    "pct": 99,
-    "text": "1.484 / 1.500 99% 1.484 / 1.500",
-    "value": 1484
+    "pct": 98,
+    "text": "1.473 / 1.500 98% 1.473 / 1.500",
+    "value": 1473
    },
    "routes": {
     "codes": [],
@@ -10433,11 +10434,12 @@
    "airport": "LTAI",
    "autoRenew": false,
    "cargo": {
+    "full": true,
     "max": 90000,
-    "pct": 99,
-    "text": "88.865 / 90.000 lbs 99% 88.865 lbs / 90.000 lbs",
+    "pct": 100,
+    "text": "89.689 / 90.000 lbs 100% 89.689 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 88865
+    "value": 89689
    },
    "city": "Antalya, TR",
    "code": "LTAI-C-06",
@@ -10445,8 +10447,8 @@
    "pax": {
     "max": 1500,
     "pct": 99,
-    "text": "1.482 / 1.500 99% 1.482 / 1.500",
-    "value": 1482
+    "text": "1.487 / 1.500 99% 1.487 / 1.500",
+    "value": 1487
    },
    "routes": {
     "codes": [],
@@ -10469,18 +10471,18 @@
    "cargo": {
     "max": 90000,
     "pct": 98,
-    "text": "87.773 / 90.000 lbs 98% 87.773 lbs / 90.000 lbs",
+    "text": "88.419 / 90.000 lbs 98% 88.419 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 87773
+    "value": 88419
    },
    "city": "Montevideo, UY",
    "code": "SUMU-C-01",
    "expires": "2027-11-10",
    "pax": {
     "max": 1500,
-    "pct": 99,
-    "text": "1.488 / 1.500 99% 1.488 / 1.500",
-    "value": 1488
+    "pct": 98,
+    "text": "1.474 / 1.500 98% 1.474 / 1.500",
+    "value": 1474
    },
    "routes": {
     "codes": [],
@@ -10503,9 +10505,9 @@
    "cargo": {
     "max": 90000,
     "pct": 99,
-    "text": "89.321 / 90.000 lbs 99% 89.321 lbs / 90.000 lbs",
+    "text": "89.500 / 90.000 lbs 99% 89.500 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 89321
+    "value": 89500
    },
    "city": "Campo Grande, BR",
    "code": "SBCG-C-01",
@@ -10513,8 +10515,8 @@
    "pax": {
     "max": 1500,
     "pct": 99,
-    "text": "1.482 / 1.500 99% 1.482 / 1.500",
-    "value": 1482
+    "text": "1.484 / 1.500 99% 1.484 / 1.500",
+    "value": 1484
    },
    "routes": {
     "codes": [],
@@ -10535,19 +10537,19 @@
    "autoRenew": false,
    "cargo": {
     "max": 90000,
-    "pct": 96,
-    "text": "86.678 / 90.000 lbs 96% 86.678 lbs / 90.000 lbs",
+    "pct": 97,
+    "text": "87.247 / 90.000 lbs 97% 87.247 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 86678
+    "value": 87247
    },
    "city": "Marabá, BR",
    "code": "SBMA-C-01",
    "expires": "2027-11-10",
    "pax": {
     "max": 1500,
-    "pct": 96,
-    "text": "1.447 / 1.500 96% 1.447 / 1.500",
-    "value": 1447
+    "pct": 97,
+    "text": "1.452 / 1.500 97% 1.452 / 1.500",
+    "value": 1452
    },
    "routes": {
     "codes": [],
@@ -10625,9 +10627,9 @@
    "cargo": {
     "max": 90000,
     "pct": 99,
-    "text": "89.400 / 90.000 lbs 99% 89.400 lbs / 90.000 lbs",
+    "text": "88.838 / 90.000 lbs 99% 88.838 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 89400
+    "value": 88838
    },
    "city": "Madrid, ES",
    "code": "LEMD-C-02",
@@ -10636,8 +10638,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1.497 / 1.500 100% 1.497 / 1.500",
-    "value": 1497
+    "text": "1.498 / 1.500 100% 1.498 / 1.500",
+    "value": 1498
    },
    "routes": {
     "codes": [],
@@ -10715,19 +10717,19 @@
    "autoRenew": false,
    "cargo": {
     "max": 90000,
-    "pct": 0,
-    "text": "0 / 90.000 lbs 0% 0 lbs / 90.000 lbs",
+    "pct": 4,
+    "text": "3.498 / 90.000 lbs 4% 3.498 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 0
+    "value": 3498
    },
    "city": "Madrid, ES",
    "code": "LEMD-C-06",
    "expires": "2027-11-28",
    "pax": {
     "max": 1500,
-    "pct": 75,
-    "text": "1.124 / 1.500 75% 1.124 / 1.500",
-    "value": 1124
+    "pct": 93,
+    "text": "1.388 / 1.500 93% 1.388 / 1.500",
+    "value": 1388
    },
    "routes": {
     "codes": [],
@@ -10740,18 +10742,19 @@
    "ritmo": {
     "carga": [
      0,
-     0,
      32275.9,
      0,
      28875.7,
      0,
      24804.9,
-     0
+     0,
+     7065.9
     ],
     "pax": [
      26,
      10.5,
-     0
+     0,
+     533.3
     ]
    }
   },
@@ -10760,19 +10763,19 @@
    "autoRenew": false,
    "cargo": {
     "max": 90000,
-    "pct": 99,
-    "text": "89.311 / 90.000 lbs 99% 89.311 lbs / 90.000 lbs",
+    "pct": 97,
+    "text": "87.457 / 90.000 lbs 97% 87.457 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 89311
+    "value": 87457
    },
    "city": "Helsinki, FI",
    "code": "EFHK-C-01",
    "expires": "2028-01-18",
    "pax": {
     "max": 1500,
-    "pct": 97,
-    "text": "1.448 / 1.500 97% 1.448 / 1.500",
-    "value": 1448
+    "pct": 96,
+    "text": "1.445 / 1.500 96% 1.445 / 1.500",
+    "value": 1445
    },
    "routes": {
     "codes": [],
@@ -10815,9 +10818,9 @@
    "pax": {
     "full": true,
     "max": 1500,
-    "pct": 109,
-    "text": "1.637 / 1.500 109% 1.637 / 1.500",
-    "value": 1637
+    "pct": 108,
+    "text": "1.617 / 1.500 108% 1.617 / 1.500",
+    "value": 1617
    },
    "routes": {
     "codes": [],
@@ -10904,9 +10907,9 @@
    "cargo": {
     "max": 90000,
     "pct": 99,
-    "text": "89.097 / 90.000 lbs 99% 89.097 lbs / 90.000 lbs",
+    "text": "88.713 / 90.000 lbs 99% 88.713 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 89097
+    "value": 88713
    },
    "city": "São Paulo, BR",
    "code": "SBSP-C-02",
@@ -10915,8 +10918,8 @@
     "full": true,
     "max": 1500,
     "pct": 100,
-    "text": "1.500 / 1.500 100% 1.500 / 1.500",
-    "value": 1500
+    "text": "1.499 / 1.500 100% 1.499 / 1.500",
+    "value": 1499
    },
    "routes": {
     "codes": [],
@@ -10936,12 +10939,11 @@
    "airport": "SBSP",
    "autoRenew": false,
    "cargo": {
-    "full": true,
     "max": 90000,
-    "pct": 100,
-    "text": "89.762 / 90.000 lbs 100% 89.762 lbs / 90.000 lbs",
+    "pct": 98,
+    "text": "87.828 / 90.000 lbs 98% 87.828 lbs / 90.000 lbs",
     "unit": "lb",
-    "value": 89762
+    "value": 87828
    },
    "city": "São Paulo, BR",
    "code": "SBSP-C-03",
