@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-13T08:12:56.608Z",
+ "capturedAt": "2026-12-13T08:40:10.305Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -303,13 +303,8 @@
    }
   }
  ],
- "wearAt": "2026-12-13T08:12:56.608Z",
+ "wearAt": "2026-12-13T08:40:10.305Z",
  "routes": [
-  {
-   "origin": "SBGL",
-   "destination": "LEMD",
-   "code": "VTX0008"
-  },
   {
    "origin": "GCTS",
    "destination": "ENTC",
@@ -569,6 +564,11 @@
    "origin": "SBKP",
    "destination": "SBGL",
    "code": "VTX0006"
+  },
+  {
+   "origin": "SBGL",
+   "destination": "LEMD",
+   "code": "VTX0008"
   }
  ],
  "hubs": [
@@ -3090,7 +3090,6 @@
  ],
  "flightsSince": "2026-11-02",
  "routesSeen": {
-  "SBGL-LEMD": "2026-11-04",
   "GCTS-ENTC": "2026-11-27",
   "SUMU-SBCG": "2026-11-04",
   "RJTT-LEMD": "2026-11-04",
@@ -3142,7 +3141,8 @@
   "KSTL-GCTS": "2026-12-02",
   "LEMD-SBGL": "2026-11-04",
   "LEMD-RJTT": "2026-11-04",
-  "SBKP-SBGL": "2026-11-06"
+  "SBKP-SBGL": "2026-11-06",
+  "SBGL-LEMD": "2026-11-04"
  },
  "fuelStats": {
   "routes": [
