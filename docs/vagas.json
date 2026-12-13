@@ -1,6 +1,6 @@
 {
  "version": 1,
- "capturedAt": "2026-12-13T20:45:46.054Z",
+ "capturedAt": "2026-12-13T20:50:25.165Z",
  "total": 229,
  "stands": [
   {
@@ -254,7 +254,7 @@
    }
   },
   {
-   "airport": "ZYTL",
+   "airport": "UUWW",
    "autoRenew": false,
    "cargo": {
     "max": 90000,
@@ -263,8 +263,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Ganjingzi, Dalian, CN",
-   "code": "ZYTL-C-06",
+   "city": "Moscow, RU",
+   "code": "UUWW-C-05",
    "expires": "2026-12-26",
    "pax": {
     "max": 1500,
@@ -304,7 +304,7 @@
    }
   },
   {
-   "airport": "UUWW",
+   "airport": "ZYTL",
    "autoRenew": false,
    "cargo": {
     "max": 90000,
@@ -313,8 +313,8 @@
     "unit": "lb",
     "value": 0
    },
-   "city": "Moscow, RU",
-   "code": "UUWW-C-05",
+   "city": "Ganjingzi, Dalian, CN",
+   "code": "ZYTL-C-06",
    "expires": "2026-12-26",
    "pax": {
     "max": 1500,
@@ -9910,46 +9910,6 @@
    }
   },
   {
-   "airport": "SBKP",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 99,
-    "text": "88.684 / 90.000 lbs 99% 88.684 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 88684
-   },
-   "city": "Campinas, BR",
-   "code": "SBKP-C-02",
-   "expires": "2027-10-28",
-   "pax": {
-    "max": 1500,
-    "pct": 99,
-    "text": "1.483 / 1.500 99% 1.483 / 1.500",
-    "value": 1483
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     1678.5,
-     0,
-     15711.7,
-     3997,
-     3661.2,
-     16495.2,
-     0,
-     0
-    ]
-   }
-  },
-  {
    "airport": "SBRJ",
    "autoRenew": false,
    "cargo": {
@@ -9994,6 +9954,46 @@
      0,
      0,
      0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "SBKP",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 99,
+    "text": "88.684 / 90.000 lbs 99% 88.684 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 88684
+   },
+   "city": "Campinas, BR",
+   "code": "SBKP-C-02",
+   "expires": "2027-10-28",
+   "pax": {
+    "max": 1500,
+    "pct": 99,
+    "text": "1.483 / 1.500 99% 1.483 / 1.500",
+    "value": 1483
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     1678.5,
+     0,
+     15711.7,
+     3997,
+     3661.2,
+     16495.2,
      0,
      0
     ]
@@ -10045,47 +10045,6 @@
      0,
      0,
      0,
-     0
-    ]
-   }
-  },
-  {
-   "airport": "RJTT",
-   "autoRenew": false,
-   "cargo": {
-    "max": 90000,
-    "pct": 98,
-    "text": "88.545 / 90.000 lbs 98% 88.545 lbs / 90.000 lbs",
-    "unit": "lb",
-    "value": 88545
-   },
-   "city": "Tokyo, JP",
-   "code": "RJTT-C-01",
-   "expires": "2027-10-29",
-   "pax": {
-    "full": true,
-    "max": 1500,
-    "pct": 100,
-    "text": "1.500 / 1.500 100% 1.500 / 1.500",
-    "value": 1500
-   },
-   "routes": {
-    "codes": [],
-    "count": 1,
-    "destinations": [],
-    "limit": 10,
-    "text": "1 / 10"
-   },
-   "size": "large",
-   "ritmo": {
-    "carga": [
-     13702.7,
-     15857.2,
-     6604.5,
-     5149.3,
-     4909.3,
-     9534.2,
-     6787,
      0
     ]
    }
@@ -10216,6 +10175,47 @@
     "pax": [
      0,
      0,
+     0
+    ]
+   }
+  },
+  {
+   "airport": "RJTT",
+   "autoRenew": false,
+   "cargo": {
+    "max": 90000,
+    "pct": 98,
+    "text": "88.545 / 90.000 lbs 98% 88.545 lbs / 90.000 lbs",
+    "unit": "lb",
+    "value": 88545
+   },
+   "city": "Tokyo, JP",
+   "code": "RJTT-C-01",
+   "expires": "2027-10-29",
+   "pax": {
+    "full": true,
+    "max": 1500,
+    "pct": 100,
+    "text": "1.500 / 1.500 100% 1.500 / 1.500",
+    "value": 1500
+   },
+   "routes": {
+    "codes": [],
+    "count": 1,
+    "destinations": [],
+    "limit": 10,
+    "text": "1 / 10"
+   },
+   "size": "large",
+   "ritmo": {
+    "carga": [
+     13702.7,
+     15857.2,
+     6604.5,
+     5149.3,
+     4909.3,
+     9534.2,
+     6787,
      0
     ]
    }
