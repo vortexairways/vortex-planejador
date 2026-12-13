@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-13T00:40:12.024Z",
+ "capturedAt": "2026-12-13T00:45:02.476Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -303,7 +303,7 @@
    }
   }
  ],
- "wearAt": "2026-12-13T00:40:12.024Z",
+ "wearAt": "2026-12-13T00:45:02.476Z",
  "routes": [
   {
    "origin": "KMKE",
@@ -588,8 +588,8 @@
    "name": "astronauta",
    "role": "ADMIN",
    "level": null,
-   "totalMinutes": 153802,
-   "companyMinutes": 143502,
+   "totalMinutes": 154220,
+   "companyMinutes": 143920,
    "joined": "2026-05-23"
   },
   {
@@ -604,8 +604,8 @@
    "name": "FabianoEgidio",
    "role": null,
    "level": null,
-   "totalMinutes": 182019,
-   "companyMinutes": 17092,
+   "totalMinutes": 182501,
+   "companyMinutes": 17574,
    "joined": "2026-11-24"
   },
   {
@@ -692,7 +692,7 @@
    "name": "wolfwet",
    "role": null,
    "level": null,
-   "totalMinutes": 3327,
+   "totalMinutes": 3484,
    "companyMinutes": 0,
    "joined": "2026-11-27"
   },
@@ -700,7 +700,7 @@
    "name": "Harris",
    "role": null,
    "level": null,
-   "totalMinutes": 6975,
+   "totalMinutes": 7020,
    "companyMinutes": 0,
    "joined": "2026-10-23"
   },
@@ -721,7 +721,7 @@
    "joined": "2026-12-05"
   }
  ],
- "pilotsCapturedAt": "2026-12-12T22:54:30.298Z",
+ "pilotsCapturedAt": "2026-12-13T00:45:02.476Z",
  "flights": [
   {
    "pilot": "astronauta",
