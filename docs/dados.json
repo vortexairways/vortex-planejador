@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-13T20:21:56.351Z",
+ "capturedAt": "2026-12-13T20:40:14.359Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -97,7 +97,7 @@
    "model": "Douglas MD-11",
    "airport": "RJTT",
    "base": "LEMD",
-   "status": "Atenção em motor",
+   "status": "EM USO · Atenção em motor",
    "wear": {
     "engine": 114.1,
     "engineMax": 200,
@@ -303,7 +303,7 @@
    }
   }
  ],
- "wearAt": "2026-12-13T20:21:56.351Z",
+ "wearAt": "2026-12-13T20:40:14.359Z",
  "routes": [
   {
    "origin": "GCTS",
@@ -349,11 +349,6 @@
    "origin": "RJTT",
    "destination": "OMDM",
    "code": "VTX4444"
-  },
-  {
-   "origin": "RJTT",
-   "destination": "KRDU",
-   "code": "VTX0001"
   },
   {
    "origin": "UUWW",
@@ -569,6 +564,11 @@
    "origin": "SBKP",
    "destination": "SBGL",
    "code": "VTX0006"
+  },
+  {
+   "origin": "RJTT",
+   "destination": "KRDU",
+   "code": "VTX0001"
   }
  ],
  "hubs": [
@@ -3135,7 +3135,6 @@
   "SABE-SBCT": "2026-11-04",
   "SBCP-OMDM": "2026-11-04",
   "RJTT-OMDM": "2026-11-06",
-  "RJTT-KRDU": "2026-11-04",
   "UUWW-ENTC": "2026-11-27",
   "OTHH-LEMD": "2026-11-04",
   "LEMD-SBGL": "2026-11-04",
@@ -3178,7 +3177,8 @@
   "EFHK-OTHH": "2026-11-04",
   "LEMD-EFHK": "2026-11-04",
   "LEMD-OTHH": "2026-11-04",
-  "SBKP-SBGL": "2026-11-06"
+  "SBKP-SBGL": "2026-11-06",
+  "RJTT-KRDU": "2026-11-04"
  },
  "fuelStats": {
   "routes": [
