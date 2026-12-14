@@ -12,6 +12,7 @@ try {
   const community = vm.runInNewContext(readFileSync(docs("comunidade.js"), "utf8") + "\nVortexCommunity;");
   const today = community.dayIn(Date.now());
   const data = readJson("dados.json");
+  for (let n = data.volumes ?? 0; n > 0; n--) data.flights.push(...readJson("voos/" + n + ".json").flights);
   const result = community.monthlyRanking(data.flights, today, month);
   if (!result || result.end >= today) throw new Error("Escolha um mês de premiação já encerrado no horário de Brasília.");
   const archivePath = docs("podios-mensais.json"), original = readFileSync(archivePath, "utf8");

@@ -70,14 +70,14 @@ function fakeGithub(initial) {
     }
     if (method === "GET" && (match = path.match(/^contents\/(.+)\?ref=(.+)$/))) {
       const files = state.files(match[2]);
-      return match[1] in files ? answer(200, { type: "file", sha: "blob", content: Buffer.from(files[match[1]]).toString("base64") }) : answer(404);
+      return match[1] in files ? new Response(files[match[1]]) : answer(404);
     }
     const body = options.body ? JSON.parse(options.body) : null;
     if (method === "POST" && path === "git/trees") {
       const files = { ...trees.get(body.base_tree) };
       for (const entry of body.tree) {
         assert.deepEqual([entry.mode, entry.type], ["100644", "blob"]);
-        files[entry.path] = entry.content;
+        files[entry.path] = entry.content ?? "blob " + entry.sha;
       }
       return answer(201, { sha: addTree(files) });
     }

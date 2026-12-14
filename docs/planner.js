@@ -96,6 +96,20 @@ let hubs = new Set();
 let airportCodes = [];
 let pilots = [];
 let flightLog = [];
+// Voos antigos, em arquivos fechados que não mudam mais (docs/voos/1.json, 2.json...). O dados.json diz quantos são.
+let closedFlights = [], closedVolumes = 0;
+async function loadClosedFlights(data) {
+  const total = data?.volumes ?? 0;
+  if (total <= closedVolumes) return;
+  try {
+    const added = await Promise.all(Array.from({ length: total - closedVolumes }, async (_, i) => {
+      const response = await fetch((full?.dataBase || "./") + "voos/" + (closedVolumes + i + 1) + ".json");
+      return (await response.json()).flights;
+    }));
+    closedFlights = [...added.reverse().flat(), ...closedFlights];
+    closedVolumes = total;
+  } catch { /* A próxima atualização tenta de novo. */ }
+}
 let flightsSince = null;
 let capturedAt = null;
 // Dia em que cada rota apareceu na malha ("ORIG-DEST": "AAAA-MM-DD"), gravado pela sincronização dos admins.
@@ -3232,6 +3246,7 @@ async function start() {
     const response = await fetch(dataUrl("dados.json"), { cache: "no-store" });
     if (!response.ok) throw new Error();
     data = await response.json();
+    await loadClosedFlights(data);
   } catch {
     document.querySelector("#snapshot-time").textContent = T("Não foi possível carregar os dados da Vortex.", "Could not load the Vortex data.");
     document.querySelector("#snapshot-note").textContent = T("Confira a conexão e recarregue a página.", "Check your connection and reload the page.");
@@ -3241,7 +3256,7 @@ async function start() {
   routes = data.routes;
   hubs = new Set(data.hubs);
   pilots = data.pilots || [];
-  flightLog = data.flights || [];
+  flightLog = [...(data.flights || []), ...closedFlights];
   VortexNetwork.setFlown(flightLog);
   flightsSince = data.flightsSince || null;
   routesSeen = data.routesSeen && typeof data.routesSeen === "object" ? data.routesSeen : {};
@@ -4040,6 +4055,7 @@ async function refreshData() {
       const response = await fetch(dataUrl("dados.json"), { cache: "no-store" });
       if (response.ok) {
         const published = await response.json();
+        await loadClosedFlights(published);
         if (Number.isFinite(Date.parse(published?.capturedAt))) publishedAt = newerStamp(publishedAt, published.capturedAt);
         applied = applyData(published);
         if (!applied) renderSnapshotStatus();
@@ -4055,7 +4071,7 @@ function applyData(data) {
   if (!Array.isArray(data?.fleet) || !data.fleet.length || !Array.isArray(data.routes) || !Array.isArray(data.hubs) ||
       !Number.isFinite(Date.parse(data.capturedAt)) || Date.parse(data.capturedAt) <= Date.parse(capturedAt)) return false;
   fleet = data.fleet; routes = data.routes; hubs = new Set(data.hubs);
-  pilots = data.pilots || []; flightLog = data.flights || []; flightsSince = data.flightsSince || null;
+  pilots = data.pilots || []; flightLog = [...(data.flights || []), ...closedFlights]; flightsSince = data.flightsSince || null;
   routesSeen = data.routesSeen && typeof data.routesSeen === "object" ? data.routesSeen : {};
   VortexNetwork.setFlown(flightLog);
   capturedAt = data.capturedAt; pilotsCapturedAt = data.pilotsCapturedAt || null; wearAt = data.wearAt || null;

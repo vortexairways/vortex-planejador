@@ -35,15 +35,6 @@ export function newerThan(published, startedAt, now = Date.now()) {
   return Number.isFinite(at) && at > startedAt && at <= now + 5 * 60 * 1000;
 }
 
-// Laço simples: Uint8Array.from(texto, função) chamava uma função por caractere e era quase metade da CPU do
-// Porteiro numa sincronização (medido em 09/12/2026; o plano gratuito da Cloudflare dá 10 ms por pedido).
-function base64Bytes(text) {
-  const binary = atob(String(text).replace(/\s/g, ""));
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return bytes;
-}
-const fromBase64 = text => new TextDecoder().decode(base64Bytes(text));
 const asText = data => JSON.stringify(data, null, 1) + "\n";
 
 // Motivo de uma recusa do GitHub, pelo código, pelos cabeçalhos de limite e pela mensagem da API.
@@ -62,8 +53,9 @@ async function refusal(response) {
   return { kind, detail };
 }
 
-// build(read): read(path) lê um arquivo JSON do site NA MESMA VERSÃO (null se ele não existir). build devolve
-// { "docs/arquivo.json": conteúdo, ... } e pode lançar um erro para não publicar nada. Devolve
+// build(read, tip): read(path) lê um arquivo JSON do site NA MESMA VERSÃO, tip (null se ele não existir). build devolve
+// { "docs/arquivo.json": conteúdo, ... }, ou { blob: sha } para um conteúdo que o GitHub já guardou, e pode lançar um
+// erro para não publicar nada. Devolve
 // { files, commit, attempts, late }; commit é null quando nada mudou (nenhum commit vazio é criado); late é true
 // quando o envio ficou sem resposta e a conferência da main mostrou que ele entrou.
 export async function publishTogether({ repo, token, message, build, branch = "main", fetch: request = globalThis.fetch,
@@ -76,7 +68,7 @@ export async function publishTogether({ repo, token, message, build, branch = "m
     try {
       const signal = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(timeoutMs) : undefined;
       response = await request("https://api.github.com/repos/" + repo + "/" + path, { ...options, cache: "no-store", signal, headers: {
-        Accept: "application/vnd.github+json", Authorization: "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28",
+        Accept: options.accept ?? "application/vnd.github+json", Authorization: "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28",
         ...(options.body ? { "Content-Type": "application/json" } : {}) } });
     } catch (error) {
       throw new PublishError("network", 0, "O GitHub não respondeu ao " + what +
@@ -153,26 +145,20 @@ export async function publishTogether({ repo, token, message, build, branch = "m
     const baseTree = (await body(head, "consultar a versão do site"))?.tree?.sha;
     if (typeof baseTree !== "string") throw new PublishError("github", head.status, "O GitHub não mostrou a versão do site. Nada foi publicado; tente de novo.");
     const read = async path => {
-      const response = await api("contents/" + path + "?ref=" + tip, {}, "consultar " + path);
+      // Formato cru: sem base64 para desfazer (metade do processador da leitura) e vale até 100 MB.
+      const response = await api("contents/" + path + "?ref=" + tip, { accept: "application/vnd.github.raw+json" }, "consultar " + path);
       if (response.status === 404) return null;
       if (!response.ok) await fail(response, "consultar " + path);
-      const found = await body(response, "consultar " + path);
-      let content = found?.content;
-      // Acima de 1 MB a API de conteúdo não traz o arquivo: lê o blob.
-      if (!content && found?.sha) {
-        const blob = await api("git/blobs/" + found.sha, {}, "consultar " + path);
-        if (!blob.ok) await fail(blob, "consultar " + path);
-        content = (await body(blob, "consultar " + path))?.content;
-      }
-      try { return JSON.parse(fromBase64(content)); } catch {
+      try { return await response.json(); } catch {
         throw new PublishError("github", 0, path + " no site não é um JSON legível (ao consultar " + path + "). Nada foi publicado.");
       }
     };
-    const files = await build(read);
+    const files = await build(read, tip);
     const paths = Object.keys(files);
     if (!paths.length) return { files, commit: null, attempts: attempt, late: false };
     const tree = await post("git/trees", { base_tree: baseTree,
-      tree: paths.map(path => ({ path, mode: "100644", type: "blob", content: asText(files[path]) })) }, "montar a publicação");
+      tree: paths.map(path => ({ path, mode: "100644", type: "blob",
+        ...(files[path].blob ? { sha: files[path].blob } : { content: asText(files[path]) }) })) }, "montar a publicação");
     if (tree.sha === baseTree) return { files, commit: null, attempts: attempt, late: false };
     const commit = await post("git/commits", { message, tree: tree.sha, parents: [tip] }, "criar o commit");
     let moved = null;

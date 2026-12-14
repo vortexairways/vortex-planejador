@@ -16,6 +16,8 @@ Em **Planejar ida e volta**, cada rota permite montar um retorno direto cadastra
   - `reservado.json`: histórico financeiro dos admins, cifrado (AES-GCM). Sem a chave, que fica só com os admins, é ilegível; quem lê é a extensão dos admins (fora deste repositório).
   - `aeronaves.js`: catálogo do Mercado de Aeronaves do PilOps (135 modelos, sem preços publicados) e alcance/cruzeiro aproximados de cada um. Ajuste aqui se um modelo tiver valores diferentes ou se o PilOps lançar aeronaves novas.
   - `aeroportos.js`: coordenadas do OurAirports (gerado por `tools/gerar-aeroportos.mjs`). Ao regenerar, aumente o `?v=` dele em `index.html`.
+  - `voos/1.json`, `voos/2.json`...: voos antigos, fechados. Com mais de 800 voos no `dados.json`, os 500 mais velhos vão para um arquivo novo, que não muda mais; o `volumes` do `dados.json` diz quantos são. Cada um tem o par cifrado (`voos/1-reservado.json`).
+  - `estimativas.json`: resposta pronta, cifrada, que o Porteiro entrega aos pilotos.
 - `docs/vagas.json` e `docs/vagas-ritmo.json`: carga, passageiros e ritmo de cada vaga (não editar à mão).
 - `coletor/`: as regras de leitura e publicação. A extensão dos admins e o Porteiro usam cópias destes arquivos.
   - `leitura-vortex.js`: lê frota, hangares, hubs, rotas, pilotos e voos na página da Vortex no PilOps.
@@ -30,12 +32,13 @@ A sincronização é automática. Não há nada para rodar no computador.
 
 1. A extensão dos admins lê a Vortex no PilOps a cada 30 minutos, com o navegador aberto e o PilOps logado. O botão **Sincronizar agora** faz o mesmo na hora.
 2. A leitura vai para o **Porteiro**, um programa na Cloudflare. Ele confirma no PilOps que a conta é de um admin da Vortex e é ele que guarda o acesso de gravação no GitHub.
-3. O Porteiro confere os dados, separa a parte pública da cifrada e grava tudo num commit só.
+3. A extensão faz as contas e envia um arquivo por vez. O Porteiro cifra os que levam P$, recusa P$ nos públicos e, no fim, grava tudo num commit só. Nada muda no site antes disso.
 4. O GitHub Pages mostra a versão nova em 1 a 2 minutos. A página aberta se atualiza sozinha.
 
 O que protege os dados:
 
 - Uma leitura incompleta não apaga o que já está publicado, e uma leitura mais velha não entra por cima de uma mais nova.
+- Nenhum pedido ao Porteiro passa de 384 KB. A Cloudflare dá 10 ms de processador por pedido, e o gasto dele depende só do tamanho.
 - Se o PilOps não mostrar os números de algumas vagas, elas ficam com a última leitura boa e as outras são atualizadas. A mensagem da sincronização diz quais.
 - A página do PilOps mostra só os 10 últimos voos. Quando o site fica muito tempo sem coleta, a extensão busca os anteriores na lista completa da companhia.
 - Com o site ou as vagas parados há 6 horas, a extensão avisa o admin.
