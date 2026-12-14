@@ -9,7 +9,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { buildSnapshot, withLandings, withPublished } from "../coletor/dados.mjs";
+import { buildSnapshot, withLandings } from "../coletor/dados.mjs";
 import { publicSnapshot } from "../coletor/publicacao.mjs";
 
 const flight = (pilot, origin, destination, date, nm, extra = {}) => ({ pilot, prefix: "NC2MKY", model: "Douglas MD-11",
@@ -54,16 +54,6 @@ test("a nota entra no histórico, é publicada e não se perde em coletas sem el
     landings: [landing("astronauta", "UTAA", "RODN", 3513.53, 76.28)] }, { ...base, flights: [read.flights[0]] }).snapshot;
   assert.equal(old.flights.find(f => f.pilot === "astronauta").landing, 76.28);
   assert.equal(old.flights.find(f => f.pilot === "Titanocs").landing, undefined);
-});
-
-test("nota publicada passa para o histórico privado do mesmo voo", () => {
-  const privateFlight = flight("astronauta", "UTAA", "RODN", "2026-12-09", 3513.53);
-  const published = publicSnapshot({ ...base, flights: [{ ...privateFlight, landing: 76.28 }] });
-  const merged = withPublished({ ...base, flights: [privateFlight] }, published);
-  assert.equal(merged.flights[0].landing, 76.28);
-  assert.equal(merged.flights[0].revenue, 7482011.23);
-  const extra = withPublished({ ...base, flights: [] }, published);
-  assert.equal(extra.flights[0].landing, 76.28);
 });
 
 test("melhores pousos do mês: média com pelo menos 2 pousos, empate pelo melhor pouso, melhor pouso do mês", () => {

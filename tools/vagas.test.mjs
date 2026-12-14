@@ -3,14 +3,13 @@
  * Programa de computador protegido por direito autoral (Lei 9.609/98 e Lei 9.610/98). Proibida a cópia, a reprodução
  * ou a adaptação, no todo ou em parte, sem autorização escrita do titular.
  */
-import { readFileSync, readdirSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import test from "node:test";
 import assert from "node:assert/strict";
 
 const file = path => new URL("../" + path, import.meta.url);
-const reader = vm.runInNewContext(readFileSync(file("coletor/extensao-astro/leitura.js"), "utf8") + "\nVortexStandsReader;");
+const reader = vm.runInNewContext(readFileSync(file("coletor/leitura-vagas.js"), "utf8") + "\nVortexStandsReader;");
 const stands = vm.runInNewContext(readFileSync(file("docs/vagas.js"), "utf8") + "\nVortexStands;");
 const plain = value => JSON.parse(JSON.stringify(value));
 
@@ -77,35 +76,6 @@ test("ocupação estimada respeita assentos e peso livre do avião", () => {
   assert.deepEqual(plain(stands.fill(summary, { seats: 100, room: 3000 })), { seats: 100, cargo: 3000 });
   assert.deepEqual(plain(stands.fill(summary, { seats: 300, room: 9000 })), { seats: 120, cargo: 4000 });
   assert.deepEqual(plain(stands.fill(summary, { seats: null, room: null })), { seats: null, cargo: null });
-});
-
-test("extensão do dono: ID fixo usado pelo planejador e só o site pode chamá-la", () => {
-  const manifest = JSON.parse(readFileSync(file("coletor/extensao-astro/manifest.json")));
-  const hash = createHash("sha256").update(Buffer.from(manifest.key, "base64")).digest("hex").slice(0, 32);
-  const id = [...hash].map(n => String.fromCharCode(97 + parseInt(n, 16))).join("");
-  assert.match(readFileSync(file("docs/planner.js"), "utf8"), new RegExp('standsExtension = "' + id + '"'));
-  assert.deepEqual(manifest.externally_connectable.matches, ["https://vortexairways.github.io/*"]);
-  assert.deepEqual(manifest.host_permissions, ["https://pilops.com/*", "https://api.github.com/*"]);
-});
-
-test("o pacote baixado pelo dono traz a versão atual de cada arquivo da extensão", () => {
-  // O zip é gravado sem compressão (tools/empacotar-extensao-vagas.ps1), então cada arquivo aparece inteiro dentro dele.
-  const zip = readFileSync(file("docs/extensao-vagas.zip"));
-  for (const name of readdirSync(file("coletor/extensao-astro/"))) {
-    // O Git pode trocar o fim de linha (LF/CRLF) da cópia de trabalho; as duas formas valem.
-    const text = readFileSync(file("coletor/extensao-astro/" + name), "utf8").replace(/\r\n/g, "\n");
-    assert.ok([text, text.replace(/\n/g, "\r\n")].some(form => zip.includes(Buffer.from(form))), name + " está desatualizado no zip; rode tools/empacotar-extensao-vagas.ps1");
-  }
-});
-
-test("a extensão do dono usa as mesmas regras de leitura e publicação do coletor do Rafael", () => {
-  // Cópias feitas por tools/empacotar-extensao-vagas.ps1; se divergirem, o dono publicaria com regras velhas.
-  const same = (copy, canonical) => assert.equal(readFileSync(file(copy), "utf8").replace(/\r\n/g, "\n"),
-    readFileSync(file(canonical), "utf8").replace(/\r\n/g, "\n"), copy + " desatualizado; rode tools/empacotar-extensao-vagas.ps1");
-  same("coletor/extensao-astro/leitura-vortex.js", "coletor/extensao-chrome/leitura-vortex.js");
-  same("coletor/extensao-astro/dados.js", "coletor/dados.mjs");
-  same("coletor/extensao-astro/publicacao.js", "coletor/publicacao.mjs");
-  same("coletor/extensao-astro/publicacao-github.js", "coletor/publicacao-github.mjs");
 });
 
 test("vagas lotadas: carga ou passageiros em 95% ou mais, por aeroporto, o mais lotado primeiro", () => {

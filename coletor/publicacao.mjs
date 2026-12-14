@@ -155,7 +155,8 @@ export function standRates(previous, stands, at) {
       const samples = Array.isArray(kept[key]) ? kept[key].filter(value => typeof value === "number" && Number.isFinite(value) && value >= 0) : [];
       const source = key === "carga" ? "cargo" : "pax";
       const v0 = standAmount(old?.[source], weight), v1 = standAmount(stand[source], weight);
-      if (usable && v0 !== null && v1 !== null && v1 >= v0 && !standFull(old[source]) && !standFull(stand[source])) samples.push(Math.round((v1 - v0) / hours * 10) / 10);
+      // Vaga mantida com a leitura anterior (keptFrom, regras.js) não é medição nova.
+      if (usable && !stand.keptFrom && !old?.keptFrom && v0 !== null && v1 !== null && v1 >= v0 && !standFull(old[source]) && !standFull(stand[source])) samples.push(Math.round((v1 - v0) / hours * 10) / 10);
       if (samples.length) ritmo[key] = samples.slice(-standRateSamples);
     }
     return Object.keys(ritmo).length ? { ...stand, ritmo } : stand;

@@ -4,10 +4,7 @@
  * ou a adaptação, no todo ou em parte, sem autorização escrita do titular.
  */
 "use strict";
-// Leitura da Vortex no PilOps, usada pelas duas extensões:
-//   - o coletor do Rafael (extensao-chrome/coletor.js, por importScripts);
-//   - a extensão do dono (extensao-astro/servico.js, por import). A cópia em extensao-astro é gerada por
-//     tools/empacotar-extensao-vagas.ps1 e o teste tools/vagas.test.mjs confere que é idêntica.
+// Leitura da Vortex no PilOps. A extensão dos admins usa uma cópia, gerada pelo montador dela a partir deste arquivo.
 const company = "https://pilops.com/pt-BR/app/companies/cmpi0v4et3bukpl0d9hgcj5o1";
 
 // Executada na página. Lê apenas os campos visíveis e os elementos das abas da Vortex.

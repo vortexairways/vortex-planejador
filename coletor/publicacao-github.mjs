@@ -21,9 +21,7 @@
 // versão é conferida pela ancestralidade (compare): se ela contém o commit, deu certo. Falha de rede em qualquer
 // consulta vira PublishError("network") com a etapa, cada pedido tem prazo, e 403 sem sinal de permissão ou de limite
 // diz que pode ser um ou outro.
-// Usado pela extensão Vortex · Admin (cópia publicacao-github.js gerada pelo montador dela, a partir deste arquivo) e
-// pela Vortex · Dono, em aposentadoria (cópia gerada por tools/empacotar-extensao-vagas.ps1). O coletor do Rafael já
-// publica num commit só, pelo git.
+// Usado pela extensão dos admins e pelo Porteiro (cópia publicacao-github.js gerada pelo montador, a partir deste arquivo).
 
 export class PublishError extends Error {
   constructor(code, status, message, commit = null) { super(message); this.code = code; this.status = status; this.commit = commit; }

@@ -2781,6 +2781,7 @@ function renderReservations() {
 }
 
 // ---- Vagas (carga e passageiros), sincronizadas pelo dono da Vortex ----
+// Extensão antiga do dono, aposentada em 13/12/2026: a Admin ainda a procura para avisar que pode ser removida.
 const standsExtension = "oglmhhogefghbcegjiahbhbgkpfffgcn";
 
 async function loadStands() {
@@ -2830,10 +2831,6 @@ function renderStandsStatus() {
   renderSyncStatus();
 }
 
-function askStandsExtension(message, timeout) {
-  return askExtension(standsExtension, message, timeout);
-}
-
 function askExtension(id, message, timeout) {
   return new Promise((resolve, reject) => {
     const runtime = window.chrome?.runtime;
@@ -2852,54 +2849,7 @@ function askExtension(id, message, timeout) {
   });
 }
 
-function standsInstallHelp(feedback) {
-  const link = (href, text) => { const node = element("a", "", text); node.href = href; node.target = "_blank"; node.rel = "noopener"; return node; };
-  feedback.replaceChildren(
-    T("Este botão é do dono da Vortex e precisa da extensão Vortex · Dono no Chrome dele. ", "This button is for the Vortex owner and needs the Vortex · Owner extension in their Chrome. "),
-    link("./extensao-vagas.zip", T("Baixar a extensão", "Download the extension")),
-    T(", extrair, abrir chrome://extensions, ligar o Modo do desenvolvedor, clicar em Carregar sem compactação e escolher a pasta vortex-dono. ",
-      ", unzip it, open chrome://extensions, turn on Developer mode, click Load unpacked and choose the vortex-dono folder. "),
-    link("https://github.com/vortexairways/vortex-planejador#dono-da-vortex-frota-ao-vivo-voos-e-vagas", T("Passo a passo", "Step by step")), ".");
-}
-
-async function syncStands() {
-  const feedback = document.querySelector("#owner-feedback");
-  const trigger = document.querySelector("#owner-sync");
-  trigger.disabled = true;
-  feedback.textContent = T("Procurando a extensão Vortex · Dono…", "Looking for the Vortex · Owner extension…");
-  try {
-    const status = await askStandsExtension({ type: "ping" }, 4000);
-    feedback.textContent = status.token
-      ? T("Lendo a Vortex no PilOps numa aba em segundo plano (cerca de um minuto)…", "Reading Vortex in PilOps in a background tab (about a minute)…")
-      : T("A extensão ainda não tem o token do GitHub: abra as opções dela (clique no ícone) e cole o token.",
-        "The extension has no GitHub token yet: open its options (click its icon) and paste the token.");
-    if (!status.token) return;
-    const result = await askStandsExtension({ type: "sync" }, 240000);
-    if (result.ok) {
-      if (result.vagas) standsData = VortexStands.read(result.vagas) || standsData;
-      // Vagas novas com a frota no mesmo horário: o mapa também redesenha (revisão do Codex, 03/12, caso RJTT).
-      if (!applyData(result.dados)) { renderStandsStatus(); renderLoadReference(); renderFleetMap(); }
-      feedback.textContent = T("Pronto. ", "Done. ") + result.message +
-        T(" Os outros pilotos veem em 1 a 2 minutos.", " Other pilots see it in 1 to 2 minutes.");
-    } else {
-      feedback.textContent = result.message || T("A extensão não conseguiu sincronizar.", "The extension could not sync.");
-    }
-  } catch (error) {
-    if (error.message === "timeout") feedback.textContent = T("A extensão não respondeu a tempo. Confira se o PilOps está logado neste Chrome e tente de novo.",
-      "The extension did not answer in time. Check that PilOps is signed in on this Chrome and try again.");
-    else standsInstallHelp(feedback);
-  } finally {
-    trigger.disabled = false;
-  }
-}
-document.querySelector("#owner-sync").addEventListener("click", () => { void (full ? full.sync() : syncStands()); });
-// Pente fino de 29/11: o botão do dono só aparece para quem tem a extensão do Dono (a Admin leva o botão para o topo
-// dela). Para instalar a extensão do zero, o endereço com ?dono mostra o botão.
-if (!full) {
-  const showOwnerSync = () => { const box = document.querySelector(".owner-sync"); if (box) box.hidden = false; };
-  if (new URLSearchParams(location.search).has("dono")) showOwnerSync();
-  else askStandsExtension({ type: "ping" }, 2500).then(showOwnerSync, () => {});
-}
+document.querySelector("#owner-sync").addEventListener("click", () => { void full?.sync(); });
 
 function chooseLoadPlane(plane) {
   loadInput("plane").value = plane.prefix;

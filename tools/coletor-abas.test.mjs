@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 
 // Leitura das abas Hangares, Hubs, Frota e Voos (revisão do Codex, 28/11/2026): uma aba ainda carregando não pode
 // passar por lista completa, e toda recusa deixa o motivo em __vortexRecusado para o erro da sincronização.
-const source = readFileSync(new URL("../coletor/extensao-chrome/leitura-vortex.js", import.meta.url), "utf8");
+const source = readFileSync(new URL("../coletor/leitura-vortex.js", import.meta.url), "utf8");
 const readerSource = source.slice(0, source.indexOf("async function section(")) + "\nreadCompany;";
 
 function page(section, { body = "", nodes = {} } = {}) {

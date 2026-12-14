@@ -5,7 +5,7 @@
  */
 "use strict";
 
-// Vagas da Vortex publicadas pelo dono da companhia (extensão "Vortex · Dono", botão "Sincronizar Vortex (dono)").
+// Vagas da Vortex, publicadas pela extensão dos admins na conta que vê as barras no PilOps.
 // Cada vaga traz as barras de carga e de passageiros como o PilOps mostra ao dono: número, limite e/ou percentual.
 const VortexStands = (() => {
   const kgPerPound = 0.45359237;

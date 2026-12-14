@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 // chave liga/desliga sem texto, visto na 2.0.10 em 28/11/2026). Na revisão do Codex (28/11) entraram: seis leituras
 // estáveis sem total, contagem zerada em qualquer recusa e linha com um código só. Na segunda revisão (28/11): a
 // estabilidade compara as rotas (não só quantas), dois totais diferentes valem como nenhum e o resultado diz o total.
-const source = readFileSync(new URL("../coletor/extensao-chrome/leitura-vortex.js", import.meta.url), "utf8");
+const source = readFileSync(new URL("../coletor/leitura-vortex.js", import.meta.url), "utf8");
 const readerSource = source.slice(0, source.indexOf("async function section(")) + "\nreadCompany;";
 
 // Nó de mentira com o mínimo do DOM que a leitura usa: contains (o próprio nó ou um descendente) e parentElement.

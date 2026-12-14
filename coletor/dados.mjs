@@ -143,7 +143,7 @@ function cleanPilots(pilots) {
     ({ name, role, level, totalMinutes, companyMinutes, joined }));
 }
 
-function cleanFlights(flights) {
+export function cleanFlights(flights) {
   if (!Array.isArray(flights) || flights.length > 200) return null;
   if (!flights.every(f => isRecord(f) && pilotName.test(f.pilot || "") && tailCode.test(f.prefix || "") && label(f.model, 120) &&
       validCode(f.origin) && validCode(f.destination) && isoDay.test(f.date || "") && count(f.minutes, 3000) &&
@@ -158,28 +158,6 @@ function cleanFlights(flights) {
 export function withFuel({ pilot, prefix, model, origin, destination, date, minutes, nm, fuel, payload, revenue, landing }) {
   const used = fuel ?? payload ?? null;
   return { pilot, prefix, model, origin, destination, date, minutes, nm, fuel: used, revenue, ...(landingValue(landing) ? { landing } : {}) };
-}
-
-// Voos que a extensão do dono publicou no dados.json entre duas coletas do Rafael. Entram no histórico privado
-// na forma pública (sem receita nem combustível, só "paid"). Se o Rafael ainda vir o voo na lista do PilOps,
-// buildSnapshot troca essa versão pela completa (mesma chave operacional).
-export function withPublished(previous, published) {
-  if (!isRecord(published) || !Array.isArray(published.flights)) return previous;
-  const plain = isRecord(previous) ? previous : published;
-  // Nota de pouso publicada vale também para o mesmo voo do histórico privado que ainda não a tem.
-  const landingOf = new Map(published.flights.filter(f => isRecord(f) && landingValue(f.landing)).map(f => [operationalKey(f), f.landing]));
-  const base = landingOf.size && Array.isArray(plain.flights) ? { ...plain, flights: plain.flights.map(f =>
-    isRecord(f) && !landingValue(f.landing) && landingOf.has(operationalKey(f)) ? { ...f, landing: landingOf.get(operationalKey(f)) } : f) } : plain;
-  const known = new Set((base.flights || []).map(operationalKey));
-  const extra = published.flights.filter(f => isRecord(f) && pilotName.test(f.pilot || "") && tailCode.test(f.prefix || "") &&
-    label(f.model, 120) && validCode(f.origin) && validCode(f.destination) && isoDay.test(f.date || "") &&
-    count(f.minutes, 3000) && amount(f.nm, 0, 20000) && !known.has(operationalKey(f)))
-    .map(({ pilot, prefix, model, origin, destination, date, minutes, nm, paid, landing }) =>
-      ({ pilot, prefix, model, origin, destination, date, minutes, nm, paid: paid === true, ...(landingValue(landing) ? { landing } : {}) }));
-  const routesSeen = base.routesSeen || published.routesSeen || null;
-  if (!extra.length) return routesSeen ? { ...base, routesSeen } : base;
-  return { ...base, flights: [...(base.flights || []), ...extra], flightsSince: base.flightsSince || published.flightsSince || null,
-    ...(routesSeen ? { routesSeen } : {}) };
 }
 
 // Rotas incompletas (segunda revisão do Codex, 28/11/2026; substitui a regra da "metade" da primeira revisão, que
@@ -304,7 +282,8 @@ export function buildSnapshot(input, previous, now = new Date()) {
     }
   }
   const flights = withLandings([...merged.values()], data.landings).sort((a, b) => b.date.localeCompare(a.date)).slice(0, maxStoredFlights);
-  const today = now.toISOString().slice(0, 10);
+  // Dia de Brasília: de noite, o dia de Londres já é amanhã.
+  const today = new Date(now - 3 * 3600000).toISOString().slice(0, 10);
   const oldSeen = isRecord(previous?.routesSeen) ? previous.routesSeen : {};
   const routesSeen = {};
   for (const r of finalRoutes) {
