@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-14T04:40:11.491Z",
+ "capturedAt": "2026-12-14T05:10:10.200Z",
  "reportedFleet": 21,
  "fleet": [
   {
@@ -303,7 +303,7 @@
    }
   }
  ],
- "wearAt": "2026-12-14T04:40:11.491Z",
+ "wearAt": "2026-12-14T05:10:10.200Z",
  "routes": [
   {
    "origin": "SBGL",
@@ -326,11 +326,6 @@
    "code": "VTX0002"
   },
   {
-   "origin": "FALE",
-   "destination": "UTAA",
-   "code": "VTX0002"
-  },
-  {
    "origin": "ENTC",
    "destination": "GCTS",
    "code": "VTX0000"
@@ -339,11 +334,6 @@
    "origin": "KRDU",
    "destination": "SBGL",
    "code": "VTX0002"
-  },
-  {
-   "origin": "ENTC",
-   "destination": "UUWW",
-   "code": "VTX0000"
   },
   {
    "origin": "OTHH",
@@ -381,19 +371,9 @@
    "code": "VTX0003"
   },
   {
-   "origin": "RODN",
-   "destination": "KSTL",
-   "code": "VTX0004"
-  },
-  {
    "origin": "KSTL",
    "destination": "GCTS",
    "code": "VTX0005"
-  },
-  {
-   "origin": "SBCT",
-   "destination": "SBCF",
-   "code": "VTX0087"
   },
   {
    "origin": "LEMD",
@@ -411,24 +391,24 @@
    "code": "VTX2222"
   },
   {
-   "origin": "SBSP",
-   "destination": "LTAI",
-   "code": "VTX2222"
-  },
-  {
-   "origin": "SUMU",
-   "destination": "SBCG",
-   "code": "VTX0099"
-  },
-  {
-   "origin": "UUWW",
-   "destination": "ENTC",
-   "code": "VTX0000"
-  },
-  {
    "origin": "LEMD",
    "destination": "EFHK",
    "code": "VTX0090"
+  },
+  {
+   "origin": "UUWW",
+   "destination": "GCTS",
+   "code": "VTX0000"
+  },
+  {
+   "origin": "ENTC",
+   "destination": "HLLM",
+   "code": "VTX0000"
+  },
+  {
+   "origin": "RJTT",
+   "destination": "OMDM",
+   "code": "VTX4444"
   },
   {
    "origin": "GCTS",
@@ -436,33 +416,8 @@
    "code": "VTX0006"
   },
   {
-   "origin": "UUWW",
-   "destination": "GCTS",
-   "code": "VTX0000"
-  },
-  {
-   "origin": "SBSP",
-   "destination": "EFHK",
-   "code": "VTX0001"
-  },
-  {
    "origin": "HLLM",
-   "destination": "GCTS",
-   "code": "VTX0000"
-  },
-  {
-   "origin": "RJTT",
-   "destination": "EFHK",
-   "code": "VTX0002"
-  },
-  {
-   "origin": "LTAI",
-   "destination": "GCTS",
-   "code": "VTX2222"
-  },
-  {
-   "origin": "ENTC",
-   "destination": "HLLM",
+   "destination": "ENTC",
    "code": "VTX0000"
   },
   {
@@ -471,29 +426,9 @@
    "code": "VTX5555"
   },
   {
-   "origin": "RJTT",
-   "destination": "OMDM",
-   "code": "VTX4444"
-  },
-  {
-   "origin": "EFHK",
-   "destination": "RJTT",
-   "code": "VTX0001"
-  },
-  {
-   "origin": "LPPT",
-   "destination": "LPMT",
-   "code": "VTX0005"
-  },
-  {
-   "origin": "HLLM",
-   "destination": "ENTC",
-   "code": "VTX0000"
-  },
-  {
-   "origin": "OMDM",
-   "destination": "LEMD",
-   "code": "VTX0007"
+   "origin": "LTAI",
+   "destination": "GCTS",
+   "code": "VTX2222"
   },
   {
    "origin": "LPMT",
@@ -501,34 +436,34 @@
    "code": "VTX0006"
   },
   {
-   "origin": "LEMD",
-   "destination": "SBGL",
-   "code": "VTX0009"
-  },
-  {
-   "origin": "SABE",
-   "destination": "SBCT",
-   "code": "VTX0082"
-  },
-  {
-   "origin": "SBEG",
-   "destination": "SBRF",
-   "code": "VTX0093"
-  },
-  {
-   "origin": "SBMA",
-   "destination": "SBRF",
-   "code": "VTX0003"
-  },
-  {
    "origin": "OMDM",
    "destination": "RJTT",
    "code": "VTX5555"
   },
   {
-   "origin": "SBCG",
-   "destination": "SBMA",
-   "code": "VTX0099"
+   "origin": "RODN",
+   "destination": "KSTL",
+   "code": "VTX0004"
+  },
+  {
+   "origin": "LPPT",
+   "destination": "LPMT",
+   "code": "VTX0005"
+  },
+  {
+   "origin": "FALE",
+   "destination": "UTAA",
+   "code": "VTX0002"
+  },
+  {
+   "origin": "SBSP",
+   "destination": "LTAI",
+   "code": "VTX2222"
+  },
+  {
+   "origin": "ENTC",
+   "destination": "UUWW",
+   "code": "VTX0000"
   },
   {
    "origin": "SBCP",
@@ -541,14 +476,79 @@
    "code": "VTX3333"
   },
   {
+   "origin": "HLLM",
+   "destination": "GCTS",
+   "code": "VTX0000"
+  },
+  {
+   "origin": "SBCT",
+   "destination": "SBCF",
+   "code": "VTX0087"
+  },
+  {
+   "origin": "SABE",
+   "destination": "SBCT",
+   "code": "VTX0082"
+  },
+  {
+   "origin": "SBMA",
+   "destination": "SBRF",
+   "code": "VTX0003"
+  },
+  {
+   "origin": "SBCG",
+   "destination": "SBMA",
+   "code": "VTX0099"
+  },
+  {
+   "origin": "RJTT",
+   "destination": "EFHK",
+   "code": "VTX0002"
+  },
+  {
+   "origin": "SBEG",
+   "destination": "SBRF",
+   "code": "VTX0093"
+  },
+  {
+   "origin": "SUMU",
+   "destination": "SBCG",
+   "code": "VTX0099"
+  },
+  {
+   "origin": "SBSP",
+   "destination": "EFHK",
+   "code": "VTX0001"
+  },
+  {
    "origin": "EFHK",
    "destination": "SBSP",
    "code": "VTX0002"
   },
   {
+   "origin": "EFHK",
+   "destination": "RJTT",
+   "code": "VTX0001"
+  },
+  {
    "origin": "KMKE",
    "destination": "SBSP",
    "code": "VTX2222"
+  },
+  {
+   "origin": "LEMD",
+   "destination": "SBGL",
+   "code": "VTX0009"
+  },
+  {
+   "origin": "UUWW",
+   "destination": "ENTC",
+   "code": "VTX0000"
+  },
+  {
+   "origin": "OMDM",
+   "destination": "LEMD",
+   "code": "VTX0007"
   },
   {
    "origin": "SBRF",
@@ -3154,10 +3154,8 @@
   "GCTS-ENTC": "2026-11-27",
   "LEMD-RJTT": "2026-11-04",
   "RJTT-LEMD": "2026-11-04",
-  "FALE-UTAA": "2026-12-02",
   "ENTC-GCTS": "2026-11-27",
   "KRDU-SBGL": "2026-11-04",
-  "ENTC-UUWW": "2026-11-27",
   "OTHH-LEMD": "2026-11-04",
   "SBGL-KRDU": "2026-11-30",
   "CYYT-KMKE": "2026-11-11",
@@ -3165,40 +3163,42 @@
   "UUWW-HLLM": "2026-11-27",
   "ENTC-CYYT": "2026-12-12",
   "UTAA-RODN": "2026-12-02",
-  "RODN-KSTL": "2026-12-02",
   "KSTL-GCTS": "2026-12-02",
-  "SBCT-SBCF": "2026-11-04",
   "LEMD-KRDU": "2026-11-04",
   "LEMD-OTHH": "2026-11-04",
   "GCTS-CYYT": "2026-11-11",
-  "SBSP-LTAI": "2026-11-11",
-  "SUMU-SBCG": "2026-11-04",
-  "UUWW-ENTC": "2026-11-27",
   "LEMD-EFHK": "2026-11-04",
-  "GCTS-SBRF": "2026-12-02",
   "UUWW-GCTS": "2026-11-27",
-  "SBSP-EFHK": "2026-11-04",
-  "HLLM-GCTS": "2026-11-27",
-  "RJTT-EFHK": "2026-11-04",
-  "LTAI-GCTS": "2026-11-11",
   "ENTC-HLLM": "2026-11-27",
-  "LTAI-OTHH": "2026-11-18",
   "RJTT-OMDM": "2026-11-06",
-  "EFHK-RJTT": "2026-11-04",
-  "LPPT-LPMT": "2026-11-04",
+  "GCTS-SBRF": "2026-12-02",
   "HLLM-ENTC": "2026-11-27",
-  "OMDM-LEMD": "2026-12-07",
+  "LTAI-OTHH": "2026-11-18",
+  "LTAI-GCTS": "2026-11-11",
   "LPMT-LPPT": "2026-11-04",
-  "LEMD-SBGL": "2026-11-04",
-  "SABE-SBCT": "2026-11-04",
-  "SBEG-SBRF": "2026-11-04",
-  "SBMA-SBRF": "2026-11-04",
   "OMDM-RJTT": "2026-11-06",
-  "SBCG-SBMA": "2026-11-04",
+  "RODN-KSTL": "2026-12-02",
+  "LPPT-LPMT": "2026-11-04",
+  "FALE-UTAA": "2026-12-02",
+  "SBSP-LTAI": "2026-11-11",
+  "ENTC-UUWW": "2026-11-27",
   "SBCP-OMDM": "2026-11-04",
   "SBKP-KRDU": "2026-11-04",
+  "HLLM-GCTS": "2026-11-27",
+  "SBCT-SBCF": "2026-11-04",
+  "SABE-SBCT": "2026-11-04",
+  "SBMA-SBRF": "2026-11-04",
+  "SBCG-SBMA": "2026-11-04",
+  "RJTT-EFHK": "2026-11-04",
+  "SBEG-SBRF": "2026-11-04",
+  "SUMU-SBCG": "2026-11-04",
+  "SBSP-EFHK": "2026-11-04",
   "EFHK-SBSP": "2026-11-04",
+  "EFHK-RJTT": "2026-11-04",
   "KMKE-SBSP": "2026-11-11",
+  "LEMD-SBGL": "2026-11-04",
+  "UUWW-ENTC": "2026-11-27",
+  "OMDM-LEMD": "2026-12-07",
   "SBRF-FALE": "2026-12-02",
   "RJTT-KRDU": "2026-11-04",
   "EFHK-OTHH": "2026-11-04",
