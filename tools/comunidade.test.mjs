@@ -208,27 +208,6 @@ test("retrospectiva do mês soma voos, horas, distância, aeroportos, rota e pil
   assert.equal(community.monthRecap(flights, "2026-10", "2026-11-29").partial, false);
 });
 
-test("voo em grupo: lê o evento, muda de fase e dá o selo a quem voou a rota no dia", () => {
-  const config = { title: { pt: "Ponte aérea", en: "Air shuttle" }, start: "2026-12-05T21:00:00Z", origin: "SBSP", destination: "SBRJ",
-    aircraft: "A320neo" };
-  const before = community.readEvent(config, routes, Date.parse("2026-12-04T12:00:00Z"));
-  assert.equal(before.phase, "proximo");
-  assert.equal(before.day, "2026-12-05");
-  assert.equal(before.route, routes[0]);
-  assert.equal(community.readEvent(config, routes, Date.parse("2026-12-05T22:00:00Z")).phase, "agora");
-  const after = community.readEvent(config, routes, Date.parse("2026-12-06T12:00:00Z"));
-  assert.equal(after.past, true);
-  assert.equal(community.readEvent(config, routes, Date.parse("2026-12-13T12:00:00Z")), null);
-  for (const broken of [{ ...config, start: "amanhã" }, { ...config, origin: "sbsp" }, { ...config, destination: "SBSP" },
-    { ...config, title: { pt: "Só PT" } }, { ...config, note: { pt: "x" } }]) {
-    assert.equal(community.readEvent(broken, routes, Date.parse("2026-12-04T12:00:00Z")), null);
-  }
-  const flights = [flight("ana", "2026-12-05", routes[0]), flight("bia", "2026-12-06", routes[0]), flight("caio", "2026-12-05", routes[1])];
-  assert.deepEqual(community.eventPilots(after, flights), ["ana"]);
-  assert.equal(community.badges(flights, routes, { event: after }).get("ana").get("grupo"), "2026-12-05");
-  assert.equal(community.badges(flights, routes, { event: before }).get("ana").has("grupo"), false);
-});
-
 test("SimBrief do site aberto leva rota, tipo, matrícula e número do voo, sem carga", () => {
   const url = new URL(community.simbriefUrl(route("SBGR", "LPPT", "VTX0042"), { prefix: "N6KZLB", model: "Douglas MD-11" }));
   assert.equal(url.origin + url.pathname, "https://dispatch.simbrief.com/options/custom");

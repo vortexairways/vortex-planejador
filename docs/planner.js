@@ -3280,11 +3280,6 @@ async function start() {
     } catch { /* A operação é opcional; mapa, frota e demais seções continuam disponíveis. */ }
   })(), (async () => {
     try {
-      const response = await fetch(dataUrl("evento.json"), { cache: "no-store" });
-      if (response.ok) eventConfig = await response.json();
-    } catch { /* Sem voo em grupo marcado, o quadro fica escondido. */ }
-  })(), (async () => {
-    try {
       const response = await fetch(dataUrl("atividade.json"), { cache: "no-store" });
       if (response.ok) activityConfig = VortexActivity.read(await response.json());
     } catch { /* Sem configuração válida, não se atribui alerta de inatividade. */ }
@@ -3440,7 +3435,6 @@ function paintAll() {
   renderScale();
   renderOperation();
   renderMonthlyRanking();
-  renderGroupEvent();
   renderUpcoming();
   renderRecap();
   renderAchievements();
@@ -4302,12 +4296,12 @@ document.querySelector("#share-copy").addEventListener("click", async () => {
   }
 });
 
-// ---------- Comunidade: patentes, selos, cartão do piloto, rota do dia, sugestão da semana, retrospectiva e voo em grupo ----------
+// ---------- Comunidade: patentes, selos, cartão do piloto, rota do dia, sugestão da semana e retrospectiva ----------
 // Ideias 22 a 29 do pente fino de 29/11/2026, com a pesquisa do Codex no Reddit (mesma data). Regras em comunidade.js.
 // Nada aqui mostra P$: das rentáveis só entra a ordem, como no quadro de destaques.
 const siteUrl = "https://vortexairways.github.io/vortex-planejador/";
 const discordUrl = "https://discord.com/channels/1567263892584005743/1567263893485658144";
-let eventConfig = null, groupEvent = null, badgeMap = new Map(), recapMonth = null;
+let badgeMap = new Map(), recapMonth = null;
 let achievementRows = new Map(), achievementPilot = "", signedPilot = null;
 const logbookKey = "vortex-piloto-livro";
 let logbookChoice = null;
@@ -4337,10 +4331,9 @@ const uniqueRoutes = () => {
 };
 
 function computeCommunity() {
-  groupEvent = eventConfig ? VortexCommunity.readEvent(eventConfig, routes) : null;
   const today = VortexActivity.today(), monthlyStart = VortexCommunity.firstMonthlyRanking + "-01";
   const winners = VortexCommunity.weeklyWinners(flightLog, routes, today < monthlyStart ? today : monthlyStart, flightsSince);
-  badgeMap = VortexCommunity.badges(flightLog, routes, { operation: operationConfig, winners, podiums: monthlyArchive, event: groupEvent });
+  badgeMap = VortexCommunity.badges(flightLog, routes, { operation: operationConfig, winners, podiums: monthlyArchive });
   achievementRows = VortexCommunity.achievementProgress(flightLog, today);
 }
 
@@ -4478,7 +4471,6 @@ const badgeInfo = id => ({
     "Finish a week (Monday to Sunday) first in the weekly ranking.")],
   desafio: ["✓", T("Desafio concluído", "Challenge completed"), T("Voar todas as rotas de um desafio oficial dentro do prazo.",
     "Fly every route of an official challenge within its dates.")],
-  grupo: ["⇉", T("Na mesma rota", "Same route"), T("Voar a rota do voo em grupo no dia do evento.", "Fly the group-flight route on the event day.")],
   desbravador: ["⚑", T("Desbravador", "Trailblazer"), T("Ser o primeiro a voar uma rota da Vortex desde " + sinceText() + ", quando começa o histórico lido.",
     "Be the first to fly a Vortex route since " + sinceText() + ", when the history read begins.")],
   explorador: ["◈", T("Explorador", "Explorer"), T("Voar 3 rotas diferentes da Vortex.", "Fly 3 different Vortex routes.")],
@@ -4488,7 +4480,6 @@ function badgeDetail(id, detail) {
   if (VortexCommunity.monthBadgeIds.includes(id)) return detail.map(month => recapLabel(month)).join(" · ");
   if (id === "campeao") return (detail.length === 1 ? T("semana de ", "week of ") : T("semanas de ", "weeks of ")) + detail.map(dayText).join(", ");
   if (id === "desafio") return detail?.[lang] || detail?.pt || "";
-  if (id === "grupo") return T("voo em grupo de ", "group flight on ") + dayText(detail);
   if (id === "desbravador") return plural(detail.length, T("rota aberta", "route opened"), T("rotas abertas", "routes opened")) + ": " +
     detail.slice(0, 6).join(", ") + (detail.length > 6 ? T(" e mais " + (detail.length - 6), " and " + (detail.length - 6) + " more") : "");
   if (id === "explorador") return plural(detail, T("rota diferente", "different route"), T("rotas diferentes", "different routes"));
@@ -4514,7 +4505,7 @@ function badgeChips(name, most = 3) {
 
 // Cartão do piloto (ideia 22): patente, números desde o início do histórico, selos, mapa das rotas e últimos voos.
 let pilotMap = null, pilotLayer = null;
-// Nome de piloto clicável em qualquer lista (ranking semanal, campeões, mais voadas, desafio, voo em grupo...).
+// Nome de piloto clicável em qualquer lista (ranking semanal, campeões, mais voadas, desafio...).
 function pilotLink(name) {
   const link = button("@" + name, "pilot-link inline", event => { event?.stopPropagation?.(); openPilot(name); });
   link.setAttribute("aria-haspopup", "dialog");
@@ -5194,8 +5185,6 @@ function weeklyPostText(today = VortexActivity.today()) {
   if (operation) lines.push("🎯 Desafio da semana: " + operation.title.pt + " · " + operation.routes.map(leg).join(", ") + " (até " + short(operation.end) + ")");
   else if (suggestionShown) lines.push("🎯 Sugestão da semana: " + [suggestionShown.legs[0].route.origin, ...suggestionShown.legs.map(item => item.route.destination)].join(" → "));
   if (dailyShown) lines.push("✈️ Rota do dia (" + short(today) + "): " + leg(dailyShown));
-  if (groupEvent && !groupEvent.past) lines.push("👥 Voo em grupo: " + groupEvent.title.pt + " · " + new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-digit",
-    month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(groupEvent.start)) + " (Brasília) · " + groupEvent.origin + " → " + groupEvent.destination);
   if (starterShown.length) lines.push("🆕 Chegou agora? Comece por: " + starterShown.map(item => leg(item.route) + (item.minutes ? " (" + clock(item.minutes).replace("≈ ", "≈") + ")" : "")).join(", "));
   lines.push("", "Planejador: " + siteUrl);
   return lines.join(String.fromCharCode(10));
@@ -5559,84 +5548,6 @@ for (const [buttonId, feedbackId, make] of [["#ranking-image", "#ranking-feedbac
   });
 }
 
-// Voo em grupo (ideia 28): docs/evento.json, publicado pela versão dos admins. Cada piloto faz o próprio voo na mesma janela.
-function eventText(event) {
-  const start = new Date(event.start);
-  const local = language => new Intl.DateTimeFormat(language, { weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
-    timeZone: "America/Sao_Paulo" }).format(start);
-  const utc = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(start);
-  const miles = distance(event.origin, event.destination);
-  const leg = event.origin + " → " + event.destination + (event.route ? " · " + event.route.code : "") + (miles ? " · " + Math.round(miles) + " nm" : "");
-  const simbrief = VortexCommunity.simbriefUrl(event.route || { origin: event.origin, destination: event.destination });
-  return ["🛫 Voo em grupo da Vortex: " + event.title.pt, "📅 " + local("pt-BR") + " (Brasília) · " + utc + " UTC", "🗺️ " + leg,
-    event.aircraft && "✈️ Avião sugerido: " + event.aircraft, event.note?.pt,
-    "Cada piloto faz o próprio voo no PilOps, na mesma janela. Quem voar a rota no dia ganha o selo Na mesma rota.", "",
-    "🛫 Vortex group flight: " + event.title.en, "📅 " + local("en-GB") + " (Brasília time) · " + utc + " UTC", "🗺️ " + leg,
-    event.aircraft && "✈️ Suggested aircraft: " + event.aircraft, event.note?.en,
-    "Each pilot flies their own flight on PilOps, in the same window. Fly the route that day to earn the Same route badge.", "",
-    simbrief && "SimBrief · " + simbrief, "Planejador / Planner · " + siteUrl].filter(line => typeof line === "string").join("\n");
-}
-// A versão dos admins publica o voo em grupo e o mostra na hora, sem esperar o site atualizar (docs/evento.json).
-function applyEvent(config) {
-  eventConfig = config && typeof config === "object" ? config : null;
-  computeCommunity();
-  paintAll();
-}
-function renderGroupEvent() {
-  const card = document.querySelector("#group-card");
-  if (!card) return;
-  const event = eventConfig ? VortexCommunity.readEvent(eventConfig, routes) : null;
-  card.hidden = !event;
-  const nav = document.querySelector("#nav-group");
-  if (nav) nav.hidden = !event;
-  if (!event) return;
-  const start = Date.parse(event.start);
-  const days = daysBetween(VortexActivity.today(), event.day);
-  const phase = document.querySelector("#group-phase");
-  phase.className = "tag " + (event.phase === "agora" ? "ok" : event.phase === "proximo" ? "warn" : "neutral");
-  phase.textContent = event.phase === "agora" ? T("Acontecendo agora", "Happening now") : event.phase === "encerrado" ? T("Encerrado", "Finished")
-    : days <= 0 ? T("Hoje", "Today") : days === 1 ? T("Amanhã", "Tomorrow") : T("Em " + days + " dias", "In " + days + " days");
-  const body = document.querySelector("#group-body");
-  body.replaceChildren(element("h3", "", event.title[lang]));
-  const when = new Intl.DateTimeFormat(locale(), { weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
-    timeZone: "America/Sao_Paulo" }).format(start);
-  const utc = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(start);
-  body.append(element("p", "group-when", when.charAt(0).toUpperCase() + when.slice(1) + T(" (Brasília) · ", " (Brasília time) · ") + utc + " UTC"));
-  const route = event.route || { origin: event.origin, destination: event.destination, code: "" };
-  const cover = event.route ? coverage.get(event.route) ?? routeCoverage(event.route) : null;
-  const miles = distance(event.origin, event.destination);
-  const leg = element("p", "group-route");
-  leg.append(event.route ? button(event.origin + " → " + event.destination, "item-heading", () => showRouteOnMap(event.route))
-    : element("strong", "", event.origin + " → " + event.destination));
-  body.append(leg, element("p", "route-cities", placeName(event.origin) + " → " + placeName(event.destination)),
-    element("p", "meta", [route.code, nm(miles), blockLabel(miles, cover?.here[0], event.origin, event.destination)].filter(Boolean).join(" · ")));
-  if (event.aircraft) body.append(element("p", "meta", T("Avião sugerido: ", "Suggested aircraft: ") + event.aircraft));
-  if (!event.route) body.append(element("p", "meta", T("Rota fora da malha atual da Vortex: o voo não conta como rota VTX.",
-    "Route outside the current Vortex network: the flight does not count as a VTX route.")));
-  if (event.note) body.append(element("p", "", event.note[lang]));
-  if (cover && !event.past) body.append(element("p", "meta", (cover.here.length
-    ? T("Livre na origem agora: ", "Free at the origin now: ") + cover.here.map(plane => plane.prefix + " (" + plane.model + ")").join(", ") + ". "
-    : T("Nenhum avião da Vortex livre na origem agora. ", "No free Vortex aircraft at the origin right now. ")) +
-    T("Cada piloto faz o próprio voo, com um avião livre na origem ou levado antes.", "Each pilot flies their own flight, with an aircraft free at the origin or moved there beforehand.")));
-  if (event.past) {
-    const who = VortexCommunity.eventPilots(event, flightLog);
-    const whoLine = element("p", "meta");
-    if (who.length) whoLine.append(T("Voaram a rota no dia: ", "Flew the route that day: "), ...pilotLinks(who), T(" (selo Na mesma rota).", " (Same route badge)."));
-    else whoLine.textContent = T("Nenhum voo dessa rota lido no dia do evento.", "No flight on this route read on the event day.");
-    body.append(whoLine);
-  }
-  const feedback = element("p", "meta");
-  feedback.setAttribute("role", "status");
-  const actions = element("div", "plan-actions");
-  const discord = element("a", "secondary small", T("Abrir Discord da Vortex", "Open Vortex Discord"));
-  discord.href = discordUrl;
-  discord.target = "_blank";
-  discord.rel = "noopener noreferrer";
-  actions.append(...[simbriefAnchor(route, cover?.here[0]), button(T("Copiar anúncio (PT + EN)", "Copy announcement (PT + EN)"), "secondary small",
-    () => copyText(eventText(event), feedback)), discord].filter(Boolean));
-  body.append(actions, feedback);
-}
-
 // ---------- Números do topo e próximos eventos (site aberto; ideia do Astro, 30/11/2026) ----------
 // Ao lado de aeronaves, rotas e hubs: os pilotos da Vortex, os voos lidos no histórico do PilOps (desde o começo da
 // leitura) e a soma das horas de todos os pilotos na Vortex, os mesmos números do ranking. Sem P$.
@@ -5659,8 +5570,8 @@ function paintTotals() {
   tip("#total-hours", T("Soma das horas de todos os pilotos na Vortex, pelo PilOps", "Sum of all pilots' hours at Vortex, from PilOps"));
 }
 
-// Próximos eventos embaixo do mapa da frota: o voo em grupo marcado e o desafio (o oficial ou, sem ele, a sugestão
-// automática da semana), com atalho para o quadro de cada um. O Discord fica sempre à mão.
+// Próximos eventos embaixo do mapa da frota: o desafio (o oficial ou, sem ele, a sugestão automática da semana), com
+// atalho para o quadro dele. O Discord fica sempre à mão.
 function renderUpcoming() {
   const box = document.querySelector("#fleet-events");
   if (!box) return;
@@ -5674,16 +5585,6 @@ function renderUpcoming() {
     return link;
   };
   const items = [];
-  const event = eventConfig ? VortexCommunity.readEvent(eventConfig, routes) : null;
-  if (event && !event.past) {
-    const days = daysBetween(today, event.day);
-    const when = event.phase === "agora" ? T("acontecendo agora", "happening now") : days <= 0 ? T("hoje", "today")
-      : days === 1 ? T("amanhã", "tomorrow") : T("em " + days + " dias", "in " + days + " days");
-    const hour = new Intl.DateTimeFormat(locale(), { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
-      timeZone: "America/Sao_Paulo" }).format(Date.parse(event.start));
-    items.push(chip("#group-card", "👥", T("Voo em grupo · ", "Group flight · ") + when, event.title[lang],
-      hour + T(" (Brasília) · ", " (Brasília time) · ") + event.origin + " → " + event.destination));
-  }
   const operation = operationConfig;
   if (operation && today <= operation.end) {
     const active = today >= operation.start;
@@ -5727,7 +5628,6 @@ function updatePage() {
   if (document.hidden || !fleet.length) return;
   renderSnapshotStatus();
   refreshActivityDay();
-  renderGroupEvent();
   renderUpcoming();
   void refreshData();
 }

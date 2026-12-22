@@ -3,7 +3,7 @@
  * Programa de computador protegido por direito autoral (Lei 9.609/98 e Lei 9.610/98). Proibida a cópia, a reprodução
  * ou a adaptação, no todo ou em parte, sem autorização escrita do titular.
  */
-// Patentes, selos, rota do dia, sugestão da semana, retrospectiva do mês, voo em grupo e link do SimBrief.
+// Patentes, selos, rota do dia, sugestão da semana, retrospectiva do mês e link do SimBrief.
 // Ideias 22 a 29 do pente fino de 29/11/2026, calibradas pela pesquisa do Codex no Reddit (mesma data). Só regras e
 // contas, sem tocar na página: o planner.js desenha, os testes conferem (tools/comunidade.test.mjs).
 const VortexCommunity = (() => {
@@ -177,8 +177,8 @@ const VortexCommunity = (() => {
   }
 
   // Selos. Só contam voos concluídos lidos pelo planejador (desde a data do histórico); detalhe vai no cartão do piloto.
-  const badgeOrder = [...monthBadgeIds, "campeao", "desafio", "grupo", "desbravador", "explorador", "primeiro"];
-  function badges(flights, routes, { operation = null, winners = [], podiums = [], event = null } = {}) {
+  const badgeOrder = [...monthBadgeIds, "campeao", "desafio", "desbravador", "explorador", "primeiro"];
+  function badges(flights, routes, { operation = null, winners = [], podiums = [] } = {}) {
     const registered = new Set(routes.map(pair));
     const result = new Map();
     const give = (name, id, detail) => {
@@ -212,7 +212,6 @@ const VortexCommunity = (() => {
       const id = monthBadgeIds[position - 1];
       give(name, id, [...(result.get(name)?.get(id) || []), month]);
     }
-    if (event && event.past) for (const name of eventPilots(event, flights)) give(name, "grupo", event.day);
     return result;
   }
   const sortedBadges = map => map ? badgeOrder.filter(id => map.has(id)).map(id => ({ id, detail: map.get(id) })) : [];
@@ -309,29 +308,9 @@ const VortexCommunity = (() => {
       topPilot: topPilot || null, partial: Boolean(today && today.slice(0, 7) === month) };
   }
 
-  // Voo em grupo (docs/evento.json, opcional). Cada piloto faz o próprio voo na mesma janela.
   const code = value => typeof value === "string" && /^[A-Z0-9]{3,5}$/.test(value);
   const text = (value, most) => typeof value === "string" && value.trim() && value.length <= most;
   const dayIn = (stamp, zone = "America/Sao_Paulo") => new Intl.DateTimeFormat("sv-SE", { timeZone: zone }).format(new Date(stamp));
-  function readEvent(config, routes, now = Date.now()) {
-    const start = Date.parse(config?.start);
-    if (!config || !Number.isFinite(start) || !code(config.origin) || !code(config.destination) ||
-        config.origin === config.destination || ![config.title?.pt, config.title?.en].every(value => text(value, 100)) ||
-        (config.aircraft !== undefined && !text(config.aircraft, 80)) ||
-        (config.note !== undefined && ![config.note?.pt, config.note?.en].every(value => text(value, 300)))) return null;
-    // Some uma semana depois do horário marcado.
-    if (now > start + 7 * 86400000) return null;
-    const route = routes.find(item => item.origin === config.origin && item.destination === config.destination) || null;
-    const phase = now < start ? "proximo" : now < start + 3 * 3600000 ? "agora" : "encerrado";
-    return { title: config.title, start: new Date(start).toISOString(), origin: config.origin, destination: config.destination,
-      aircraft: config.aircraft || "", note: config.note || null, route, phase, past: phase === "encerrado", day: dayIn(start) };
-  }
-  // Quem voou a rota do evento no dia dele (horário de Brasília); o histórico do PilOps só guarda a data.
-  function eventPilots(event, flights) {
-    return [...new Set(flights.filter(flight => done(flight) && flight.date === event.day &&
-      flight.origin === event.origin && flight.destination === event.destination).map(flight => flight.pilot))].sort();
-  }
-
   // SimBrief já preenchido para o site aberto: origem, destino, tipo e matrícula do avião, número do voo da rota.
   // Mesma tabela de tipos da versão dos admins (completo.js), variantes específicas antes das genéricas.
   const simbriefTypes = [[/A380/i, "A388"], [/A220-300/i, "BCS3"], [/A220-100/i, "BCS1"], [/737\s*MAX\s*-?\s*9/i, "B39M"], [/737\s*MAX/i, "B38M"],
@@ -352,5 +331,5 @@ const VortexCommunity = (() => {
   }
 
   return { ranks, rankOf, hoursRankingStart, hoursRankingFlights, achievements, achievementProgress, compareHoursRanking, firstMonthlyRanking, monthlyRanking, landingRanking, monthlyPodiums, monthBadgeIds, weeklyWinners, challengeFinishers, badges, sortedBadges, badgeOrder, pick, dailyRoute, starterRoutes,
-    weeklySuggestion, suggestionProgress, months, monthRecap, readEvent, eventPilots, simbriefType, simbriefUrl, dayIn };
+    weeklySuggestion, suggestionProgress, months, monthRecap, simbriefType, simbriefUrl, dayIn };
 })();

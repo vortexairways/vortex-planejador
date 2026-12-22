@@ -609,7 +609,7 @@ div.stat:hover { background: white; }
 .flp-feedback { white-space: pre-wrap; }
 .flp-feedback:empty { display: none; }
 
-/* Próximos eventos embaixo do mapa da frota (30/11/2026): voo em grupo e desafio, com atalho para cada quadro. */
+/* Próximos eventos embaixo do mapa da frota (30/11/2026): o desafio, com atalho para o quadro dele. */
 .fleet-events { display: flex; flex-wrap: wrap; gap: .5rem; padding: .75rem 1rem 0; }
 .fleet-events[hidden] { display: none; }
 .fleet-events h3 { flex: 1 0 100%; margin: 0; color: #9fb3cf; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; }
@@ -722,7 +722,7 @@ main.shell > section, main.shell > aside, .card { scroll-margin-top: 3.6rem; }
 }
 
 /* Ideias 22 a 29 (pente fino de 29/11): patentes, selos, cartão do piloto, rota do dia, sugestão da semana, campeões,
-   retrospectiva do mês e voo em grupo. */
+   retrospectiva do mês. */
 .pilot-link { border: 0; background: none; padding: 0; color: var(--navy); font: inherit; font-weight: 700; cursor: pointer;
   text-decoration: underline dotted #8aa0c4; text-underline-offset: .2em; }
 .ranking-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .2rem 0 .6rem; }
@@ -743,7 +743,6 @@ main.shell > section, main.shell > aside, .card { scroll-margin-top: 3.6rem; }
 .selo-mes-prata { background: #e2e8f0; border-color: #a9b6ca; color: #29364f; }
 .selo-mes-bronze { background: #f4dcc9; border-color: #c99770; color: #5f351b; }
 .selo-desafio { background: #bbf7d0; border-color: #6fd69b; color: #0f4d2a; }
-.selo-grupo { background: #e9d5ff; border-color: #c4a1f0; color: #4a1d7a; }
 .selo-desbravador { background: #a5f3fc; border-color: #5fd3e6; color: #0b4a57; }
 .selo-explorador { background: #bfdbfe; border-color: #84b4f2; color: #173a7a; }
 .selo-mais { background: white; color: var(--muted); }
@@ -801,9 +800,6 @@ a.secondary.simbrief-link { text-decoration: none; display: inline-flex; align-i
 .recap-highlight .item-heading, .recap-highlight .pilot-link { color: #ffffff; font-size: 1.2rem; font-weight: 800; }
 .recap-highlight .meta { color: #9fb3cf; }
 .recap-highlight .patente { margin: .2rem 0 0; }
-.group-card .group-when { margin: .2rem 0; font-weight: 700; color: var(--navy); }
-.group-card .group-route { margin: .3rem 0 0; }
-.group-card .group-route .item-heading, .group-card .group-route strong { font-size: 1.3rem; font-weight: 800; color: var(--navy); }
 @media (max-width: 760px) {
   .daily-route { grid-template-columns: 1fr; margin: .8rem .6rem .3rem; }
   .daily-side { align-items: stretch; max-width: none; }

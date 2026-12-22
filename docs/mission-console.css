@@ -282,7 +282,7 @@ footer .meta, footer a { color: var(--mission-muted); }
 :root:not([data-vortex-theme="light"]) :is(.card, dialog, .notice, .secondary, select, .filters input, .load-card input, .load-card textarea,
   .load-card fieldset, .scale-option, .operation-route, .board-col, .link-card) { background-color: #111d2d; color: #e0ecfb; border-color: #30455f; }
 :root:not([data-vortex-theme="light"]) :is(.notice, .explain, .stat, .scale-next, .load-review, #results .route-result,
-  .sim-result, .operation-path, .group-banner, .board-col li, .scale-progress, .admin-update) { background-color: #192940; border-color: #3b5674; color: #dae9fa; }
+  .sim-result, .operation-path, .board-col li, .scale-progress, .admin-update) { background-color: #192940; border-color: #3b5674; color: #dae9fa; }
 :root:not([data-vortex-theme="light"]) :is(.secondary:hover, .stat:hover, .stat[aria-pressed="true"]) { background-color: #24415e; }
 :root:not([data-vortex-theme="light"]) :is(.detail, .explain-body, .stat strong, .operation-card .stat strong,
   .notice p, .role, .list .row-head button, .card .item-heading, .table th, .table td, .card .section-heading .meta) { color: #ccdef0; }
