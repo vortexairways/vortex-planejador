@@ -681,6 +681,17 @@ document.querySelector("#fleet-map-fit")?.addEventListener("click", () => {
   fleetMapFit(true);
 });
 
+// Por que o ao vivo parou: na nota do mapa e no cartão dos voos.
+function liveProblemText() {
+  const { code, status } = liveState.problem;
+  return code === "no-tab" || code === "no-login" || code === "auth"
+    ? T("abra o PilOps neste navegador e entre na sua conta para renovar a sessão.", "open PilOps in this browser and sign in to renew the session.")
+    : code === "extension" ? T("a extensão foi atualizada; recarregue esta página.", "the extension was updated; reload this page.")
+    : code === "format" ? T("o PilOps respondeu num formato que esta versão da Admin não reconhece (o mapa não sabe se há voos); avise o Rafael.", "PilOps answered in a format this Admin version does not recognise (the map cannot tell whether anyone is flying); tell Rafael.")
+    : code === "api" ? T("o PilOps recusou a consulta", "PilOps refused the request") + (status ? " (" + status + ")" : "") + "."
+    : T("sem resposta do PilOps.", "no answer from PilOps.");
+}
+
 // Textos que mudam entre o site aberto e a versão dos admins, e com o idioma.
 function paintFleetStatus() {
   const eyebrow = document.querySelector("#fleet-map-eyebrow");
@@ -708,14 +719,7 @@ function paintFleetStatus() {
   if (liveState.problem) {
     tag.className = "tag warn";
     tag.textContent = T("ao vivo parado", "live paused");
-    const code = liveState.problem.code;
-    const why = code === "no-tab" || code === "no-login" || code === "auth"
-      ? T("abra o PilOps neste navegador e entre na sua conta para renovar a sessão.", "open PilOps in this browser and sign in to renew the session.")
-      : code === "extension" ? T("a extensão foi atualizada; recarregue esta página.", "the extension was updated; reload this page.")
-      : code === "format" ? T("o PilOps respondeu num formato que esta versão da Admin não reconhece (o mapa não sabe se há voos); avise o Rafael.", "PilOps answered in a format this Admin version does not recognise (the map cannot tell whether anyone is flying); tell Rafael.")
-      : code === "api" ? T("o PilOps recusou a consulta" + (liveState.problem.status ? " (" + liveState.problem.status + ")" : "") + ".", "PilOps refused the request" + (liveState.problem.status ? " (" + liveState.problem.status + ")" : "") + ".")
-      : T("sem resposta do PilOps.", "no answer from PilOps.");
-    note.textContent = T("Voos ao vivo: ", "Live flights: ") + why + (liveState.retry === 60 ? T(" Nova tentativa a cada minuto.", " Retrying every minute.")
+    note.textContent = T("Voos ao vivo: ", "Live flights: ") + liveProblemText() + (liveState.retry === 60 ? T(" Nova tentativa a cada minuto.", " Retrying every minute.")
       : T(" Nova tentativa em " + liveState.retry + " s.", " Retrying in " + liveState.retry + " s.")) +
       (clock ? T(" No mapa, a leitura das ", " The map shows the reading from ") + clock + "." : "") + " " + parked;
     return;
@@ -1347,7 +1351,7 @@ function paintLivePanel() {
   if (livePanel.shown !== (chosen?.id ?? null)) { feedback.textContent = ""; livePanel.shown = chosen?.id ?? null; }
   // A lista é refeita a cada leitura; quem estava com o foco num voo continua nele.
   const focused = list.contains(document.activeElement) ? document.activeElement.dataset.id : null;
-  const title = !liveState.at ? T("Lendo o PilOps…", "Reading PilOps…") : flights.length
+  const title = !liveState.at ? liveState.problem ? T("Ao vivo parado", "Live paused") : T("Lendo o PilOps…", "Reading PilOps…") : flights.length
     ? plural(flights.length, T("voo agora", "flight now"), T("voos agora", "flights now")) : T("Nenhum voo agora", "No flights now");
   const rows = element("ul");
   for (const flight of flights) {
@@ -1366,7 +1370,7 @@ function paintLivePanel() {
     rows.append(row);
   }
   list.replaceChildren(element("h3", "", title), flights.length ? rows : element("p", "meta", liveState.problem
-    ? T("Leitura parada: veja o aviso embaixo do mapa.", "Reading paused: see the note under the map.")
+    ? liveProblemText().replace(/^./, letter => letter.toUpperCase())
     : liveState.every === 60 ? T("O mapa confere o PilOps a cada minuto.", "The map checks PilOps every minute.")
     : T("O mapa confere o PilOps a cada " + liveState.every + " s.", "The map checks PilOps every " + liveState.every + " s.")));
   if (focused) list.querySelector('[data-id="' + focused + '"]')?.focus();

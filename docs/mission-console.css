@@ -459,14 +459,16 @@ body:has(> .top + .tela-mapa) #fleet-map-card.tela-mapa { --mapa-topo: 4.6rem; }
   border-left: 1px solid var(--mission-line);
 }
 /* Voos agora (Admin): ao lado dos botões redondos. */
-.tela-mapa .fleet-live-panel { position: absolute; z-index: 1000; left: 4.3rem; top: calc(var(--mapa-topo) + var(--mapa-barra) + .6rem); width: 19rem; height: auto; max-height: 45%; }
+.tela-mapa .fleet-live-panel { position: absolute; z-index: 1000; left: 4.3rem; top: calc(var(--mapa-topo) + var(--mapa-barra) + .6rem); width: 19rem; height: auto; max-height: 45%;
+  /* Escuro nos dois temas: o texto do painel é claro e sumia no vidro do tema claro. */
+  background: #0b1220e6; border-color: #22344f; }
 /* Informações do mapa (nota, reservas, eventos e legenda), embaixo, à esquerda. */
 .tela-mapa .mapa-info { position: absolute; z-index: 1000; left: .85rem; bottom: 1.6rem; max-width: min(30rem, calc(100% - 26rem)); max-height: 28%; overflow: auto; padding: .4rem .7rem; color: var(--mission-muted); }
 .tela-mapa .mapa-info > summary { cursor: pointer; font: 600 .74rem var(--mission-mono); color: var(--mission-accent); letter-spacing: .06em; }
 .tela-mapa .mapa-info :is(.fleet-map-note, .fleet-reservations, .legend) { margin: .35rem 0; }
-/* Zoom e camadas do Leaflet: embaixo, à direita, acima do título. */
-.tela-mapa .leaflet-top.leaflet-left { top: auto; left: auto; right: .85rem; bottom: 4.6rem; }
-.tela-mapa .leaflet-top.leaflet-right { top: auto; right: 3.9rem; bottom: 4.6rem; }
+/* Zoom e camadas do Leaflet: embaixo, à esquerda do painel de aeroportos (atrás dele, ninguém os via) e acima do título. */
+.tela-mapa .leaflet-top.leaflet-left { top: auto; left: auto; right: calc(clamp(16rem, 24vw, 21rem) + 1.7rem); bottom: 4.6rem; }
+.tela-mapa .leaflet-top.leaflet-right { top: auto; right: calc(clamp(16rem, 24vw, 21rem) + 4.8rem); bottom: 4.6rem; }
 .tela-mapa .leaflet-top .leaflet-control { margin: 0; }
 /* Cabeçalho flutuante na página pública. */
 body:has(> .top + .tela-mapa) > .top { position: absolute; top: 0; left: 0; right: 0; z-index: 1100; background: transparent; border: 0; pointer-events: none; }
@@ -478,8 +480,15 @@ body:has(> .top + .tela-mapa) > .top :is(.brand, .top-actions) {
 }
 body:has(> .top + .tela-mapa) > .top .brand strong { color: var(--mission-ink); }
 body:has(> .top + .tela-mapa) > .top .top-actions > a { display: none; }
+@media (max-width: 1100px) {
+  .tela-mapa .mission-count { display: none; }
+}
+@media (max-width: 920px) {
+  /* A barra passa a duas linhas: os painéis descem junto. */
+  #fleet-map-card.tela-mapa { --mapa-barra: 6.3rem; }
+}
 @media (max-width: 960px) {
-  .tela-mapa .mapa-info { max-width: calc(100% - 22rem); }
+  .tela-mapa .mapa-info { max-width: calc(100% - 25rem); }
 }
 @media (max-width: 670px) {
   #fleet-map-card.tela-mapa { --mapa-barra: 6.3rem; }
@@ -496,9 +505,9 @@ body:has(> .top + .tela-mapa) > .top .top-actions > a { display: none; }
   /* Painel de aeroportos vira gaveta embaixo. */
   .tela-mapa .mission-inspector { top: auto; left: .5rem; right: .5rem; bottom: .5rem; width: auto; max-height: 34%; border-top: 1px solid var(--mission-line); }
   .tela-mapa .mapa-info { left: auto; right: .5rem; bottom: auto; top: calc(var(--mapa-topo) + var(--mapa-barra) + .6rem); max-width: calc(100% - 4.5rem); max-height: 40%; }
-  .tela-mapa .fleet-live-panel { left: 3.6rem; width: auto; right: .5rem; max-height: 30%; }
+  .tela-mapa .fleet-live-panel { left: 3.6rem; width: auto; right: .5rem; top: calc(var(--mapa-topo) + var(--mapa-barra) + 3.1rem); max-height: 30%; }
   .tela-mapa .leaflet-top.leaflet-left { display: none; }
-  .tela-mapa .leaflet-top.leaflet-right { top: calc(var(--mapa-topo) + var(--mapa-barra) + 9.8rem); right: auto; left: .5rem; bottom: auto; }
+  .tela-mapa .leaflet-top.leaflet-right { top: calc(var(--mapa-topo) + var(--mapa-barra) + 15.4rem); right: auto; left: .5rem; bottom: auto; }
 }
 @media (max-width: 670px) {
   /* Cabeçalho compacto e filtros numa linha só no celular. */
