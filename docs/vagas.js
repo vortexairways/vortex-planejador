@@ -51,7 +51,10 @@ const VortexStands = (() => {
           count: Number.isInteger(stand.routes.count) ? stand.routes.count : null } : null,
         rate: rate(stand.ritmo || kept[stand.code]),
       }));
-    return { capturedAt: data.capturedAt, stands };
+    // O que espera em cada rota (22/12/2026), lido na aba Rotas pela conta do dono; sem isso, só se sabe por aeroporto.
+    const routes = (Array.isArray(data.routes) ? data.routes : []).filter(route => route && [route.origin, route.destination].every(code => /^[A-Z0-9]{3,5}$/.test(code)) &&
+      [route.cargo, route.pax].every(value => finite(value) && value >= 0));
+    return { capturedAt: data.capturedAt, stands, routes };
   }
 
   // Quanto há na vaga: o número mostrado ou, sem ele, o percentual da barra × o limite.
@@ -73,6 +76,18 @@ const VortexStands = (() => {
       pct: pctCount ? Math.round(pctSum / pctCount) : null };
   }
 
+  // A vaga de uma rota, montada com o que a aba Rotas mostra. Os limites vêm da vaga do aeroporto com a carga mais parecida
+  // (é a mesma vaga, lida em outra aba minutos depois).
+  function routeStand(data, route) {
+    const own = (data?.routes ?? []).find(item => item.origin === route.origin && item.destination === route.destination);
+    if (!own) return null;
+    const gap = stand => Math.abs(inPounds(stand.cargo, current(stand.cargo) ?? 0) - own.cargo) + Math.abs((current(stand.pax) ?? 0) - own.pax);
+    const like = data.stands.filter(stand => stand.airport === route.origin && stand.routes?.count > 0 && stand.cargo?.max && stand.pax?.max)
+      .sort((a, b) => gap(a) - gap(b))[0];
+    const bar = (value, max) => reading({ value, max, pct: max ? value / max * 100 : null });
+    return { cargo: bar(own.cargo, like ? inPounds(like.cargo, like.cargo.max) : null), pax: bar(own.pax, like?.pax.max ?? null) };
+  }
+
   // A lotação do aeroporto só pode ser atribuída a um trecho quando o vínculo é explícito ou 1:1.
   function routeBinding(data, route, activeRoutes) {
     if (!data || !route || !Array.isArray(activeRoutes)) return null;
@@ -80,7 +95,7 @@ const VortexStands = (() => {
     const directions = activeRoutes.filter(item => item.origin === route.origin);
     if (!directions.some(item => item.destination === route.destination)) return null;
     const codeIsUnique = route.code && !directions.some(item => item.code === route.code && item.destination !== route.destination);
-    const matched = here.some(stand => stand.routes && (stand.routes.destinations.length
+    const matched = routeStand(data, route) || here.some(stand => stand.routes && (stand.routes.destinations.length
       ? stand.routes.destinations.includes(route.destination)
       : codeIsUnique && stand.routes.codes.includes(route.code)));
     if (matched) return "explicit";
@@ -95,8 +110,9 @@ const VortexStands = (() => {
     const here = data.stands.filter(stand => stand.airport === route.origin && !stand.building);
     const linked = here.filter(stand => stand.routes &&
       (stand.routes.codes.includes(route.code) || stand.routes.destinations.includes(route.destination)));
-    const chosen = linked.length ? linked : here;
-    return { count: chosen.length, atAirport: here.length, basis: linked.length ? "route" : "airport",
+    const own = routeStand(data, route);
+    const chosen = own ? [own] : linked.length ? linked : here;
+    return { count: chosen.length, atAirport: here.length, basis: own || linked.length ? "route" : "airport",
       cargo: total(chosen, "cargo", true), pax: total(chosen, "pax", false) };
   }
 
@@ -108,6 +124,28 @@ const VortexStands = (() => {
       seats: pax === null || seats === null ? null : Math.min(Math.floor(pax), seats),
       cargo: cargo === null || room === null ? null : Math.min(cargo, Math.max(room, 0)),
     };
+  }
+
+  // Quanto do que o avião levaria de uma vaga cheia já está na origem (22/12/2026): share vai de 0 a 1. Sem a carga da
+  // própria rota, vale a média das vagas com rota do aeroporto, e a carga pesa menos na conta (0,3). Conferido em 38 voos
+  // de 27/11 a 08/12: o erro mediano da renda estimada caiu de 25% para 20%.
+  // shortcut: com a carga da própria rota o peso é meio a meio, sem voo para conferir; rever quando houver uns 30.
+  function ready(data, route, { seats = null, room = null } = {}) {
+    if (!data || !route) return null;
+    const own = routeStand(data, route);
+    const items = (own ? [own] : data.stands.filter(stand => stand.airport === route.origin && !stand.building && (stand.routes?.count ?? 1) > 0))
+      .filter(stand => stand.cargo && stand.pax && current(stand.cargo) !== null && current(stand.pax) !== null)
+      .map(stand => ({ cargo: inPounds(stand.cargo, current(stand.cargo)), pax: Math.floor(current(stand.pax)),
+        cargoMax: stand.cargo.max ? inPounds(stand.cargo, stand.cargo.max) : Infinity, paxMax: stand.pax.max ?? Infinity }));
+    if (!items.length) return null;
+    const average = pick => items.reduce((sum, item) => sum + pick(item), 0) / items.length;
+    const part = (value, most) => most > 0 && Number.isFinite(most) ? Math.min(1, value / most) : 1;
+    const weight = own ? 0.5 : 0.3;
+    const cargos = items.map(item => item.cargo);
+    return { exact: Boolean(own) || items.length === 1, stands: items.length, cargo: average(item => item.cargo), pax: Math.floor(average(item => item.pax)),
+      cargoLow: Math.min(...cargos), cargoHigh: Math.max(...cargos),
+      share: weight * average(item => part(item.cargo, Math.min(item.cargoMax, room ?? Infinity))) +
+        (1 - weight) * average(item => part(item.pax, Math.min(item.paxMax, seats ?? Infinity))) };
   }
 
   // Vagas lotadas (pedido do Rafael, 03/12): a carga ou os passageiros da vaga em 95% ou mais. Vaga cheia não junta mais
@@ -165,5 +203,5 @@ const VortexStands = (() => {
       .sort((a, b) => a.expires.localeCompare(b.expires) || a.code.localeCompare(b.code));
   }
 
-  return { read, forRoute, routeBinding, fill, crowded, isFull, flow, expiring };
+  return { read, forRoute, routeBinding, fill, ready, crowded, isFull, flow, expiring };
 })();

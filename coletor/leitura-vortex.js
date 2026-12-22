@@ -197,7 +197,11 @@ function readCompany(section, openTab) {
       }
       marks.set(key, mark);
       seen.push(key + ":" + mark);
-      const item = { origin: airports[0], destination: airports[1], code: code.innerText.trim() };
+      // Visão do dono: o que espera nesta rota agora ("108.272 LBS", "1.773 PAX"). Só esta aba liga a carga ao destino.
+      const waiting = unit => Number((new RegExp("(?:^|\\s)(\\d{1,3}(?:[.,]\\d{3})+|\\d+)\\s+" + unit + "\\b", "i").exec(row.innerText)?.[1] ?? "-").replace(/[.,]/g, ""));
+      const cargo = waiting("LBS"), pax = waiting("PAX");
+      const item = { origin: airports[0], destination: airports[1], code: code.innerText.trim(),
+        ...(Number.isFinite(cargo) && Number.isFinite(pax) ? { cargo, pax } : {}) };
       if (active || uncertain) routes.push({ ...item, ...(uncertain ? { uncertain: true } : {}) });
       else inactive.push(item);
     }

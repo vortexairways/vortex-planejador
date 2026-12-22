@@ -157,7 +157,7 @@ test("visão do dono (Astro, 2.0.10): status numa chave liga/desliga sem texto e
   const codes = [route("LEMD", "EFHK", { owner: true, toggle: true, after: ["Vaga lotada"], code: "VTX0090" }),
     route("EFHK", "LEMD", { owner: true, toggle: false, code: "VTX0091" })];
   const p = page(codes, "2 / 60 rotas");
-  assert.deepEqual(p.read(), [{ origin: "LEMD", destination: "EFHK", code: "VTX0090" }]);
+  assert.deepEqual(p.read(), [{ origin: "LEMD", destination: "EFHK", code: "VTX0090", cargo: 108272, pax: 1773 }], "com a carga e os passageiros à espera nela");
   assert.equal(p.total(), 2);
 });
 
@@ -167,8 +167,8 @@ test("visão do dono (Astro, 2.0.11): \"Vaga lotada\" no lugar do status vira ro
   const codes = [route("LEMD", "EFHK", { owner: true, status: "Vaga lotada", code: "VTX0090" }),
     route("ENTC", "HLLM", { owner: true }), route("EFHK", "LEMD", { owner: true, status: "Inativo" })];
   const p = page(codes, "3 / 60 rotas");
-  assert.deepEqual(p.read(), [{ origin: "LEMD", destination: "EFHK", code: "VTX0090", uncertain: true },
-    { origin: "ENTC", destination: "HLLM", code: "VTX0000" }]);
+  assert.deepEqual(p.read(), [{ origin: "LEMD", destination: "EFHK", code: "VTX0090", cargo: 108272, pax: 1773, uncertain: true },
+    { origin: "ENTC", destination: "HLLM", code: "VTX0000", cargo: 108272, pax: 1773 }]);
   assert.equal(p.total(), 3);
 });
 

@@ -2830,7 +2830,7 @@ function standsLine(route, summary) {
   const people = value => number.format(Math.floor(value));
   const full = summary.cargo.full + summary.pax.full;
   return T("Vagas em ", "Stands at ") + route.origin + ": " + summary.count + (summary.count === 1 ? T(" vaga", " stand") : T(" vagas", " stands")) +
-    (summary.basis === "route" ? T(" ligadas a esta rota", " linked to this route") : "") + " · " +
+    (summary.basis === "route" ? summary.count === 1 ? T(" ligada a esta rota", " linked to this route") : T(" ligadas a esta rota", " linked to this route") : "") + " · " +
     T("carga ", "cargo ") + amount(summary.cargo, weightText) + " · " + amount(summary.pax, people) + T(" passageiros", " passengers") +
     (full ? " · " + full + T(" barras lotadas", " full bars") : "") + " · " + T("sincronizado em ", "synced on ") + standsDate(standsData.capturedAt) + ".";
 }

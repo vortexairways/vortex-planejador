@@ -186,3 +186,27 @@ test("vaga em construção (10/12): reconhecida pelo texto e fora das contas de 
   assert.deepEqual(plain(stands.crowded(data)), [{ code: "LEMD", stands: 1, full: 1 }], "a obra não impede 'todas as vagas lotadas'");
   assert.equal(stands.forRoute(data, { origin: "LEMD", destination: "KRDU", code: "" }).atAirport, 1);
 });
+
+test("carga por rota (22/12): a vaga da rota vale no lugar da soma do aeroporto e diz quanto do avião ela enche", () => {
+  const stand = (code, cargo, pax, max = [90000, 1500], count = 1) => ({ code, airport: "LEMD", size: "large", routes: { codes: [], destinations: [], count },
+    cargo: { value: cargo, max: max[0], unit: "lb" }, pax: { value: pax, max: max[1] } });
+  const raw = { capturedAt: "2026-12-22T03:15:00Z", stands: [stand("A", 7000, 100, [8000, 120]), stand("B", 90000, 1500), stand("C", 9000, 1500), stand("D", 0, 0, [90000, 1500], 0)] };
+  const plane = { seats: 381, room: 200000 }, toDoha = { origin: "LEMD", destination: "OTHH", code: "VTX1" };
+  // Sem a carga por rota: média das vagas com rota (a D, sem rota, fica fora) e a faixa entre elas.
+  const average = plain(stands.ready(stands.read(raw), toDoha, plane));
+  assert.deepEqual([average.exact, average.stands, average.cargoLow, average.cargoHigh], [false, 3, 7000, 90000]);
+  assert.ok(Math.abs(average.share - (0.3 * (7 / 8 + 1 + 0.1) / 3 + 0.7 * (100 / 120 + 1 + 1) / 3)) < 1e-9);
+  // Com a carga por rota: só a vaga dela, com o limite da vaga mais parecida.
+  const read = stands.read({ ...raw, routes: [{ origin: "LEMD", destination: "OTHH", cargo: 9010, pax: 1500 }, { origin: "LEMD", destination: "EFHK", cargo: 90000, pax: 1500 },
+    { origin: "lemd", destination: "X", cargo: 1, pax: 1 }, { origin: "LEMD", destination: "SBGL", cargo: "9", pax: 1 }] });
+  assert.equal(read.routes.length, 2, "linha fora do formato não entra");
+  const own = plain(stands.ready(read, toDoha, plane));
+  assert.equal(own.exact, true);
+  assert.ok(Math.abs(own.share - (0.5 * 9010 / 90000 + 0.5)) < 1e-9);
+  assert.equal(stands.ready(read, { origin: "LEMD", destination: "EFHK" }, plane).share, 1);
+  assert.equal(stands.ready(read, toDoha, { seats: 381, room: 9010 }).share, 1, "avião pequeno sai cheio com a mesma vaga");
+  const summary = plain(stands.forRoute(read, toDoha));
+  assert.deepEqual([summary.basis, summary.count, summary.cargo.value, summary.cargo.max], ["route", 1, 9010, 90000]);
+  assert.equal(stands.routeBinding(read, toDoha, [toDoha, { origin: "LEMD", destination: "EFHK", code: "VTX2" }]), "explicit");
+  assert.equal(stands.ready(read, { origin: "KRDU", destination: "SBGL" }, plane), null);
+});
