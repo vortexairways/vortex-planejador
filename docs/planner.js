@@ -304,6 +304,9 @@ function renderMaintenance() {
       const row = element("li");
       row.append(button(plane.prefix, "maintenance-plane", () => focusPlane(plane)),
         " · " + plane.model + " · " + where(plane.airport) + ": " + maintenanceText(m));
+      // Botão da extensão para mandar o avião à manutenção (só quem administra a Vortex).
+      const action = full?.maintenanceAction?.(plane);
+      if (action) row.append(" ", action);
       list.append(row);
     }
     block.append(list);
