@@ -13,18 +13,18 @@ const VortexCommunity = (() => {
   // Data da primeira publicação do planejador (commit 91e7011), inclusive.
   const hoursRankingStart = "2026-11-04";
   const achievements = [
-    { id: "voo-1", metric: "flights", goal: 1, icon: "✈", pt: "Primeira decolagem", en: "First takeoff" },
-    { id: "voos-10", metric: "flights", goal: 10, icon: "✈", pt: "Piloto de linha", en: "Line pilot" },
-    { id: "voos-30", metric: "flights", goal: 30, icon: "✈", pt: "Ritmo de cruzeiro", en: "Cruise rhythm" },
-    { id: "horas-10", metric: "minutes", goal: 600, icon: "◷", pt: "Dez horas no ar", en: "Ten hours aloft" },
-    { id: "horas-50", metric: "minutes", goal: 3000, icon: "◷", pt: "Cinquenta horas no ar", en: "Fifty hours aloft" },
-    { id: "horas-100", metric: "minutes", goal: 6000, icon: "◷", pt: "Clube das cem horas", en: "Hundred-hour club" },
-    { id: "rotas-3", metric: "routes", goal: 3, icon: "↗", pt: "Explorar a malha", en: "Explore the network" },
-    { id: "rotas-10", metric: "routes", goal: 10, icon: "↗", pt: "Cartógrafo Vortex", en: "Vortex cartographer" },
-    { id: "rotas-20", metric: "routes", goal: 20, icon: "↗", pt: "Malha sem fronteiras", en: "Network without borders" },
-    { id: "aeroportos-15", metric: "airports", goal: 15, icon: "◎", pt: "Quinze aeroportos", en: "Fifteen airports" },
-    { id: "longa-1", metric: "long", goal: 1, icon: "↔", pt: "Longo alcance", en: "Long range" },
-    { id: "curtas-5", metric: "short", goal: 5, icon: "↔", pt: "Ponte aérea", en: "Regional specialist" },
+    { id: "voo-1", metric: "flights", goal: 1, pt: "Primeira decolagem", en: "First takeoff" },
+    { id: "voos-10", metric: "flights", goal: 10, pt: "Piloto de linha", en: "Line pilot" },
+    { id: "voos-30", metric: "flights", goal: 30, pt: "Ritmo de cruzeiro", en: "Cruise rhythm" },
+    { id: "horas-10", metric: "minutes", goal: 600, pt: "Dez horas no ar", en: "Ten hours aloft" },
+    { id: "horas-50", metric: "minutes", goal: 3000, pt: "Cinquenta horas no ar", en: "Fifty hours aloft" },
+    { id: "horas-100", metric: "minutes", goal: 6000, pt: "Clube das cem horas", en: "Hundred-hour club" },
+    { id: "rotas-3", metric: "routes", goal: 3, pt: "Explorar a malha", en: "Explore the network" },
+    { id: "rotas-10", metric: "routes", goal: 10, pt: "Cartógrafo Vortex", en: "Vortex cartographer" },
+    { id: "rotas-20", metric: "routes", goal: 20, pt: "Malha sem fronteiras", en: "Network without borders" },
+    { id: "aeroportos-15", metric: "airports", goal: 15, pt: "Quinze aeroportos", en: "Fifteen airports" },
+    { id: "longa-1", metric: "long", goal: 1, pt: "Longo alcance", en: "Long range" },
+    { id: "curtas-5", metric: "short", goal: 5, pt: "Ponte aérea", en: "Regional specialist" },
   ];
   function hoursRankingFlights(flights, today) {
     return flights.filter(flight => {

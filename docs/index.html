@@ -10,7 +10,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://unpkg.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.simbrief.com https://api.flightplandatabase.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Mapa, frota, rotas e planejamento de trechos da Vortex Airways no PilOps. Map, fleet, routes and leg planning for Vortex Airways on PilOps.">
-  <meta name="theme-color" content="#050b24">
+  <meta name="theme-color" content="#15171d">
   <title>Planejador de rotas | Vortex Airways</title>
   <link rel="icon" type="image/png" sizes="64x64" href="./img/favicon-64.png">
   <link rel="apple-touch-icon" href="./img/apple-touch-icon.png">
@@ -27,11 +27,12 @@
   <link rel="stylesheet" href="./style.css?v=42">
   <script src="./tema.js?v=1"></script>
   <link rel="stylesheet" href="./mission-console.css?v=13">
+  <link rel="stylesheet" href="./visual.css?v=1">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script defer src="./aeroportos-rede.js?v=1"></script>
-  <script defer src="./aeronaves.js?v=3"></script>
+  <script defer src="./aeroportos-rede.js?v=2"></script>
+  <script defer src="./aeronaves.js?v=4"></script>
   <script defer src="./operacao.js?v=9"></script>
-  <script defer src="./comunidade.js?v=8"></script>
+  <script defer src="./comunidade.js?v=9"></script>
   <script defer src="./atividade.js?v=4"></script>
   <script defer src="./movimentacoes.js?v=3"></script>
   <script defer src="./tempos.js?v=3"></script>
@@ -39,10 +40,10 @@
   <script defer src="./cargas.js?v=6"></script>
   <script defer src="./combustivel.js?v=9"></script>
   <script defer src="./vagas.js?v=8"></script>
-  <script defer src="./frota-mapa.js?v=11"></script>
+  <script defer src="./frota-mapa.js?v=12"></script>
   <script defer src="./reservas.js?v=3"></script>
   <script defer src="./escala.js?v=3"></script>
-  <script defer src="./planner.js?v=81"></script>
+  <script defer src="./planner.js?v=82"></script>
 </head>
 <body>
   <header class="top">
@@ -268,7 +269,7 @@
         </div>
       </section>
       <section class="card results" aria-label="Resultados da busca" data-en-label="Search results">
-        <p class="eyebrow" data-en="SELECTION">SELEÇÃO</p>
+        <p class="eyebrow" data-en="Selection">Seleção</p>
         <h2 id="selection">Toda a rede</h2>
         <p id="selection-detail" class="detail" aria-live="polite"></p>
         <div id="plan" class="plan" aria-live="polite" hidden></div>
@@ -500,7 +501,7 @@
       </div>
       <div class="table-wrap pad"><table id="ranking"></table></div>
     </section>
-    <footer data-en="Lines and distances follow the great circle between airports. Range uses approximate catalogue values. Times use completed PilOps flight history for the same route and model when available; otherwise they are catalogue estimates without wind. Historical duration is a reference, not a guarantee. Confirm aircraft availability, load and flight feasibility on PilOps before dispatching. Coordinates from &lt;a href=&quot;https://ourairports.com/data/&quot;&gt;OurAirports&lt;/a&gt;.">Linhas e distâncias seguem o grande círculo entre os aeroportos. O alcance usa valores aproximados de catálogo. Os tempos usam o histórico de voos concluídos no PilOps na mesma rota e modelo, quando disponível; nos demais casos, são estimativas de catálogo sem vento. A duração histórica é uma referência, não uma garantia. Confirme a disponibilidade da aeronave, a carga e a viabilidade do voo no PilOps antes de despachar. Coordenadas de <a href="https://ourairports.com/data/">OurAirports</a>.</footer>
+    <footer data-en="Lines and distances follow the great circle between airports. Range uses approximate catalogue values. Times use completed PilOps flight history for the same route and model when available; otherwise they are catalogue estimates without wind. Historical duration is a reference, not a guarantee. Confirm aircraft availability, load and flight feasibility on PilOps before dispatching. Coordinates from &lt;a href=&quot;https://ourairports.com/data/&quot;&gt;OurAirports&lt;/a&gt;. &lt;a href=&quot;./creditos.html&quot;&gt;Aircraft photo credits&lt;/a&gt;.">Linhas e distâncias seguem o grande círculo entre os aeroportos. O alcance usa valores aproximados de catálogo. Os tempos usam o histórico de voos concluídos no PilOps na mesma rota e modelo, quando disponível; nos demais casos, são estimativas de catálogo sem vento. A duração histórica é uma referência, não uma garantia. Confirme a disponibilidade da aeronave, a carga e a viabilidade do voo no PilOps antes de despachar. Coordenadas de <a href="https://ourairports.com/data/">OurAirports</a>. <a href="./creditos.html">Créditos das fotos dos aviões</a>.</footer>
   </main>
   <dialog id="return-dialog" aria-labelledby="return-title">
     <form method="dialog" class="share-close"><button class="secondary small" data-en="Close">Fechar</button></form>

@@ -159,3 +159,36 @@ function performanceOf(model) {
   const entry = catalogEntry(model);
   return entry ? { range: entry.range, speed: entry.speed } : null;
 }
+
+// Foto de perfil com a pintura da Vortex (img/aviao-*.webp, autores em creditos.html). Modelo sem foto: null.
+const photoCodes = ["a220", "a320", "a321", "a330", "a380", "a400", "e195", "md11", "707", "727", "737", "747", "787"];
+function aircraftPhoto(model) {
+  const key = normalizeModel(model), found = photoCodes.find(item => key.includes(item));
+  return found ? "./img/aviao-" + found + ".webp" : null;
+}
+
+// Avião visto de cima (64 x 64, nariz para cima): dois, quatro ou três motores, três na cauda ou quatro hélices.
+const aircraftShapes = {
+  dois: "M32 2C34 2 34.7 6 34.7 10V21L61 41L61.6 44.5L46.5 39.1L34.7 36L34.3 50L44 57V59.4L33.2 57.8L32 62L30.8 57.8L20 59.4V57L29.7 50" +
+    "L29.3 36L17.5 39.1L2.4 44.5L3 41L29.3 21V10C29.3 6 30 2 32 2ZM40 21.1C40 19.5 44.4 19.5 44.4 21.1L44 29.9H40.4Z" +
+    "M19.6 21.1C19.6 19.5 24 19.5 24 21.1L23.6 29.9H20Z",
+  quatro: "M32 2C34.3 2 35 6 35 10V21L62 41L62.6 44.5L47 39.1L35 36L34.6 50L44 57V59.4L33.4 57.8L32 62L30.7 57.8L20 59.4V57L29.4 50" +
+    "L29 36L17 39.1L1.4 44.5L2 41L29 21V10C29 6 29.8 2 32 2ZM41 22.6C41 21 44.6 21 44.6 22.6L44.2 30.2H41.4Z" +
+    "M19.4 22.6C19.4 21 23 21 23 22.6L22.6 30.2H19.8ZM49.8 28.8C49.8 27.2 53.4 27.2 53.4 28.8L53 36.4H50.2Z" +
+    "M10.6 28.8C10.6 27.2 14.2 27.2 14.2 28.8L13.8 36.4H11Z",
+  tres: "M32 2C34.3 2 35 6 35 10V21L61 41L61.6 44.5L46.5 39.1L35 36L34.6 50L44 57V59.4L33.4 57.8L32 62L30.7 57.8L20 59.4V57L29.4 50" +
+    "L29 36L17.5 39.1L2.4 44.5L3 41L29 21V10C29 6 29.8 2 32 2ZM40.5 21.6C40.5 20 44.7 20 44.7 21.6L44.3 30.4H40.9Z" +
+    "M19.3 21.6C19.3 20 23.5 20 23.5 21.6L23.1 30.4H19.7ZM29.7 49.9C29.7 48.3 34.3 48.3 34.3 49.9L33.8 59.1H30.2Z",
+  cauda: "M32 2C34 2 34.7 6 34.7 10V23L61 41L61.6 44L46.5 39.3L34.7 37L34.3 50L44 57V59.4L33.2 57.8L32 62L30.8 57.8L20 59.4V57L29.7 50" +
+    "L29.3 37L17.5 39.3L2.4 44L3 41L29.3 23V10C29.3 6 30 2 32 2ZM35.1 42.8C35.1 41.2 38.3 41.2 38.3 42.8L38 51.2H35.4Z" +
+    "M25.7 42.8C25.7 41.2 28.9 41.2 28.9 42.8L28.6 51.2H26ZM30.3 50C30.3 48.4 33.7 48.4 33.7 50L33.4 58H30.6Z",
+  helices: "M32 2C34.4 2 35.2 6 35.2 10V23L61 26L61.6 30L46.5 30.3L35.2 33L34.8 50L45 57V59.4L33.4 57.8L32 62L30.6 57.8L19 59.4V57L29.2 50" +
+    "L28.8 33L17.5 30.3L2.4 30L3 26L28.8 23V10C28.8 6 29.6 2 32 2ZM40.1 19.5C40.1 17.9 43.1 17.9 43.1 19.5L42.8 27.5H40.4Z" +
+    "M20.9 19.5C20.9 17.9 23.9 17.9 23.9 19.5L23.6 27.5H21.2ZM48.9 20.4C48.9 18.8 51.9 18.8 51.9 20.4L51.6 28.4H49.2Z" +
+    "M12.1 20.4C12.1 18.8 15.1 18.8 15.1 20.4L14.8 28.4H12.4Z",
+};
+function aircraftShape(model) {
+  const key = normalizeModel(model);
+  const kind = /747|a380|a340|707/.test(key) ? "quatro" : key.includes("md11") ? "tres" : key.includes("727") ? "cauda" : key.includes("a400") ? "helices" : "dois";
+  return '<svg viewBox="0 0 64 64" aria-hidden="true"><path class="casco" fill="currentColor" d="' + aircraftShapes[kind] + '"/><path class="luz" d="M32 6V56"/></svg>';
+}

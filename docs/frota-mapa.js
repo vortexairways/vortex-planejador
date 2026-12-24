@@ -84,7 +84,7 @@ const VortexFleetMap = (() => {
         altitude: finite(item.altitude) ?? finite(tele?.altitude), speed: positive(item.speed) ?? positive(tele?.speed),
         groundSpeed: positive(item.groundSpeed),
         cargo: positive(item.cargo), pax: positive(item.pax), minutes: positive(item.minutes),
-        takeoff: stamp(tele?.takeoff), telemetryAt: stamp(tele?.at),
+        takeoff: stamp(tele?.takeoff), telemetryAt: stamp(tele?.at), trail: track(tele?.trail),
         // Razão e velocidade sobre o solo pela reta dos pontos com hora (a mesma conta das leituras guardadas).
         motion: recent.length >= 2 ? trend(recent, recent.at(-1)) : null,
       });
@@ -92,7 +92,7 @@ const VortexFleetMap = (() => {
     return out;
   }
 
-  // Trilha do voo escolhido: [lat, lon, altitude em pés ou null] válidos, com as longitudes contínuas (o traço não corta
+  // Trilha de um voo: [lat, lon, altitude em pés ou null] válidos, com as longitudes contínuas (o traço não corta
   // o mapa ao passar de ±180°). No máximo 2000 pontos, sempre com o primeiro e o último.
   function track(points) {
     const valid = (Array.isArray(points) ? points : []).filter(point => Array.isArray(point) &&
@@ -111,14 +111,15 @@ const VortexFleetMap = (() => {
     return out;
   }
 
-  // Cor da trilha pela altitude: vermelho no solo, amarelo na subida e na descida,
-  // verde no cruzeiro. Solo = a altitude do começo do voo; topo = a maior altitude até agora (ao menos 10.000 pés acima).
+  // Cor da trilha pela altitude: vermelho no solo, amarelo na subida e na descida, verde-claro no cruzeiro.
+  // Solo = a altitude do começo do voo; topo = a maior altitude até agora, ao menos 10.000 pés acima (30.000 enquanto o
+  // avião sobe: o cruzeiro ainda não chegou, e a ponta da subida sairia verde).
   // Devolve o topo (para a legenda) e os trechos de mesma cor (12 degraus), cada um emendado no seguinte.
-  function altitudeRuns(points) {
+  function altitudeRuns(points, climbing = false) {
     const list = (Array.isArray(points) ? points : []).filter(point => finite(point?.[0]) !== null && finite(point?.[1]) !== null);
     const heights = list.map(point => finite(point[2])).filter(value => value !== null);
     const base = heights.length ? heights[0] : 0;
-    const top = Math.max(10000 + base, ...heights);
+    const top = Math.max(base + (climbing ? 30000 : 10000), ...heights);
     const level = point => {
       const feet = finite(point[2]);
       return feet === null ? -1 : Math.round(Math.max(0, Math.min(1, (feet - base) / (top - base))) * 12);
@@ -134,7 +135,15 @@ const VortexFleetMap = (() => {
     return { base, top, measured: heights.length > 1, runs };
   }
   const altitudeColor = level => level < 0 ? "#c9d4e0"
-    : "hsl(" + Math.round(4 + 118 * level / 12) + ", 80%, " + Math.round(52 - 4 * level / 12) + "%)";
+    : "hsl(" + Math.round(level < 6 ? 4 + 46 * level / 6 : 50 + 75 * (level - 6) / 6) + ", " + Math.round(88 - 16 * level / 12) + "%, " +
+      Math.round(57 + 9 * level / 12) + "%)";
+
+  // Sem a trilha lida (extensão até a 2.0.91 ou PilOps atrasado): o arco desde a origem, com a subida nas primeiras 120 nm.
+  function guessTrail(from, flight) {
+    const here = [flight.lat, flight.lon];
+    return greatCircle(from, here, Math.min(1, 120 / Math.max(1, miles(from, here)))).map((point, index) =>
+      [...point, flight.altitude === null ? null : Math.min(1, index / 12) * flight.altitude]);
+  }
 
   // Enquadramento inicial: aviões e voos, com as longitudes perto da primeira. Nada para mostrar: null (visão mundial).
   function bounds(points) {
@@ -147,15 +156,17 @@ const VortexFleetMap = (() => {
   }
 
   // Arco de grande círculo entre dois pontos [lat, lon], com longitudes contínuas; o primeiro ponto é o de partida.
-  function greatCircle(from, to) {
+  // ramp: a fração inicial do arco que sai em 12 passos curtos (a subida de guessTrail).
+  function greatCircle(from, to, ramp = 0) {
     const rad = Math.PI / 180;
     const vector = ([lat, lon]) => [Math.cos(lat * rad) * Math.cos(lon * rad), Math.cos(lat * rad) * Math.sin(lon * rad), Math.sin(lat * rad)];
     const a = vector(from), b = vector(to);
     const angle = Math.acos(Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
     const steps = Math.min(128, Math.max(2, Math.ceil(angle / rad / 2)));
     const points = [[from[0], from[1]]];
-    for (let i = 1; i <= steps; i++) {
-      const t = i / steps;
+    const stops = Array.from({ length: steps }, (_, i) => (i + 1) / steps).filter(t => t > ramp);
+    if (ramp) stops.unshift(...Array.from({ length: 12 }, (_, i) => ramp * (i + 1) / 12));
+    for (const t of stops) {
       const [wa, wb] = angle < 1e-9 ? [1 - t, t] : [Math.sin((1 - t) * angle) / Math.sin(angle), Math.sin(t * angle) / Math.sin(angle)];
       const [x, y, z] = a.map((value, k) => wa * value + wb * b[k]);
       let lon = Math.atan2(y, x) / rad;
@@ -353,6 +364,6 @@ const VortexFleetMap = (() => {
     return 3440.065 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
   }
 
-  return { groups, pairs, flights, follow, track, altitudeRuns, altitudeColor, bounds, greatCircle, miles, inUse, progress, motion,
+  return { groups, pairs, flights, follow, track, altitudeRuns, altitudeColor, guessTrail, bounds, greatCircle, miles, inUse, progress, motion,
     remember, trend, phase, validGroundSpeed, eta };
 })();

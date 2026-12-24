@@ -131,9 +131,32 @@ test("trilha colorida pela altitude: solo = começo do voo, topo = maior altitud
   assert.equal(blind.measured, false);
   assert.deepEqual(blind.runs.map(run => [run.level, run.points.length]), [[-1, 3]]);
   assert.deepEqual(plain(fleetMap.altitudeRuns([[0, 0, 100]])).runs, []);
-  assert.equal(fleetMap.altitudeColor(0), "hsl(4, 80%, 52%)");
-  assert.equal(fleetMap.altitudeColor(12), "hsl(122, 80%, 48%)");
+  // Vermelho no solo, amarelo no meio da subida e verde-claro no cruzeiro (pedido do Rafael, 24/12).
+  assert.equal(fleetMap.altitudeColor(0), "hsl(4, 88%, 57%)");
+  assert.equal(fleetMap.altitudeColor(6), "hsl(50, 80%, 62%)");
+  assert.equal(fleetMap.altitudeColor(12), "hsl(125, 72%, 66%)");
   assert.equal(fleetMap.altitudeColor(-1), "#c9d4e0");
+  // Subindo a 12.000 pés, o cruzeiro ainda não chegou: a ponta da trilha não sai verde.
+  const early = [[0, 0, 0], [0, 1, 6000], [0, 2, 12000]];
+  assert.equal(fleetMap.altitudeRuns(early).top, 12000);
+  assert.equal(fleetMap.altitudeRuns(early, true).top, 30000);
+  assert.ok(plain(fleetMap.altitudeRuns(early, true)).runs.at(-1).level < 6);
+});
+
+test("trilha de todos os voos no ar: a lida no PilOps e, sem ela, a estimada desde a origem", () => {
+  const base = { id: "v1", origin: "LEMD", destination: "EFHK", state: "IN_FLIGHT", lat: 50.4, lon: 10.7 };
+  const [read, old] = plain(fleetMap.flights([{ ...base, telemetry: { trail: [[40.47, -3.56, 2000], ["x"], [50.4, 10.7, 37000]] } }, { ...base, id: "v2" }], airports));
+  assert.deepEqual([read.trail, old.trail], [[[40.47, -3.56, 2000], [50.4, 10.7, 37000]], []]);
+  // Estimada: sai do solo na origem, chega à altitude em 120 milhas e termina no avião.
+  const from = [40.47, -3.56], guess = plain(fleetMap.guessTrail(from, { lat: 50.4, lon: 10.7, altitude: 37000 }));
+  assert.deepEqual(guess[0], [...from, 0]);
+  assert.ok(Math.abs(guess.at(-1)[0] - 50.4) < 1e-6 && Math.abs(guess.at(-1)[1] - 10.7) < 1e-6 && guess.at(-1)[2] === 37000);
+  const top = guess.findIndex(point => point[2] === 37000);
+  assert.equal(Math.round(fleetMap.miles(from, guess[top])), 120);
+  assert.ok(guess.every((point, index) => !index || point[2] >= guess[index - 1][2]), "a subida não volta");
+  // Voo curto (menos de 120 milhas voadas) e voo sem altitude conhecida.
+  assert.equal(fleetMap.guessTrail(from, { lat: 40.9, lon: -3.2, altitude: 9000 }).length, 13);
+  assert.ok(fleetMap.guessTrail(from, { lat: 50.4, lon: 10.7, altitude: null }).every(point => point[2] === null));
 });
 
 test("painel do voo: progresso pela distância, com pouso em 100% e embarque em 0%", () => {

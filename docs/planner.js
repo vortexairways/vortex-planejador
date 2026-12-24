@@ -174,8 +174,8 @@ const staticLabels = [...document.querySelectorAll("[data-en-label]")]
 const staticTitles = [...document.querySelectorAll("[data-en-title]")]
   .map(node => ({ node, pt: node.getAttribute("title"), en: node.dataset.enTitle }));
 const pageTitle = { pt: document.title, en: "Route planner | Vortex Airways" };
-// No celular a caixa de informações do mapa começa fechada, para não cobrir o mapa.
-try { if (matchMedia("(max-width: 670px)").matches) document.querySelector(".mapa-info")?.removeAttribute("open"); } catch { /* sem matchMedia */ }
+// No celular e no tablet a caixa de informações do mapa começa fechada, para não cobrir o mapa.
+try { if (matchMedia("(max-width: 999px)").matches) document.querySelector(".mapa-info")?.removeAttribute("open"); } catch { /* sem matchMedia */ }
 
 function applyStaticTexts() {
   document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
@@ -192,6 +192,8 @@ function applyStaticTexts() {
 
 const airportName = code => airports[code]?.name || T("Coordenadas pendentes", "Coordinates pending");
 const placeName = code => airports[code]?.city || airportName(code);
+// O PilOps ainda usa alguns códigos antigos (FVHA, de Harare); METAR e SimBrief só conhecem o atual (FVRG).
+const officialCode = code => airports[code]?.current || code;
 // "EFHK · Helsinki (Vantaa)" quando a cidade já tem parênteses; senão "LEMD (Madrid)" (pente fino de 29/11).
 const placeLabel = code => { const place = placeName(code); return place.includes("(") ? code + " · " + place : code + " (" + place + ")"; };
 
@@ -585,9 +587,6 @@ const liveSamples = new Map(), liveMotion = new Map();
 let livePanel = null;
 const fleetBaseKey = "vortex-mapa-frota";
 let fleetBases = null, fleetBaseControl = null, fleetBaseLang = null, fleetFramed = false, fleetTouched = false;
-const planeSvg = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" ' +
-  'd="M12 1.6c.9 0 1.5 1 1.5 2.2v5.3l7.8 4.6v2.1l-7.8-2.4v4.7l2.3 1.7v1.6L12 20.3l-3.8 1.1v-1.6l2.3-1.7v-4.7l-7.8 2.4v-2.1' +
-  'l7.8-4.6V3.8c0-1.2.6-2.2 1.5-2.2z"/></svg>';
 const liveClass = state => state === "IN_FLIGHT" ? "air" : state === "LANDED" ? "landed" : "ground";
 
 if (fleetMap) {
@@ -766,8 +765,7 @@ function paintFleetLegend() {
       item("live-dot air", T("Em voo", "In flight")),
       item("live-dot ground", T("Embarque ou táxi", "Boarding or taxi")),
       item("live-dot landed", T("Pousou", "Landed")),
-      item("live-dot picked", T("Voo escolhido (os outros ficam cinza)", "Chosen flight (the others turn grey)")),
-      item("ln alt-scale", T("Trilha voada: do solo (vermelho) ao cruzeiro (verde)", "Flown track: from the ground (red) to cruise (green)")),
+      item("ln alt-scale", T("Trilha voada: solo (vermelho), subida (amarelo) e cruzeiro (verde-claro)", "Flown track: ground (red), climb (yellow) and cruise (light green)")),
       item("ln rest", T("Restante até o destino", "Remaining leg")),
     ] : []));
 }
@@ -921,7 +919,7 @@ function missionStation(code) {
   details.append(element("b", "mission-code", code), element("h3", "", placeName(code)));
   heading.append(details);
   const weather = element("a", "mission-weather", "METAR ↗");
-  weather.href = "https://aviationweather.gov/api/data/metar?ids=" + encodeURIComponent(code) + "&format=raw";
+  weather.href = "https://aviationweather.gov/api/data/metar?ids=" + encodeURIComponent(officialCode(code)) + "&format=raw";
   weather.target = "_blank";
   weather.rel = "noopener noreferrer";
   weather.setAttribute("aria-label", T("Consultar METAR de ", "Get METAR for ") + code);
@@ -1232,11 +1230,13 @@ function declutterFleetLabels() {
 
 function liveIcon(flight) {
   const icon = element("div", "live-plane " + liveClass(flight.state) + (flight.id === liveState.selected ? " selected" : ""));
-  const plane = element("i");
-  plane.innerHTML = planeSvg;
+  const plane = element("i"), label = element("b", "", flight.pilot ? "@" + flight.pilot : T("Piloto da Vortex", "Vortex pilot"));
+  plane.innerHTML = aircraftShape(flight.aircraft);
   if (flight.heading !== null) plane.style.transform = "rotate(" + flight.heading.toFixed(0) + "deg)";
-  icon.append(plane);
-  if (flight.pilot) icon.append(element("b", "", "@" + flight.pilot));
+  const facts = liveFacts(flight);
+  // Só o nível: a idade da leitura fica no painel.
+  label.append(element("small", "", flight.state === "IN_FLIGHT" ? facts.level.split(" · ")[0] : facts.phaseText));
+  icon.append(plane, label);
   return L.divIcon({ className: "live-plane-icon", html: icon, iconSize: [0, 0] });
 }
 
@@ -1346,6 +1346,24 @@ function mountLivePanel() {
   livePanel = { list, detail, actions, follow, followText, copy, close, feedback, shown: null };
 }
 
+// Foto do avião por trás do texto do cartão; modelo sem foto, a silhueta dele.
+function livePicture(model) {
+  const file = aircraftPhoto(model);
+  const picture = element(file ? "img" : "span", "flp-foto" + (file ? "" : " silhueta"));
+  if (file) { picture.src = file; picture.alt = ""; picture.decoding = "sync"; } else picture.innerHTML = aircraftShape(model);
+  return picture;
+}
+// Barra do trajeto, com o aviãozinho na posição atual.
+function liveBar(bar, flight, percent) {
+  const fill = element("i"), plane = element("em");
+  fill.style.width = percent.toFixed(1) + "%";
+  plane.style.left = Math.min(97, Math.max(3, percent)).toFixed(1) + "%";
+  plane.innerHTML = aircraftShape(flight.aircraft);
+  bar.append(fill, plane);
+  return bar;
+}
+const shortModel = model => String(model || "").replace(/^(Airbus|Boeing|Douglas|Embraer)\s+/, "").replace(/\s+Dreamliner$/, "");
+
 function paintLivePanel() {
   if (!livePanel) return;
   const { list, detail, actions, follow, followText, copy, close, feedback } = livePanel;
@@ -1360,14 +1378,17 @@ function paintLivePanel() {
   for (const flight of flights) {
     const facts = liveFacts(flight);
     const picked = flight.id === liveState.selected;
-    const pick = button("", "flp-item" + (picked ? " selected" : ""), () => selectFlight(picked ? null : flight.id));
+    const pick = button("", "flp-item" + (picked ? " selected" : "") + (flight.state === "IN_FLIGHT" ? "" : " solo"), () => selectFlight(picked ? null : flight.id));
     pick.dataset.id = flight.id;
     pick.setAttribute("aria-pressed", String(picked));
-    pick.append(element("i", "flp-dot " + liveClass(flight.state)),
+    pick.append(livePicture(flight.aircraft),
       element("b", "", flight.pilot ? "@" + flight.pilot : T("Piloto da Vortex", "Vortex pilot")),
-      element("span", "", (flight.origin || "?") + " → " + (flight.destination || "?") + nextLegText(flight, " · ")),
+      element("span", "", [(flight.origin || "?") + " → " + (flight.destination || "?"), shortModel(flight.aircraft)].filter(Boolean).join(" · ")),
       element("small", "", [flight.state === "IN_FLIGHT" ? facts.level : facts.phaseText,
         facts.progress ? Math.round(facts.progress.percent) + "%" : ""].filter(Boolean).join(" · ")));
+    const next = nextLegText(flight, "");
+    if (next) pick.append(element("span", "flp-proxima", next.replace(/^./, letter => letter.toUpperCase())));
+    pick.append(liveBar(element("span", "flp-trilho"), flight, facts.progress?.percent ?? 0));
     const row = element("li");
     row.append(pick);
     rows.append(row);
@@ -1401,13 +1422,10 @@ function paintLivePanel() {
     return cell;
   };
   const route = element("div", "flp-route");
-  route.append(end(chosen.origin, "from"), element("i", "flp-arrow", "✈"), end(chosen.destination, "to"));
+  route.append(end(chosen.origin, "from"), end(chosen.destination, "to"));
   const left = facts.progress;
   const percent = left ? left.percent : 0;
-  const bar = element("div", "flp-bar");
-  const fill = element("i");
-  fill.style.width = percent.toFixed(1) + "%";
-  bar.append(fill);
+  const bar = liveBar(element("div", "flp-bar"), chosen, percent);
   bar.setAttribute("role", "progressbar");
   bar.setAttribute("aria-valuemin", "0");
   bar.setAttribute("aria-valuemax", "100");
@@ -1427,7 +1445,7 @@ function paintLivePanel() {
     cell.append(element("dt", "", label), element("dd", "", value || "—"));
     stats.append(cell);
   }
-  detail.replaceChildren(who,
+  detail.replaceChildren(livePicture(chosen.aircraft), who,
     element("p", "flp-plane", [chosen.aircraft, chosen.registration].filter(Boolean).join(" · ") || T("Avião não informado", "Aircraft not given")),
     route, ...(chosen.later?.length ? [element("p", "flp-next", T("Próxima perna prevista: ", "Next leg planned: ") +
       chosen.later.map(code => code + (placeName(code) ? " (" + placeName(code) + ")" : "")).join(" → "))] : []),
@@ -1517,18 +1535,18 @@ function drawLive() {
       if (marker.getTooltip()) marker.setTooltipContent(element("span", "", tip));
     });
   }
-  // Com um voo escolhido, ele fica vermelho e os outros cinza (style.css).
+  // Com um voo escolhido, os outros e as trilhas deles ficam mais apagados (visual.css).
   fleetMapBox.classList.toggle("has-pick", ids.has(liveState.selected));
   drawPath();
   paintLivePanel();
 }
 
-// Escala da trilha no canto do mapa: "solo ▬ FL350" (o topo é a maior altitude até agora).
+// Legenda da cor das trilhas no canto do mapa: "solo ▬ cruzeiro" ou, no voo escolhido, "solo ▬ FL350" (a maior altitude até agora).
 let fleetAltScale = null;
 const flightLevel = feet => feet >= 10000 ? "FL" + String(Math.round(feet / 100)).padStart(3, "0")
   : number.format(Math.round(feet / 100) * 100) + " ft";
 function paintAltScale(top) {
-  if (!fleetMap || (!fleetAltScale && top === null)) return;
+  if (!fleetAltScale && top === null) return;
   if (!fleetAltScale) {
     fleetAltScale = L.control({ position: "bottomleft" });
     fleetAltScale.onAdd = () => L.DomUtil.create("div", "fleet-alt-scale");
@@ -1536,42 +1554,40 @@ function paintAltScale(top) {
   }
   const box = fleetAltScale.getContainer();
   box.hidden = top === null;
-  if (top !== null) box.replaceChildren(T("solo", "ground") + " ", element("i"), " " + flightLevel(top));
+  if (top !== null) box.replaceChildren(T("solo", "ground") + " ", element("i"), " " + top);
 }
 
-// Voo escolhido: a trilha já voada, colorida pela altitude (vermelho no solo, amarelo na subida e na descida, verde no
-// cruzeiro), e o que falta até o destino (tracejado).
+// Trajeto de todos os voos no ar, por cima das linhas das rotas: a trilha já voada, colorida pela altitude (vermelho no
+// solo, amarelo na subida e na descida, verde-claro no cruzeiro), e o que falta até o destino. A trilha do voo escolhido
+// é a completa; a dos outros, a que a extensão junta a cada leitura. Contorno, brilho e espessura ficam no visual.css.
 function drawPath() {
   if (!fleetMap) return;
   fleetLayers.path.clearLayers();
-  const flight = liveState.flights.find(item => item.id === liveState.selected);
   let top = null;
-  if (flight) {
-    const flown = liveState.track?.length ? liveState.track : [];
-    const end = airports[flight.destination];
-    const here = [flight.lat, flight.lon];
-    const casing = (line, weight) => L.polyline(line, { color: "#05080e", weight, opacity: .55, interactive: false }).addTo(fleetLayers.path);
+  const draw = (line, className, color) => {
+    for (const offset of offsets) L.polyline(shifted(line, offset), { className, color, interactive: false, lineCap: "round", lineJoin: "round" }).addTo(fleetLayers.path);
+  };
+  // O escolhido por último: fica por cima dos outros.
+  for (const flight of [...liveState.flights].sort((a, b) => (a.id === liveState.selected) - (b.id === liveState.selected))) {
+    const picked = flight.id === liveState.selected;
+    if (!picked && flight.state !== "IN_FLIGHT") continue;
+    const start = airports[flight.origin], end = airports[flight.destination], here = [flight.lat, flight.lon], own = picked ? "" : " outro";
+    const flown = picked && liveState.track?.length > 1 ? liveState.track : flight.trail.length > 1 ? flight.trail
+      : start && flight.state === "IN_FLIGHT" ? VortexFleetMap.guessTrail([start.lat, start.lon], flight) : [];
     if (flown.length > 1) {
       // A posição atual emenda a trilha, com a altitude do voo (ou, sem ela, a do último ponto).
-      const last = flown.at(-1);
+      const last = flown.at(-1), climbing = liveFacts(flight).phase === "subida";
       const points = [...flown, [here[0], here[1] + Math.round((last[1] - here[1]) / 360) * 360, flight.altitude ?? last[2]]];
-      const scale = VortexFleetMap.altitudeRuns(points);
-      if (scale.measured) top = scale.top;
-      for (const offset of offsets) {
-        casing(shifted(points, offset), 7);
-        for (const run of scale.runs) {
-          L.polyline(shifted(run.points, offset), { color: VortexFleetMap.altitudeColor(run.level), weight: 4, opacity: 1,
-            interactive: false, lineCap: "round", lineJoin: "round" }).addTo(fleetLayers.path);
-        }
-      }
+      const scale = VortexFleetMap.altitudeRuns(points, climbing);
+      if (scale.measured) top = picked && !climbing ? flightLevel(scale.top) : T("cruzeiro", "cruise");
+      draw(points, "voo-brilho" + own);
+      draw(points, "voo-borda" + own);
+      for (const run of scale.runs) draw(run.points, "voo-trilha" + own, VortexFleetMap.altitudeColor(run.level));
     }
     if (end && flight.state !== "LANDED") {
       const rest = VortexFleetMap.greatCircle(here, [end.lat, end.lon]);
-      for (const offset of offsets) {
-        casing(shifted(rest, offset), 6);
-        L.polyline(shifted(rest, offset), { color: "#e8f4ff", weight: 2, opacity: .8, dashArray: "6 7", interactive: false, lineCap: "round" })
-          .addTo(fleetLayers.path);
-      }
+      if (picked) draw(rest, "voo-fundo");
+      draw(rest, "voo-resta" + own);
     }
   }
   paintAltScale(top);
@@ -1864,7 +1880,7 @@ function renderPlan() {
   const legs = state.plan.map(route => ({ route, miles: distance(route.origin, route.destination) }));
   const heading = element("div", "plan-head");
   const title = element("div");
-  title.append(element("p", "eyebrow", T("PLANO DE TRECHOS", "LEG PLAN")),
+  title.append(element("p", "eyebrow", T("Plano de trechos", "Leg plan")),
     element("strong", "", [state.plan[0].origin, ...state.plan.map(route => route.destination)].join(" → ")));
   const actions = element("div", "plan-actions");
   actions.append(button(T("Desfazer último", "Undo last"), "secondary small", () => {
@@ -2346,7 +2362,7 @@ function renderSuggestions() {
       rows.push(more);
     }
   } else if (ideas.view === "pilotos") {
-    const order = { pronta: 0, reposicionar: 1, indisponivel: 2, comprar: 3, aeroporto: 4 };
+    const order = { pronta: 0, reposicionar: 1, indisponivel: 2, comprar: 3, aeroporto: 4, cadastro: 5 };
     const waiting = routeScopes.filter(item => !pairs.has(item.route.origin + "-" + item.route.destination) && scopeMatches(item.scope))
       .map(item => ({ ...item, cover: coverage.get(item.route) }))
       .sort((a, b) => order[a.cover.status] - order[b.cover.status] || (b.cover.miles ?? 0) - (a.cover.miles ?? 0));
@@ -2432,7 +2448,7 @@ function routeCoverage(route) {
   const reaching = miles === null ? [] : aircraftCatalog.filter(item => item.range >= miles);
   const options = reaching.filter(item => !VortexNetwork.airportReview(route, item.name)?.code)
     .sort((a, b) => a.range - b.range || a.name.localeCompare(b.name));
-  const status = capable.length ? (!free.length ? "indisponivel" : !here.length ? "reposicionar" : "pronta")
+  const status = miles === null ? "cadastro" : capable.length ? (!free.length ? "indisponivel" : !here.length ? "reposicionar" : "pronta")
     : reaching.length && !options.length ? "aeroporto" : "comprar";
   return { route, miles, capable, blocked, free, here, status, options };
 }
@@ -2440,7 +2456,11 @@ function routeCoverage(route) {
 // Aeroportos restritos de uma rota, para explicar o status "aeroporto".
 const restrictedEnds = route => [route.origin, route.destination].map(VortexNetwork.airportRule).filter(Boolean);
 
+// Sem coordenadas não há linha no mapa nem distância: a rota aparece com este motivo, e não como falta de avião.
+const unknownEnds = route => [route.origin, route.destination].filter(code => !airports[code]).join(", ");
+
 const coverageText = () => ({
+  cadastro: [T("Aeroporto fora do cadastro", "Airport not in the list"), "bad"],
   aeroporto: [T("Aeroporto não comporta", "Airport can't take it"), "bad"],
   comprar: [T("Precisa comprar", "Needs a purchase"), "bad"],
   indisponivel: [T("Só com aeronave indisponível", "Only with an unavailable aircraft"), "warn"],
@@ -2449,10 +2469,12 @@ const coverageText = () => ({
 });
 
 function renderCoverage() {
-  const order = { aeroporto: 0, comprar: 1, indisponivel: 2, reposicionar: 3, pronta: 4 };
+  const order = { cadastro: 0, aeroporto: 0, comprar: 1, indisponivel: 2, reposicionar: 3, pronta: 4 };
   const items = [...coverage.values()].sort((a, b) => order[a.status] - order[b.status] || (b.miles ?? 0) - (a.miles ?? 0));
   const counts = items.reduce((acc, item) => (acc[item.status] = (acc[item.status] || 0) + 1, acc), {});
   document.querySelector("#coverage-summary").textContent = [
+    counts.cadastro && counts.cadastro + (counts.cadastro > 1 ? T(" rotas com aeroporto fora do cadastro", " routes with an airport not in the list")
+      : T(" rota com aeroporto fora do cadastro", " route with an airport not in the list")),
     counts.aeroporto && counts.aeroporto + (counts.aeroporto > 1 ? T(" rotas não cabem no aeroporto: precisam ser trocadas", " routes do not fit the airport: they need to be replaced")
       : T(" rota não cabe no aeroporto: precisa ser trocada", " route does not fit the airport: it needs to be replaced")),
     counts.comprar && counts.comprar + (counts.comprar > 1 ? T(" rotas precisam de aeronave que a frota não tem", " routes need an aircraft the fleet does not have")
@@ -2476,7 +2498,10 @@ function renderCoverage() {
     row.append(head, element("span", "meta", item.route.code + " · " + nm(item.miles)));
     const models = list => [...new Set(list.map(plane => plane.model))].join(", ");
     let detail;
-    if (item.status === "aeroporto") {
+    if (item.status === "cadastro") {
+      detail = T("O cadastro de aeroportos do planejador ainda não tem ", "The planner's airport list does not have ") + unknownEnds(item.route) +
+        T(". Até entrar, a rota fica sem linha no mapa, sem distância e sem estimativa.", " yet. Until it does, the route has no map line, distance or estimate.");
+    } else if (item.status === "aeroporto") {
       const ends = restrictedEnds(item.route);
       detail = T("Os aviões que fazem " + nm(item.miles) + " não cabem nos aeroportos desta rota. ", "The aircraft that can fly " + nm(item.miles) + " do not fit this route's airports. ") +
         ends.map(rule => airportPlace(rule) + ": " + airportLimitText(rule)).join("; ") +
@@ -3893,6 +3918,7 @@ const boardCover = () => ({
 // Pente fino de 29/11: rota cadastrada que não faz sentido voar (curta demais, base militar sem voo ou aeroporto que
 // não comporta os aviões com alcance) não vira convite em "Ainda sem voo"; vai para o fim, marcada "em revisão".
 function routeProblem(route, cover) {
+  if (cover.status === "cadastro") return unknownEnds(route) + T(" ainda não está no cadastro de aeroportos do planejador", " is not in the planner's airport list yet");
   if (cover.status === "aeroporto") return T("o aeroporto não comporta os aviões com alcance", "the airport can't take the aircraft in range");
   if (Number.isFinite(cover.miles) && cover.miles < 50) return T("só " + nm(cover.miles) + " entre os aeroportos", "only " + nm(cover.miles) + " between the airports");
   const closed = restrictedEnds(route).find(rule => rule.limit === "X");
@@ -3960,7 +3986,7 @@ function renderRouteBoard() {
   const since = flightsSince ? T(" desde ", " since ") + dayText(flightsSince) : "";
 
   // Ainda sem voo: as de avião livre na origem primeiro; as rotas em revisão no fim.
-  const order = { pronta: 0, reposicionar: 1, indisponivel: 2, comprar: 3, aeroporto: 4 };
+  const order = { pronta: 0, reposicionar: 1, indisponivel: 2, comprar: 3, aeroporto: 4, cadastro: 5 };
   const fresh = registered.filter(route => !flown.has(route.origin + "-" + route.destination))
     .map(route => { const cover = coverage.get(route) ?? routeCoverage(route); return { route, cover, problem: routeProblem(route, cover) }; })
     .sort((a, b) => Number(!!a.problem) - Number(!!b.problem) || Number(isNewRoute(b.route)) - Number(isNewRoute(a.route)) ||
@@ -4398,7 +4424,7 @@ function renderAchievements() {
   list.replaceChildren(...legacy, ...rows.map(row => {
     const name = T(row.pt, row.en), progress = achievementLabel(row);
     const item = element("li", row.date ? "achievement-earned" : "achievement-locked");
-    const icon = element("span", "achievement-icon", row.icon);
+    const icon = element("span", "achievement-icon de-" + row.metric);
     icon.setAttribute("aria-hidden", "true");
     const details = element("div");
     details.append(element("strong", "", name), element("span", "meta", row.date ? T("Desbloqueada em ", "Unlocked on ") + dayText(row.date) : progress));
@@ -4425,7 +4451,7 @@ document.querySelector("#logbook-me")?.addEventListener("click", () => openLogbo
 
 // SimBrief já preenchido (ideia 26): origem, destino, tipo e matrícula do avião, número do voo. Login e plano com o piloto.
 function simbriefAnchor(route, plane) {
-  const url = VortexCommunity.simbriefUrl(route, plane);
+  const url = VortexCommunity.simbriefUrl(route && { ...route, origin: officialCode(route.origin), destination: officialCode(route.destination) }, plane);
   if (!url) return null;
   const link = element("a", "secondary small simbrief-link", T("Gerar no SimBrief ↗", "Open in SimBrief ↗"));
   link.href = url;
@@ -4862,7 +4888,7 @@ function renderSharedScale(body, legs) {
   let chosen = pilotValue;
   const planes = () => scalePlaneFor(legs, chosen);
   const minutes = () => { const plane = planes()[0]; return plane ? legs.reduce((sum, leg) => sum + (scaleLegMinutes(plane, leg.origin, leg.destination) || 0), 0) : 0; };
-  box.append(element("p", "eyebrow", T("ESCALA COMPARTILHADA", "SHARED ROSTER")),
+  box.append(element("p", "eyebrow", T("Escala compartilhada", "Shared roster")),
     element("strong", "", scaleKindText(legs) + " · " + scaleChain(legs) + (minutes() ? " · " + scaleHours(minutes()) : "")));
   const plane = planes()[0];
   box.append(element("p", "meta", plane ? T("Avião livre em " + legs[0].origin + " para todas as pernas: " + plane.prefix + " · " + plane.model + " (última coleta, " + scaleSyncText() + ").",
@@ -4933,7 +4959,7 @@ function renderSavedScale(body, scale) {
   } else if (status.next >= 0) {
     const next = status.legs[status.next];
     const box = element("div", "scale-next");
-    box.append(element("p", "eyebrow", T("PRÓXIMA PERNA", "NEXT LEG")), element("strong", "", next.origin + " → " + next.destination + " · " +
+    box.append(element("p", "eyebrow", T("Próxima perna", "Next leg")), element("strong", "", next.origin + " → " + next.destination + " · " +
       placeName(next.origin) + " → " + placeName(next.destination)));
     // Rota desativada depois de montada a escala: a escala fica, o aviso é só nesta perna (revisão do Codex, 30/11).
     if (next.offline) box.append(element("p", "scale-warn", T("Esta rota não está mais na malha da Vortex. Se já voou, marque como feita; senão, monte outra escala.",
@@ -5120,7 +5146,7 @@ function renderDailyRoute(profitable) {
     ready: [T("Avião livre na origem, pronto para voar.", "Free aircraft at the origin, ready to fly."), "neutral"],
   }[chosen.kind];
   const text = element("div", "daily-text");
-  text.append(element("p", "eyebrow", T("ROTA DO DIA · ", "ROUTE OF THE DAY · ") + dayText(today)));
+  text.append(element("p", "eyebrow", T("Rota do dia · ", "Route of the day · ") + dayText(today)));
   const title = element("h3", "daily-title");
   title.append(button(route.origin + " → " + route.destination, "item-heading", () => showRouteOnMap(route)));
   text.append(title, element("p", "route-cities", placeName(route.origin) + " → " + placeName(route.destination)),
@@ -5150,7 +5176,7 @@ function renderStarterRoutes() {
   box.hidden = !starterShown.length;
   box.replaceChildren();
   if (!starterShown.length) return;
-  box.append(element("p", "eyebrow", T("COMECE POR AQUI · PARA QUEM ESTÁ CHEGANDO", "START HERE · FOR NEW PILOTS")),
+  box.append(element("p", "eyebrow", T("Comece por aqui, para quem está chegando", "Start here, for new pilots")),
     element("p", "meta", T("Voos curtos com avião livre na origem. O primeiro voo concluído dá o selo 1º Primeiro voo; com 10 h na Vortex a patente vira Primeiro Oficial.",
       "Short flights with a free aircraft at the origin. Your first completed flight earns the 1st First flight badge; 10 h at Vortex makes you a First Officer.")));
   const list = element("ul", "starter-list");
@@ -5285,7 +5311,7 @@ function renderRecap() {
   if (recap.topRoute) {
     const box = element("div", "recap-highlight");
     const route = routes.find(item => item.origin === recap.topRoute.origin && item.destination === recap.topRoute.destination);
-    box.append(element("span", "eyebrow", T("ROTA DO MÊS", "ROUTE OF THE MONTH")),
+    box.append(element("span", "eyebrow", T("Rota do mês", "Route of the month")),
       route ? button(recap.topRoute.origin + " → " + recap.topRoute.destination, "item-heading", () => showRouteOnMap(route))
         : element("strong", "", recap.topRoute.origin + " → " + recap.topRoute.destination),
       element("span", "meta", placeName(recap.topRoute.origin) + " → " + placeName(recap.topRoute.destination) + " · " +
@@ -5297,7 +5323,7 @@ function renderRecap() {
     const pilot = pilots.find(item => item.name === recap.topPilot.name);
     const name = button("@" + recap.topPilot.name, "pilot-link", () => openPilot(recap.topPilot.name));
     name.setAttribute("aria-haspopup", "dialog");
-    box.append(element("span", "eyebrow", T("PILOTO DO MÊS", "PILOT OF THE MONTH")), name);
+    box.append(element("span", "eyebrow", T("Piloto do mês", "Pilot of the month")), name);
     const patente = rankTag(pilot?.companyMinutes);
     box.append(element("span", "meta", plural(recap.topPilot.flights, T("voo", "flight"), T("voos", "flights")) + " · " + hoursText(recap.topPilot.minutes)));
     if (patente) box.append(patente);

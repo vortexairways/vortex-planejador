@@ -68,6 +68,8 @@ test("histórico incompleto ou ambíguo mantém o aviso da aeronave sem atribuir
 
 test("regressão: os dois resgates de Titanocs recebem aprovação e ficam fora das advertências", () => {
   const data = JSON.parse(readFileSync(new URL("../docs/dados.json", import.meta.url), "utf8"));
+  // A malha da época dos resgates: a Argélia (DAAG) só entrou em dezembro, com a VTX0008.
+  data.routes = data.routes.filter(route => route.origin !== "DAAG");
   for (const [origin, destination] of [["DAAG", "LPMT"], ["OSDI", "OTHH"]]) {
     const flight = data.flights.find(f => f.pilot === "Titanocs" && f.origin === origin && f.destination === destination);
     assert.ok(flight, `Voo de retorno ${origin} → ${destination} presente no histórico`);

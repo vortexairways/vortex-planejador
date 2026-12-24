@@ -14,20 +14,24 @@ const docs = new URL("../docs/", import.meta.url);
 const context = { airports: {} };
 vm.runInNewContext(readFileSync(new URL("aeroportos.js", docs), "utf8"), context);
 const catalog = context.airports;
+// O PilOps ainda usa códigos que a OACI já trocou: valem as coordenadas do atual, que vai junto para o METAR e o SimBrief.
+// A mesma lista está em preencher-pilops.js, da extensão (o painel do PilOps não lê este cadastro).
+const renamed = { FVHA: "FVRG" };
+const placeOf = code => catalog[renamed[code] ?? code];
 const codes = new Set();
 for (const file of readdirSync(docs).filter(name => name.endsWith(".json"))) {
-  for (const [code] of readFileSync(new URL(file, docs), "utf8").matchAll(/\b[A-Z0-9]{4}\b/g)) if (catalog[code]) codes.add(code);
+  for (const [code] of readFileSync(new URL(file, docs), "utf8").matchAll(/\b[A-Z0-9]{4}\b/g)) if (placeOf(code)) codes.add(code);
 }
 const body = [...codes].sort().map(code => {
-  const a = catalog[code];
-  return [code, a.lat, a.lon, a.name, a.city, a.country, a.continent].join("|");
+  const a = placeOf(code);
+  return [code, a.lat, a.lon, a.name, a.city, a.country, a.continent, ...(renamed[code] ? [renamed[code]] : [])].join("|");
 }).join("\n");
 writeFileSync(new URL("aeroportos-rede.js", docs),
   "// Aeroportos dos dados da Vortex (gerado por tools/gerar-aeroportos-rede.mjs a partir de aeroportos.js, OurAirports,\n" +
   "// domínio público). O cadastro mundial (aeroportos.js) completa este objeto quando a página precisa dele.\n" +
-  "// Código | Latitude | Longitude | Nome | Cidade | País (ISO) | Continente (SA, NA, EU, AS, AF, OC, AN)\n" +
+  "// Código | Latitude | Longitude | Nome | Cidade | País (ISO) | Continente (SA, NA, EU, AS, AF, OC, AN) | Código atual, se mudou\n" +
   "const airports = Object.fromEntries(" + JSON.stringify(body) + String.raw`.split("\n").map(line => {` + "\n" +
-  '  const [code, lat, lon, name, city, country, continent] = line.split("|");\n' +
-  "  return [code, { lat: Number(lat), lon: Number(lon), name, city, country, continent }];\n" +
+  '  const [code, lat, lon, name, city, country, continent, current] = line.split("|");\n' +
+  "  return [code, { lat: Number(lat), lon: Number(lon), name, city, country, continent, ...(current ? { current } : {}) }];\n" +
   "}));\n");
 console.log(codes.size + " aeroportos da malha gravados.");
