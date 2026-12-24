@@ -452,7 +452,7 @@
     .tela-mapa .leaflet-bottom.leaflet-left { left: auto; right: calc(var(--coluna) + 1.5rem); bottom: 4.7rem; }
   }
   /* Tela média: a busca encosta no nome e encolhe, para não passar por cima dos botões da direita. */
-  @media (min-width: 1000px) and (max-width: 1599px) {
+  @media (min-width: 1000px) and (max-width: 1679px) {
     body:has(.instalar-extensao:not([hidden])) .tela-mapa .mission-toolbar { left: 11.5rem; transform: none; }
   }
   @media (min-width: 1000px) and (max-width: 1439px) {
