@@ -119,10 +119,20 @@ test("trilha colorida pela altitude: solo = começo do voo, topo = maior altitud
   assert.equal(scale.base, 2000);
   assert.equal(scale.top, 37000);
   assert.equal(scale.measured, true);
-  assert.deepEqual(scale.runs.map(run => run.level), [0, 3, 12, 6]);
+  // Sai do vermelho, abre até o meio do caminho e volta a fechar na descida, sem saltar mais que dois degraus de cor por vez.
+  const levels = scale.runs.map(run => run.level), highest = levels.indexOf(Math.max(...levels));
+  assert.equal(levels[0], 0);
+  assert.ok(levels.every((level, i) => !i || (i <= highest ? level > levels[i - 1] : level < levels[i - 1])), String(levels));
+  assert.ok(levels.every((level, i) => !i || Math.abs(level - levels[i - 1]) <= 1), String(levels));
+  assert.ok(levels.at(-1) < 1, "perto do pouso, vermelho de novo");
   // Cada trecho emenda no seguinte e o último chega à posição atual.
   for (let i = 1; i < scale.runs.length; i++) assert.deepEqual(scale.runs[i]["points"][0], scale.runs[i - 1].points.at(-1));
-  assert.deepEqual(scale.runs[0].points, [[0, 0], [0, 1], [0, 2]]);
+  assert.deepEqual(scale.runs[0].points[0], [0, 0]);
+  // Cruzeiro longo (o relato de 24/12: quase tudo verde): o verde pleno fica só no quarto final, e a ponta é verde.
+  const long = plain(fleetMap.altitudeRuns([[0, 0, 0], [0, 2, 37000], [0, 60, 37000]])).runs, at = level => long.find(run => run.level >= level).points[0][1];
+  assert.ok(at(6) > 15 && at(6) < 30, "amarelo no primeiro terço: " + at(6));
+  assert.ok(at(12) > 40 && at(12) < 50, "verde pleno: " + at(12));
+  assert.equal(long.at(-1).level, 12);
   assert.deepEqual(scale.runs.at(-1).points.at(-1), [0, 7]);
   // Voo baixo: o topo é ao menos 10.000 pés acima do solo.
   assert.equal(fleetMap.altitudeRuns([[0, 0, 500], [0, 1, 3000]]).top, 10500);

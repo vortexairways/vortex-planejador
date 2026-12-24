@@ -7,7 +7,7 @@
 
 // Ficha dos modelos da frota da Vortex, em libras (lb).
 // Limite combinado (combustível + carga + passageiros) e capacidade do tanque: Mercado de Aeronaves do
-// PilOps, lido em 27/11/2026. O consumo vem primeiro do histórico da Vortex (combustível utilizado nos voos,
+// PilOps, lido em 27/11/2026 e conferido em 24/12/2026. O consumo vem primeiro do histórico da Vortex (combustível utilizado nos voos,
 // publicado em fuelStats); o lb/h de catálogo abaixo só vale para modelo que ainda não voou. O abastecimento
 // real é decidido no planejamento do voo (PilOps/MSFS), com vento, altitude e alternado.
 const VortexFuel = (() => {
@@ -18,6 +18,7 @@ const VortexFuel = (() => {
   const reserveMinutes = 0;
   const margin = burn => Math.max(1000, Math.round(burn * 0.015));
   // Modelo | consumo de catálogo lb/h | tanque no PilOps | limite combinado no PilOps
+  // A400M: pela ficha da OCCAR, 10 t de carga a menos dão 1.000 nm a mais, ou 10 kg/nm; a 420 kt, 9.300 lb/h.
   const sheet = `Airbus A220-300|4600|38565|67250
 Airbus A320neo|5300|42145|76414
 Airbus A321|6200|47100|97691
@@ -26,6 +27,7 @@ Embraer E195|4800|29100|50563
 Boeing 727 Freighter|10500|70920|107744
 Boeing 707-320C|15000|160000|178500
 Airbus A330|12800|172013|233021
+Airbus A400M|9300|111000|142199
 Boeing 787-10 Dreamliner|12500|223646|258773
 Douglas MD-11|17500|256900|361323
 Boeing 747-8|21500|426109|501700

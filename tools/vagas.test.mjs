@@ -210,3 +210,19 @@ test("carga por rota (22/12): a vaga da rota vale no lugar da soma do aeroporto 
   assert.equal(stands.routeBinding(read, toDoha, [toDoha, { origin: "LEMD", destination: "EFHK", code: "VTX2" }]), "explicit");
   assert.equal(stands.ready(read, { origin: "KRDU", destination: "SBGL" }, plane), null);
 });
+
+test("reposição (24/12): cada hora traz o mesmo a toda vaga, até o limite dela, e o ritmo gravado não entra na conta", () => {
+  const stand = (code, cargo, ritmo) => ({ code, airport: "LEMD", routes: { codes: [], destinations: [], count: 1 },
+    cargo: { value: cargo, max: 90000, unit: "lb" }, pax: { value: 500, max: 1500 }, ...(ritmo ? { ritmo } : {}) });
+  const read = stands.read({ capturedAt: "2026-12-24T12:42:00Z", stands: [stand("A", 30000, { carga: [0, 0, 0, 0], pax: [0, 0, 0] }), stand("B", 80000)],
+    routes: [{ origin: "LEMD", destination: "OTHH", cargo: 30000, pax: 500 }, { origin: "LEMD", destination: "SBGL", cargo: 80000, pax: 500 }] });
+  const at = (destination, hours) => { const { cargo, pax } = stands.ready(read, { origin: "LEMD", destination }, { seats: 381, room: 90000, hours }); return [cargo, pax]; };
+  const { cargo, pax } = stands.refill;
+  assert.deepEqual(at("OTHH", 0), [30000, 500]);
+  assert.deepEqual(at("OTHH", 2), [30000 + 2 * cargo, 500 + 2 * pax], "medições zeradas (vaga cheia) não dizem que ela não enche");
+  assert.deepEqual(at("SBGL", 9), [90000, 1500], "não passa do limite da vaga");
+  const own = plain(stands.flow(read, "LEMD", "OTHH"));
+  assert.deepEqual([own.cargo, own.pax, own.routeStands, own.cargoFull], [cargo, pax, 1, 0]);
+  assert.equal(stands.flow(read, "LEMD").routeStands, 2);
+  assert.equal(stands.flow(read, "SBGL"), null);
+});

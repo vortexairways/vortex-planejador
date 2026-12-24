@@ -164,7 +164,7 @@ function performanceOf(model) {
 const photoCodes = ["a220", "a320", "a321", "a330", "a380", "a400", "e195", "md11", "707", "727", "737", "747", "787"];
 function aircraftPhoto(model) {
   const key = normalizeModel(model), found = photoCodes.find(item => key.includes(item));
-  return found ? "./img/aviao-" + found + ".webp" : null;
+  return found ? "./img/aviao-" + found + ".webp?v=2" : null;
 }
 
 // Avião visto de cima (64 x 64, nariz para cima): dois, quatro ou três motores, três na cauda ou quatro hélices.

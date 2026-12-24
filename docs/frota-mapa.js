@@ -111,28 +111,56 @@ const VortexFleetMap = (() => {
     return out;
   }
 
-  // Cor da trilha pela altitude: vermelho no solo, amarelo na subida e na descida, verde-claro no cruzeiro.
+  // Cor da trilha: vermelho no solo, amarelo no meio da subida, verde-claro no cruzeiro.
   // Solo = a altitude do começo do voo; topo = a maior altitude até agora, ao menos 10.000 pés acima (30.000 enquanto o
   // avião sobe: o cruzeiro ainda não chegou, e a ponta da subida sairia verde).
-  // Devolve o topo (para a legenda) e os trechos de mesma cor (12 degraus), cada um emendado no seguinte.
+  // A subida cabe em umas 120 milhas e, num voo longo, quase tudo sairia verde. Por isso a cor abre aos poucos: em cada ponto vale
+  // a média da altitude nos 75% de trilha antes dele ou, na descida, depois dele (a menor das duas).
+  // Devolve o topo (para a legenda) e os trechos de mesma cor (24 degraus, de 0 a 12), cada um emendado no seguinte.
   function altitudeRuns(points, climbing = false) {
     const list = (Array.isArray(points) ? points : []).filter(point => finite(point?.[0]) !== null && finite(point?.[1]) !== null);
     const heights = list.map(point => finite(point[2])).filter(value => value !== null);
     const base = heights.length ? heights[0] : 0;
     const top = Math.max(base + (climbing ? 30000 : 10000), ...heights);
-    const level = point => {
-      const feet = finite(point[2]);
-      return feet === null ? -1 : Math.round(Math.max(0, Math.min(1, (feet - base) / (top - base))) * 12);
+    const scale = { base, top, measured: heights.length > 1, runs: [] };
+    if (list.length < 2) return scale;
+    if (!heights.length) return { ...scale, runs: [{ level: -1, points: list.map(([lat, lon]) => [lat, lon]) }] };
+    const total = list.reduce((sum, point, i) => i ? sum + miles(list[i - 1], point) : 0, 0) || 1, span = total * .75;
+    // Pedaços de até 1/80 da trilha: com poucos pontos lidos, a cor também muda sem saltos. area = soma da altitude até ali.
+    const path = [], add = (lat, lon, at, height) => {
+      const last = path.at(-1);
+      path.push({ point: [lat, lon], at, height, area: last ? last.area + (at - last.at) * (height + last.height) / 2 : 0 });
     };
-    const runs = [];
-    if (list.length < 2) return { base, top, measured: heights.length > 1, runs };
-    let start = 0;
-    for (let i = 1; i < list.length; i++) {
-      if (i < list.length - 1 && level(list[i]) === level(list[start])) continue;
-      runs.push({ level: level(list[start]), points: list.slice(start, i + 1).map(([lat, lon]) => [lat, lon]) });
+    let height = 0;
+    list.forEach((point, i) => {
+      const before = list[i - 1], feet = finite(point[2]);
+      const next = feet === null ? height : Math.max(0, Math.min(1, (feet - base) / (top - base)));
+      if (!i) add(point[0], point[1], 0, next);
+      else {
+        const long = miles(before, point), from = path.at(-1).at, pieces = Math.max(1, Math.ceil(long / total * 80));
+        for (let k = 1; k <= pieces; k++) add(before[0] + (point[0] - before[0]) * k / pieces, before[1] + (point[1] - before[1]) * k / pieces,
+          from + long * k / pieces, height + (next - height) * k / pieces);
+      }
+      height = next;
+    });
+    const end = path.at(-1);
+    const areaAt = at => {
+      if (at <= 0) return 0;
+      if (at >= end.at) return end.area + (at - end.at) * end.height;
+      let low = 0, high = path.length - 1;
+      while (high - low > 1) { const middle = (low + high) >> 1; if (path[middle].at <= at) low = middle; else high = middle; }
+      return path[low].area + (path[high].area - path[low].area) * (at - path[low].at) / (path[high].at - path[low].at || 1);
+    };
+    const level = item => Math.round(24 * Math.min(item.area - areaAt(item.at - span), areaAt(item.at + span) - item.area) / span) / 2;
+    let start = 0, color = level(path[0]);
+    for (let i = 1; i < path.length; i++) {
+      const next = level(path[i]);
+      if (i < path.length - 1 && next === color) continue;
+      scale.runs.push({ level: color, points: path.slice(start, i + 1).map(item => item.point) });
       start = i;
+      color = next;
     }
-    return { base, top, measured: heights.length > 1, runs };
+    return scale;
   }
   const altitudeColor = level => level < 0 ? "#c9d4e0"
     : "hsl(" + Math.round(level < 6 ? 4 + 46 * level / 6 : 50 + 75 * (level - 6) / 6) + ", " + Math.round(88 - 16 * level / 12) + "%, " +

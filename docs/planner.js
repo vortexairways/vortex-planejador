@@ -765,7 +765,7 @@ function paintFleetLegend() {
       item("live-dot air", T("Em voo", "In flight")),
       item("live-dot ground", T("Embarque ou táxi", "Boarding or taxi")),
       item("live-dot landed", T("Pousou", "Landed")),
-      item("ln alt-scale", T("Trilha voada: solo (vermelho), subida (amarelo) e cruzeiro (verde-claro)", "Flown track: ground (red), climb (yellow) and cruise (light green)")),
+      item("ln alt-scale", T("Trilha voada: do vermelho (solo) ao verde-claro (cruzeiro), aos poucos ao longo do caminho", "Flown track: from red (ground) to light green (cruise), gradually along the way")),
       item("ln rest", T("Restante até o destino", "Remaining leg")),
     ] : []));
 }
@@ -1342,6 +1342,15 @@ function mountLivePanel() {
   const close = button("", "secondary small", () => selectFlight(null));
   actions.append(followBox, copy, close);
   aside.append(list, detail, actions, feedback);
+  // Brilho de vidro que segue o mouse no cartão, com o avião se mexendo de leve por trás (visual.css). Fica no painel, e não
+  // no cartão, porque a lista é refeita a cada leitura.
+  aside.addEventListener("pointermove", event => {
+    const card = event.pointerType === "mouse" && event.target.closest(".flp-item, .flp-detail");
+    if (!card) return;
+    const area = card.getBoundingClientRect();
+    aside.style.setProperty("--mx", ((event.clientX - area.left) / area.width).toFixed(3));
+    aside.style.setProperty("--my", ((event.clientY - area.top) / area.height).toFixed(3));
+  });
   layout.append(fleetMapBox, aside);
   livePanel = { list, detail, actions, follow, followText, copy, close, feedback, shown: null };
 }
@@ -1558,7 +1567,7 @@ function paintAltScale(top) {
 }
 
 // Trajeto de todos os voos no ar, por cima das linhas das rotas: a trilha já voada, colorida pela altitude (vermelho no
-// solo, amarelo na subida e na descida, verde-claro no cruzeiro), e o que falta até o destino. A trilha do voo escolhido
+// solo, passando pelo amarelo até o verde-claro do cruzeiro), e o que falta até o destino. A trilha do voo escolhido
 // é a completa; a dos outros, a que a extensão junta a cada leitura. Contorno, brilho e espessura ficam no visual.css.
 function drawPath() {
   if (!fleetMap) return;
@@ -1645,7 +1654,62 @@ const fleetLive = {
     liveState.problem = { code: String(code || ""), status: Number.isInteger(status) ? status : null };
     paintFleetStatus();
   },
+  // Sequência de voos do piloto logado (extensão 2.1.1): dias seguidos, bônus de XP de agora e de cada dia, e se já voou hoje.
+  streak(value) {
+    streakNow = Number.isInteger(value?.days) ? value : null;
+    paintStreak();
+  },
 };
+
+// ---------- Relógio UTC no alto do mapa e sequência de voos no rodapé ----------
+// O dia do PilOps vira à 0h UTC (21h de Brasília): é até lá que o piloto precisa concluir um voo para não perder a sequência.
+const utcBox = document.querySelector("#mapa-utc"), streakBox = document.querySelector("#mapa-sequencia");
+const flameIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.6 2.2c.5 3.3-1 5-2.5 6.7-.5-.9-.7-1.7-.7-2.8C6.6 8.3 5 11 5 14.2a7 7 0 0 0 14 0c0-4.9-3.3-7.3-6.4-12Zm-.4 17.3a3.1 3.1 0 0 1-3.1-3.1c0-1.9 1.4-2.9 2.5-4.4 2 1.3 3.7 2.7 3.7 4.6a3 3 0 0 1-3.1 2.9Z"/></svg>';
+let streakNow = null;
+function paintStreak() {
+  if (!streakBox) return;
+  streakBox.hidden = !streakNow;
+  if (!streakNow) return;
+  const { days, today } = streakNow, steps = streakNow.steps?.length === 7 ? streakNow.steps : [5, 8, 10, 12, 15, 18, 20];
+  const xp = value => "+" + value + "%", next = Math.min(7, days + 1), box = element("div", "seq-quadro"), flame = element("span", "seq-chama"), text = element("div", "seq-texto");
+  flame.innerHTML = flameIcon;
+  text.append(element("strong", "", days ? plural(days, T("dia seguido", "day in a row"), T("dias seguidos", "days in a row")) : T("Comece a sequência", "Start your streak")),
+    element("span", "", [signedPilot && "@" + signedPilot, days ? T(xp(streakNow.bonus) + " de XP", xp(streakNow.bonus) + " XP") : T("um voo por dia", "one flight a day")].filter(Boolean).join(" · ")));
+  const list = element("ol", "seq-dias");
+  steps.forEach((value, index) => {
+    const day = index + 1, done = day <= days, now = !today && day === next && !done, item = element("li", done ? "feito" : now ? "agora" : "");
+    item.append(element("b", "", String(day)), element("small", "", value + "%"));
+    item.title = T("Dia ", "Day ") + day + ": " + xp(value) + T(" de XP", " XP") + (done ? T(" (feito)", " (done)") : now ? T(" (voe hoje)", " (fly today)") : "");
+    list.append(item);
+  });
+  const deadline = element("div", "seq-prazo"), clock = element("time");
+  deadline.append(...(today
+    ? [element("strong", "seq-feito", T("Voo de hoje feito", "Today's flight done")), element("small", "", T("próximo dia em ", "next day in "))]
+    : [clock, element("small", "", !days ? T("para voar e ganhar ", "to fly and earn ") + xp(steps[0]) : days >= 7 ? T("para voar e manter ", "to fly and keep ") + xp(steps[6])
+      : T("para voar e ir a ", "to fly and reach ") + xp(steps[next - 1]))]));
+  if (today) deadline.lastElementChild.append(clock);
+  deadline.title = T("O PilOps vira o dia às 21h de Brasília (0h UTC).", "PilOps starts a new day at midnight UTC.");
+  box.append(flame, text, list, deadline);
+  streakBox.replaceChildren(box);
+  tickMap();
+}
+function tickMap() {
+  const now = new Date(), text = now.toISOString(), left = 86400 - Math.floor(now / 1000) % 86400;
+  if (utcBox) {
+    const [hour, second, , day] = utcBox.children, put = (node, value) => { if (node.textContent !== value) node.textContent = value; };
+    put(hour, text.slice(11, 16));
+    put(second, text.slice(17, 19));
+    put(day, now.toLocaleDateString(locale(), { day: "2-digit", month: "short", timeZone: "UTC" }).replace(/ de |\./g, " ").trim());
+    utcBox.title = now.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }) + T(" em Brasília", " in Brasília");
+  }
+  const clock = streakBox?.querySelector("time");
+  if (!clock) return;
+  clock.textContent = new Date(left * 1000).toISOString().slice(11, 19);
+  streakBox.firstElementChild.dataset.prazo = streakNow.today || !streakNow.days ? "" : left < 7200 ? "acabando" : left < 21600 ? "pouco" : "";
+}
+tickMap();
+setInterval(() => { if (!document.hidden) tickMap(); }, 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tickMap(); });
 
 function renderFleetMap() {
   paintFleetStatus();
@@ -2834,9 +2898,7 @@ async function loadStands() {
   try {
     const response = await fetch(dataUrl("vagas.json"), { cache: "no-store" });
     if (!response.ok) return false;
-    // O ritmo guardado à parte (04/12): sem ele, as vagas aparecem do mesmo jeito.
-    const saved = await fetch(dataUrl("vagas-ritmo.json"), { cache: "no-store" }).then(answer => answer.ok ? answer.json() : null).catch(() => null);
-    const data = VortexStands.read(await response.json(), saved);
+    const data = VortexStands.read(await response.json());
     // O horário publicado vale mesmo quando a coleta local do admin (mais nova) continua na tela.
     if (data) {
       const before = publishedStandsAt;
@@ -3429,6 +3491,8 @@ setInterval(() => { if (fleet.length) renderSnapshotStatus(); }, 300000);
 function paintAll() {
   applyStaticTexts();
   paintMissionTheme();
+  tickMap();
+  paintStreak();
   if (!fleet.length) return;
   renderSnapshotStatus();
   paintTotals();
@@ -4339,6 +4403,7 @@ try { logbookChoice = localStorage.getItem(logbookKey); } catch { /* usa a sess�
 function updateLogbookPilot(nickname) {
   signedPilot = typeof nickname === "string" ? nickname.replace(/^@/, "").trim() : null;
   renderAchievements();
+  paintStreak();
 }
 
 function openLogbook(name) {

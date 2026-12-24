@@ -18,6 +18,10 @@
   --vidro: #1a1d26c2; --borda-fora: #000000b3; --brilho: #ffffff38; --luz: #ffffff14;
   --sombra: 0 1rem 2.6rem #00000073, 0 .15rem .5rem #0000004d;
   --ok: #7ee2a8; --ok-f: #30d15824; --aviso: #ffca70; --aviso-f: #ff9f0a24; --ruim: #ff9aa2; --ruim-f: #ff453a2b; --barra: #34c26b;
+  /* O azul da marca some no fundo escuro: contorno branco, como na pintura dos aviões, e um halo. */
+  --insignia: brightness(1.18) saturate(1.1) drop-shadow(.8px 0 0 #fff) drop-shadow(-.8px 0 0 #fff) drop-shadow(0 .8px 0 #fff) drop-shadow(0 -.8px 0 #fff) drop-shadow(0 0 .45rem #7d9dffb3);
+  --reflexo: #ffffff36; --reflexo-2: #ffffff1a; --quente-letra: #ffb14d;
+  --placa: linear-gradient(180deg, #6d8bff, #2f4bd0); --placa-luz: inset 0 1px 0 #ffffff80, 0 0 0 1.5px #ffd15c, 0 0 .75rem #ffc53d80; --patente: #ffdc85;
   --campo: var(--realce); --voo: #ff6a3d; --solo: #f5a524; --pousou: #2fbf6c; --contorno: #ffffffeb; --resta: #ffffff; --agua: #3a3f51;
   --mission-bg: var(--fundo); --mission-panel: var(--cartao); --mission-raised: #23262f; --mission-line: var(--linha); --mission-ink: var(--tinta);
   --mission-muted: var(--tinta-2); --mission-accent: var(--azul); --mission-type: var(--letra); --mission-mono: var(--letra);
@@ -50,6 +54,7 @@
   --vidro: #fbfcffc9; --borda-fora: #1c274a33; --brilho: #ffffff; --luz: #ffffff80;
   --sombra: 0 1rem 2.6rem #1c274a2e, 0 .15rem .5rem #1c274a1a;
   --ok: #17703c; --ok-f: #34c75926; --aviso: #8a4b00; --aviso-f: #ff95002b; --ruim: #b4232f; --ruim-f: #ff3b301f; --barra: #2aa85a;
+  --reflexo: #ffffffb3; --reflexo-2: #ffffff66; --quente-letra: #b04a00; --insignia: none; --placa: linear-gradient(180deg, #3d53bf, #1b2566); --placa-luz: inset 0 1px 0 #ffffff4d, 0 0 0 1px #d99a0b, 0 1px 2px #0006; --patente: var(--tinta);
   --voo: #e0471a; --solo: #c97a06; --pousou: #1f9d55; --contorno: #1c274ad9; --resta: #3b4358; --agua: #b9ced5;
   --mission-raised: #eef0f6;
 }
@@ -68,7 +73,7 @@
 
   /* ---- Vidro ---- */
   .fleet-live-panel, .mission-inspector, .mapa-atalhos, .preencher-flutuante, .mapa-info, .leaflet-control-zoom, .leaflet-control-layers,
-  .fleet-alt-scale, .tela-mapa > .section-heading, .leaflet-tooltip.efb-tip, .leaflet-popup-content-wrapper {
+  .fleet-alt-scale, .tela-mapa > .section-heading, .leaflet-tooltip.efb-tip, .leaflet-popup-content-wrapper, .mapa-utc, .seq-quadro {
     border: 0; border-radius: var(--r-janela); color: var(--tinta); background: var(--vidro);
     -webkit-backdrop-filter: blur(24px) saturate(185%); backdrop-filter: blur(24px) saturate(185%);
     box-shadow: inset 0 1px 0 var(--brilho), inset 0 0 0 1px var(--luz), 0 0 0 .5px var(--borda-fora), var(--sombra); }
@@ -101,14 +106,14 @@
   body > .top .top-inner { height: 100%; min-height: 0; padding: 0 .9rem; }
   body > .top :is(.brand, .top-actions) { padding: 0; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .brand { gap: .6rem; }
-  .brand img.emblem { width: 2.3rem; height: 2.3rem; }
+  .brand img.emblem { width: 2.3rem; height: 2.3rem; filter: var(--insignia); }
   .brand > div { display: flex; gap: .3rem; }
   .brand strong, .brand small { display: block; font: 650 .98rem/1 var(--titulo); letter-spacing: -.01em; text-transform: lowercase; color: var(--tinta); }
   .brand strong::first-letter, .brand small::first-letter { text-transform: uppercase; }
   .mission-theme, .lang { display: inline-flex; gap: 0; padding: .16rem; border: 0; border-radius: 999px; background: var(--realce); box-shadow: inset 0 0 0 .5px var(--linha); }
   .mission-theme span, .lang button { min-width: 0; padding: .28rem .7rem; border-radius: 999px; font: 550 .78rem/1.35 var(--letra); letter-spacing: 0; color: var(--tinta-2); background: none; }
   .mission-theme[aria-checked="false"] span:first-child, .mission-theme[aria-checked="true"] span:last-child, .lang button[aria-pressed="true"] { color: var(--tinta); background: var(--cartao); box-shadow: 0 .5px 2px #00000059, inset 0 .5px 0 var(--brilho); }
-  #fleet-map-card.tela-mapa { --mapa-topo: 3.4rem; --mapa-barra: 0rem; --coluna: 21.5rem; }
+  #fleet-map-card.tela-mapa { --mapa-topo: 3.4rem; --mapa-barra: 0rem; --coluna: 21.5rem; --esquerda: 4.95rem; }
   #fleet-map, #map, .pilot-map { background: var(--agua); }
   .mission-toolbar label > span, .mission-count, .tela-mapa > .section-heading :is(h2, .tag) { position: absolute; display: block; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .mission-search { position: relative; gap: 0; }
@@ -160,6 +165,18 @@
   .flp-foto.silhueta { width: 7rem; opacity: .16; color: var(--tinta); transform: translateY(-52%) rotate(90deg); filter: none; -webkit-mask-image: none; mask-image: none; }
   .flp-detail .flp-foto { right: 1%; top: 1.7rem; width: 84%; transform: none; opacity: .55; -webkit-mask-image: linear-gradient(90deg, transparent, #000 62%); mask-image: linear-gradient(90deg, transparent, #000 62%); }
   .flp-detail .flp-foto.silhueta { right: 4%; top: .8rem; width: 8.5rem; opacity: .16; transform: rotate(90deg); -webkit-mask-image: none; mask-image: none; }
+  /* Reflexo de vidro que acompanha o mouse (--mx e --my vêm do planner.js); o avião desliza de leve ao contrário. */
+  :is(.flp-item, .flp-detail:has(.flp-who))::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(11rem 9rem at calc(var(--mx, .5) * 100%) calc(var(--my, .5) * 100%), var(--reflexo), transparent 72%),
+      linear-gradient(112deg, transparent calc(var(--mx, .5) * 120% - 26%), var(--reflexo) calc(var(--mx, .5) * 120% - 13%), transparent calc(var(--mx, .5) * 120% - 11.5%), var(--reflexo-2) calc(var(--mx, .5) * 120% - 9%), transparent calc(var(--mx, .5) * 120% + 2%));
+    box-shadow: inset 0 0 0 1px var(--reflexo); }
+  @media (hover: hover) {
+    :is(.flp-item, .flp-detail:has(.flp-who)):hover::after { opacity: 1; }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .flp-foto:not(.silhueta) { transition: translate .25s ease-out, scale .25s ease-out, opacity .25s; }
+    :is(.flp-item, .flp-detail):hover > .flp-foto:not(.silhueta) { translate: calc((.5 - var(--mx, .5)) * 1.1rem) calc((.5 - var(--my, .5)) * .5rem); scale: 1.05; opacity: .95; }
+  }
   .flp-trilho, .flp-bar { border-radius: 3px; background: var(--realce-2); }
   .flp-item .flp-trilho { position: absolute; left: .8rem; right: .8rem; bottom: .68rem; grid-area: auto; height: 3px; overflow: visible; }
   .flp-bar { height: 5px; margin: .8rem 0 .5rem; overflow: visible; }
@@ -216,7 +233,12 @@
   .leaflet-bar a, .leaflet-bar a:hover { width: 2.2rem; height: 2.44rem; border: 0; background: none; color: var(--tinta); font: 400 1.25rem/2.4rem var(--letra); }
   .leaflet-control-layers { border: 0 !important; border-radius: 1.22rem; }
   .leaflet-control-layers-toggle { width: 2.44rem; height: 2.44rem; background-size: 1.15rem; filter: invert(1) grayscale(1) brightness(1.7); }
-  .leaflet-control-layers label { color: var(--tinta); }
+  .leaflet-control-layers label { color: var(--tinta); font: 500 .84rem/1.9 var(--letra); }
+  .leaflet-control-layers-expanded { padding: 0; }
+  .leaflet-control-layers-expanded .leaflet-control-layers-toggle { display: block; }
+  .leaflet-control-layers-expanded .leaflet-control-layers-list { position: absolute; right: 0; bottom: 100%; width: max-content; padding: .5rem .9rem .5rem .7rem; border-radius: .9rem; background: var(--cartao); box-shadow: inset 0 0 0 1px var(--luz), 0 0 0 .5px var(--borda-fora), var(--sombra); }
+  .fleet-alt-scale { transition: opacity .15s; }
+  .tela-mapa:has(.leaflet-control-layers-expanded) .fleet-alt-scale { opacity: 0; }
   .fleet-alt-scale { margin: 0 !important; padding: .3rem .8rem; border-radius: 999px; font: 500 .76rem var(--letra); }
   .fleet-alt-scale i, .efb-legend .ln.alt-scale { background: linear-gradient(90deg, hsl(4 88% 57%), hsl(27 84% 59%), hsl(50 80% 62%), hsl(88 76% 64%), hsl(125 72% 66%)); }
   .leaflet-control-attribution { background: none !important; color: var(--tinta-2); font-size: .66rem; } .leaflet-control-attribution a { color: var(--tinta-2); }
@@ -225,6 +247,35 @@
   .fleet-pop :is(strong, li b) { color: var(--tinta); font-family: var(--letra); } .fleet-pop :is(p, li) { color: var(--tinta-2); }
   .fleet-pop li { border-top: .5px solid var(--linha); } .fleet-pop li.busy b { color: var(--ruim); }
   .leaflet-tooltip.efb-tip { border-radius: .6rem; } .leaflet-tooltip.efb-tip::before { display: none; }
+
+  /* ---- Relógio UTC no alto e sequência de voos no rodapé ---- */
+  .mapa-utc { position: absolute; z-index: 1000; top: calc(var(--mapa-topo) + .75rem); left: calc((var(--esquerda) + 100% - var(--coluna)) / 2); transform: translateX(-50%); display: flex; align-items: baseline; padding: .38rem 1rem .42rem; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mapa-utc b { font: 700 1.22rem/1.2 var(--titulo); letter-spacing: .01em; }
+  .mapa-utc small { width: 1.55em; margin-left: .22rem; font: 600 .8rem/1 var(--letra); color: var(--tinta-2); }
+  .mapa-utc span { font: 650 .8rem/1.2 var(--letra); } .mapa-utc em { margin-left: .65rem; padding-left: .65rem; border-left: 1px solid var(--linha); font: 550 .8rem/1.2 var(--letra); color: var(--tinta-2); }
+  .mapa-sequencia { position: absolute; z-index: 1000; container-type: inline-size; pointer-events: none; }
+  .mapa-sequencia[hidden] { display: none; }
+  .seq-quadro { --quente: linear-gradient(180deg, #ffb340, #ff5a26); display: flex; align-items: center; gap: 1rem; width: max-content; max-width: 100%; margin: 0 auto; padding: .5rem 1.05rem .5rem .55rem; border-radius: 1.25rem; pointer-events: auto; }
+  .seq-chama { display: grid; place-items: center; flex: none; width: 2.4rem; height: 2.4rem; border-radius: .7rem; color: #fff; background: var(--quente); box-shadow: inset 0 1px 0 #ffffff80, inset 0 0 0 .5px #ffffff2e, 0 .12rem .35rem #00000059; }
+  .seq-chama svg { width: 1.5rem; height: 1.5rem; }
+  .seq-texto, .seq-prazo { display: grid; white-space: nowrap; }
+  .seq-texto strong { font: 650 .95rem/1.3 var(--titulo); } .seq-texto span, .seq-prazo small { font: 500 .76rem/1.35 var(--letra); color: var(--tinta-2); }
+  .seq-dias { display: flex; margin: 0; padding: 0; list-style: none; }
+  .seq-dias li { position: relative; display: grid; justify-items: center; gap: .16rem; width: 2.05rem; }
+  .seq-dias li + li::before { content: ""; position: absolute; z-index: 0; top: calc(.68rem - 1.5px); right: 50%; width: 100%; height: 3px; background: var(--realce-2); }
+  .seq-dias li.feito + li.feito::before { background: #ff7a30; }
+  .seq-dias li.feito + li.agora::before { background: linear-gradient(90deg, #ff7a30, var(--realce-2)); }
+  .seq-dias b { position: relative; z-index: 1; display: grid; place-items: center; width: 1.36rem; height: 1.36rem; border-radius: 50%; font: 650 .74rem/1 var(--letra); color: var(--tinta-2); background: var(--mission-raised); box-shadow: inset 0 0 0 1px var(--linha); }
+  .seq-dias small { font: 550 .68rem/1.1 var(--letra); color: var(--tinta-2); }
+  .seq-dias .feito b { color: #fff; background: var(--quente); box-shadow: inset 0 1px 0 #ffffff66; text-shadow: 0 1px 1px #0000004d; } .seq-dias .feito small { color: var(--quente-letra); }
+  .seq-dias .agora b { color: var(--quente-letra); box-shadow: inset 0 0 0 1.5px #ff7a30; } .seq-dias .agora small { color: var(--tinta); }
+  .seq-prazo { justify-items: end; padding-left: 1rem; border-left: 1px solid var(--linha); }
+  .seq-prazo > time { font: 700 1.12rem/1.25 var(--titulo); font-variant-numeric: tabular-nums; }
+  .seq-prazo small time { font-variant-numeric: tabular-nums; } .seq-feito { font: 650 .92rem/1.35 var(--titulo); color: var(--ok); }
+  .seq-quadro[data-prazo="pouco"] .seq-prazo > time { color: var(--aviso); } .seq-quadro[data-prazo="acabando"] .seq-prazo > time { color: var(--ruim); }
+  @container (max-width: 38rem) { .seq-quadro { gap: .75rem; } .seq-dias li { width: 1.62rem; } .seq-prazo { padding-left: .75rem; } .seq-dias ~ .seq-prazo > small:not(:has(time)) { display: none; } }
+  @container (max-width: 30.5rem) { .seq-dias { display: none; } .seq-dias ~ .seq-prazo > small:not(:has(time)) { display: block; } }
+  @media (prefers-reduced-motion: no-preference) { .seq-dias .agora b { animation: seq-hoje 2.4s ease-in-out infinite; } }
 
   /* ---- Mapa: aeroportos, aviões e trajetos ---- */
   .efb-tiles { filter: invert(1) grayscale(1) brightness(.84) sepia(1) hue-rotate(188deg) saturate(1.45) contrast(.88); }
@@ -265,7 +316,7 @@
   .pad, .pad.list { padding: 0 1.15rem 1.15rem; }
   main.shell > .hero, .vtx-admin main.shell > .hero { display: flex; flex-direction: row; align-items: center; gap: 1rem; margin-block: 0; padding: 1.7rem 0 1.1rem; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
   main.shell > .hero::after { display: none; }
-  main.shell > .hero > .hero-logo, .vtx-admin main.shell > .hero > .hero-logo { display: block; position: static; z-index: auto; width: 3.6rem; height: 3.6rem; transform: none; opacity: 1; filter: none; }
+  main.shell > .hero > .hero-logo, .vtx-admin main.shell > .hero > .hero-logo { display: block; position: static; z-index: auto; width: 3.6rem; height: 3.6rem; transform: none; opacity: 1; filter: var(--insignia); }
   .hero h1, .vtx-admin .hero h1 { margin: 0; font: 750 2.1rem/1.1 var(--titulo); letter-spacing: -.03em; color: var(--tinta); }
   .hero .hero-text p, .hero .hero-actions { display: none; }
   .hero .summary, .vtx-admin main.shell > .hero > .summary { display: flex; flex-wrap: nowrap; gap: 1.6rem; margin-left: auto; padding: 0; border: 0; background: none; }
@@ -337,9 +388,9 @@
   .picks-money { color: var(--ok); } .picks-table td.zero { color: color-mix(in srgb, #a865e0 70%, var(--tinta)); }
 
   /* ---- Patentes, selos e conquistas ---- */
-  .patente { gap: .42rem; padding: 0; border: 0; background: none; color: var(--tinta); font: 550 .8rem/1.3 var(--letra); }
-  .patente .listras { align-content: center; gap: 1.5px; width: 1.75rem; height: 1.2rem; padding: 0 .28rem; border-radius: .28rem; background: linear-gradient(180deg, #3d53bf, #1b2566); box-shadow: inset 0 1px 0 #ffffff4d, inset 0 0 0 .5px #ffffff4d, 0 1px 2px #0006; }
-  .patente .listras i { width: 100%; height: 2px; border-radius: 1px; background: linear-gradient(90deg, #fff0ba, #f5b82e); }
+  .patente { gap: .5rem; padding: 0; border: 0; background: none; color: var(--patente); font: 650 .82rem/1.3 var(--letra); }
+  .patente .listras { align-content: center; gap: 2px; width: 2.1rem; height: 1.42rem; padding: 0 .32rem; border-radius: .32rem; background: var(--placa); box-shadow: var(--placa-luz); }
+  .patente .listras i { width: 100%; height: 2.5px; border-radius: 1px; background: linear-gradient(90deg, #fff6d6, #ffcb45); box-shadow: 0 .5px .5px #0006; }
   .selo { width: 1.5rem; min-width: 1.5rem; height: 1.5rem; padding: 0; border: 0; font: 700 .74rem/1 var(--letra); color: #fff; box-shadow: inset 0 1px 0 #ffffff8c, inset 0 0 0 1.5px #ffffff47, 0 1px 2px #0006; text-shadow: 0 1px 1px #0000004d; background: linear-gradient(180deg, color-mix(in srgb, var(--e, #6a7488) 88%, #fff), var(--e, #6a7488) 70%); }
   .selo-primeiro { --e: #2f5fd0; } .selo-campeao, .selo-mes-ouro { --e: #d99a0b; } .selo-mes-prata { --e: #8793a8; } .selo-mes-bronze { --e: #b26a3a; } .selo-desafio { --e: #1f9d55; } .selo-desbravador { --e: #0e8fb3; } .selo-explorador { --e: #3f6fe0; }
   .pilot-head { margin-bottom: 1rem; }
@@ -450,6 +501,12 @@
     .tela-mapa .leaflet-top.leaflet-left { right: calc(var(--coluna) + 1.5rem); bottom: 1.7rem; }
     .tela-mapa .leaflet-top.leaflet-right { right: calc(var(--coluna) + 6.5rem); bottom: 1.7rem; }
     .tela-mapa .leaflet-bottom.leaflet-left { left: auto; right: calc(var(--coluna) + 1.5rem); bottom: 4.7rem; }
+    #fleet-map-card.preencher-aberto { --esquerda: calc(4.95rem + clamp(25rem, 31vw, 34rem)); }
+    .tela-mapa .mapa-sequencia { left: 30.7rem; right: calc(var(--coluna) + 16.4rem); bottom: 1.25rem; } .tela-mapa.preencher-aberto .mapa-sequencia { left: calc(var(--esquerda) + .75rem); }
+  }
+  /* Sem espaço no rodapé, a sequência fica logo abaixo do relógio. */
+  @media (min-width: 1000px) and (max-width: 1519px) {
+    .tela-mapa .mapa-sequencia, .tela-mapa.preencher-aberto .mapa-sequencia { left: calc(var(--esquerda) + .75rem); right: calc(var(--coluna) + 1.5rem); top: calc(var(--mapa-topo) + 3.6rem); bottom: auto; }
   }
   /* Tela média: a busca encosta no nome e encolhe, para não passar por cima dos botões da direita. */
   @media (min-width: 1000px) and (max-width: 1679px) {
@@ -470,7 +527,7 @@
   }
   /* O aviso de sincronismo desce do cabeçalho para o alto do mapa, onde há espaço. */
   @media (max-width: 999px) { .top-actions .sync-alert { flex: none; width: 2.1rem; height: 2.1rem; padding: 0; font-size: 0; } .top-actions .sync-alert::before { content: "⚠"; font-size: 1rem; } }
-  @media (min-width: 1000px) { .top-actions .sync-alert { position: absolute; top: calc(100% + .75rem); left: 50%; transform: translateX(-50%); }
+  @media (min-width: 1000px) { .top-actions .sync-alert { position: absolute; top: calc(100% + 3.6rem); left: 50%; transform: translateX(-50%); }
     body:has(.preencher-aberto) .top-actions .sync-alert { left: 57%; } }
   /* Com o Preencher aberto em tela média, o aviso não cabe entre os painéis: volta ao cabeçalho, só com o símbolo. */
   @media (min-width: 1000px) and (max-width: 1279px) {
@@ -488,6 +545,9 @@
     .tela-mapa > .preencher-flutuante { left: 4.95rem; width: calc(100% - var(--coluna) - 6.4rem); }
     .tela-mapa .leaflet-top.leaflet-left { right: calc(var(--coluna) + 1.5rem); } .tela-mapa .leaflet-top.leaflet-right { right: calc(var(--coluna) + 6.5rem); }
     .tela-mapa .leaflet-bottom.leaflet-left { left: auto; right: calc(var(--coluna) + 1.5rem); bottom: 7.4rem; }
+    /* O relógio sobe para o cabeçalho, que tem espaço no meio; a sequência fica acima das informações do mapa. */
+    .mapa-utc { top: .55rem; left: 46%; z-index: 1102; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .tela-mapa .mapa-sequencia { left: 4.95rem; right: calc(var(--coluna) + 1.5rem); bottom: calc(28% + 2.2rem); } .tela-mapa.preencher-aberto .mapa-sequencia { display: none; }
   }
   @media (max-width: 670px) {
     #fleet-map-card.tela-mapa { --mapa-barra: 5.9rem; --faixa: calc(var(--mapa-topo) + var(--mapa-barra) + .75rem); }
@@ -500,6 +560,13 @@
     .tela-mapa > .preencher-flutuante { left: .5rem; right: .5rem; top: calc(var(--mapa-topo) + .5rem); bottom: .5rem; width: auto; }
     .tela-mapa.preencher-aberto .mapa-atalhos { inset: auto 1rem 1rem auto; }
     .tela-mapa .leaflet-top.leaflet-right { left: 4.6rem; right: auto; top: var(--faixa); }
+    .leaflet-control-layers-expanded .leaflet-control-layers-list { right: auto; left: 0; top: 100%; bottom: auto; }
+    /* Relógio entre as camadas e as informações; a sequência, logo acima da gaveta de baixo. */
+    .mapa-utc { top: var(--faixa); left: 7.45rem; z-index: 1000; transform: none; gap: .3rem; padding: .62rem .7rem; background: var(--vidro); box-shadow: inset 0 0 0 1px var(--luz), 0 0 0 .5px var(--borda-fora); }
+    .mapa-utc b { font-size: .92rem; } .mapa-utc :is(small, em) { display: none; }
+    .mapa-info > summary { padding-inline: .5rem; font-size: .8rem; }
+    .tela-mapa .mapa-sequencia { left: .5rem; right: .5rem; bottom: calc(34% + 1rem); } .tela-mapa:has(.flp-who) .mapa-sequencia { bottom: calc(40% + 1rem); }
+    .tela-mapa.preencher-aberto .mapa-utc { display: none; }
     /* Os voos viram uma faixa que passa de lado, para o mapa continuar à vista; o voo aberto vira uma gaveta embaixo. */
     .tela-mapa .fleet-live-panel { left: 4.6rem; right: .5rem; top: calc(var(--faixa) + 3.1rem); width: auto; max-height: none; padding: .6rem; overflow: hidden; }
     .fleet-live-panel h3 { margin-bottom: .45rem; font-size: .92rem; }
@@ -534,5 +601,6 @@
     .leaflet-control-layers-toggle { filter: grayscale(1) contrast(1.6) brightness(.55); }
   }
 }
+@keyframes seq-hoje { 50% { box-shadow: inset 0 0 0 1.5px #ff7a30, 0 0 0 .28rem #ff7a3040; } }
 @keyframes voo-pulso { from { transform: scale(.45); opacity: .95; } 75%, to { transform: scale(1.25); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .live-plane.air::before { animation: none !important; } }

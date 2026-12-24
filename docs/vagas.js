@@ -21,25 +21,15 @@ const VortexStands = (() => {
     return { value, max, pct, unit: raw.unit === "kg" ? "kg" : "lb", full: raw.full === true || pct === 100 };
   }
 
-  // Ritmo da vaga (04/12/2026): a mediana das últimas medições de quanto ela encheu por hora (carga em lb/h,
-  // passageiros/h), gravadas a cada sincronização pela Vortex · Admin. Com menos de 3 medições não conta.
-  // Mediana de verdade: com quantidade par, a média dos dois do meio (sexta revisão do Codex: [3000, 5000] dava 5000).
-  const median = values => {
-    const sorted = [...values].sort((a, b) => a - b), mid = Math.floor(sorted.length / 2);
-    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-  };
-  function rate(raw) {
-    if (!raw || typeof raw !== "object") return null;
-    const pick = values => Array.isArray(values) ? values.filter(value => finite(value) && value >= 0) : [];
-    const cargo = pick(raw.carga), pax = pick(raw.pax);
-    if (cargo.length < 3 && pax.length < 3) return null;
-    return { cargo: cargo.length >= 3 ? median(cargo) : null, pax: pax.length >= 3 ? median(pax) : null, samples: Math.max(cargo.length, pax.length) };
-  }
+  // Quanto entra numa vaga a cada reposição do PilOps, uma por hora, no minuto 12 (24/12/2026). É a média de 582 reposições
+  // de carga (libras) e 34 de passageiros, de 12 a 24/12: abaixo de 90% a vaga sempre enche, e a diferença entre uma vaga e
+  // outra é só acaso. O ritmo medido em cada vaga saiu da conta: perto de cheia quase nada entra, e a previsão errava até
+  // 22% para baixo.
+  // shortcut: um valor só para todas as vagas; medir de novo no histórico do vagas.json se o PilOps mudar a reposição.
+  const refill = { cargo: 9400, pax: 350 };
 
-  // saved: docs/vagas-ritmo.json (04/12), o ritmo guardado à parte; vale para a vaga que veio sem ritmo no vagas.json.
-  function read(data, saved = null) {
+  function read(data) {
     if (!data || !Array.isArray(data.stands) || !Number.isFinite(Date.parse(data.capturedAt))) return null;
-    const kept = saved && typeof saved.ritmo === "object" && saved.ritmo ? saved.ritmo : {};
     const stands = data.stands.filter(stand => stand && typeof stand.code === "string" && /^[A-Z0-9]{3,5}$/.test(stand.airport))
       .map(stand => ({
         code: stand.code, airport: stand.airport, size: stand.size ?? null, expires: stand.expires ?? null,
@@ -49,7 +39,6 @@ const VortexStands = (() => {
         cargo: reading(stand.cargo), pax: reading(stand.pax),
         routes: stand.routes ? { codes: list(stand.routes.codes), destinations: list(stand.routes.destinations),
           count: Number.isInteger(stand.routes.count) ? stand.routes.count : null } : null,
-        rate: rate(stand.ritmo || kept[stand.code]),
       }));
     // O que espera em cada rota (22/12/2026), lido na aba Rotas pela conta do dono; sem isso, só se sabe por aeroporto.
     const routes = (Array.isArray(data.routes) ? data.routes : []).filter(route => route && [route.origin, route.destination].every(code => /^[A-Z0-9]{3,5}$/.test(code)) &&
@@ -130,13 +119,18 @@ const VortexStands = (() => {
   // própria rota, vale a média das vagas com rota do aeroporto, e a carga pesa menos na conta (0,3). Conferido em 38 voos
   // de 27/11 a 08/12: o erro mediano da renda estimada caiu de 25% para 20%.
   // shortcut: com a carga da própria rota o peso é meio a meio, sem voo para conferir; rever quando houver uns 30.
-  function ready(data, route, { seats = null, room = null } = {}) {
+  // hours: como estará depois de tantas reposições.
+  function ready(data, route, { seats = null, room = null, hours = 0 } = {}) {
     if (!data || !route) return null;
     const own = routeStand(data, route);
+    const later = (key, value, max) => hours > 0 ? Math.min(max, value + refill[key] * hours) : value;
     const items = (own ? [own] : data.stands.filter(stand => stand.airport === route.origin && !stand.building && (stand.routes?.count ?? 1) > 0))
       .filter(stand => stand.cargo && stand.pax && current(stand.cargo) !== null && current(stand.pax) !== null)
-      .map(stand => ({ cargo: inPounds(stand.cargo, current(stand.cargo)), pax: Math.floor(current(stand.pax)),
-        cargoMax: stand.cargo.max ? inPounds(stand.cargo, stand.cargo.max) : Infinity, paxMax: stand.pax.max ?? Infinity }));
+      .map(stand => {
+        const cargoMax = stand.cargo.max ? inPounds(stand.cargo, stand.cargo.max) : Infinity, paxMax = stand.pax.max ?? Infinity;
+        return { stand, cargoMax, paxMax, cargo: later("cargo", inPounds(stand.cargo, current(stand.cargo)), cargoMax),
+          pax: Math.floor(later("pax", current(stand.pax), paxMax)) };
+      });
     if (!items.length) return null;
     const average = pick => items.reduce((sum, item) => sum + pick(item), 0) / items.length;
     const part = (value, most) => most > 0 && Number.isFinite(most) ? Math.min(1, value / most) : 1;
@@ -166,20 +160,18 @@ const VortexStands = (() => {
       .sort((a, b) => b.full / b.stands - a.full / a.stands || b.full - a.full || a.code.localeCompare(b.code));
   }
 
-  // Ritmo típico de uma vaga com rota num aeroporto (a leitura não diz o destino de cada vaga): a mediana entre elas.
-  // Sexta revisão do Codex (04/12): a lotação vem por categoria e sobre todas as vagas com rota (routeStands), não só as
-  // que têm ritmo; carga lotada não tira o ritmo dos passageiros. full: vagas lotadas em tudo o que se leu delas.
+  // O que entra por hora nas vagas com rota de um aeroporto, com a lotação por categoria (sexta revisão do Codex, 04/12).
+  // full: vagas lotadas em tudo o que se leu delas.
   const catFull = item => Boolean(item && (item.full || (item.pct ?? -1) >= crowdedAt));
   const catKnown = item => Boolean(item && (item.full || finite(item.pct)));
-  function flow(data, airport) {
+  // destination: só a vaga desta rota, quando a leitura traz a carga por rota (24/12/2026).
+  function flow(data, airport, destination = null) {
     if (!data) return null;
-    const withRoute = data.stands.filter(stand => stand.airport === airport && !stand.building && (stand.routes?.count ?? 1) > 0);
-    const rates = withRoute.filter(stand => stand.rate).map(stand => stand.rate);
-    const cargo = rates.map(item => item.cargo).filter(finite), pax = rates.map(item => item.pax).filter(finite);
-    if (!cargo.length && !pax.length) return null;
+    const own = destination ? routeStand(data, { origin: airport, destination }) : null;
+    const withRoute = own ? [own] : data.stands.filter(stand => stand.airport === airport && !stand.building && (stand.routes?.count ?? 1) > 0);
+    if (!withRoute.length) return null;
     const count = test => withRoute.filter(test).length;
-    return { cargo: cargo.length ? median(cargo) : null, pax: pax.length ? median(pax) : null, stands: rates.length,
-      cargoStands: cargo.length, paxStands: pax.length, routeStands: withRoute.length,
+    return { ...refill, stands: withRoute.length, routeStands: withRoute.length,
       cargoKnown: count(stand => catKnown(stand.cargo)), cargoFull: count(stand => catFull(stand.cargo)),
       paxKnown: count(stand => catKnown(stand.pax)), paxFull: count(stand => catFull(stand.pax)),
       full: count(stand => [stand.cargo, stand.pax].some(catKnown) && [stand.cargo, stand.pax].filter(catKnown).every(catFull)),
@@ -203,5 +195,5 @@ const VortexStands = (() => {
       .sort((a, b) => a.expires.localeCompare(b.expires) || a.code.localeCompare(b.code));
   }
 
-  return { read, forRoute, routeBinding, fill, ready, crowded, isFull, flow, expiring };
+  return { read, forRoute, routeBinding, fill, ready, crowded, isFull, flow, expiring, refill };
 })();

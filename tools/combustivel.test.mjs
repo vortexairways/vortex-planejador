@@ -54,6 +54,8 @@ test("histórico da Vortex só sobe a previsão: nunca abaixo do consumo de refe
 test("tanque e limite combinado seguem o Mercado de Aeronaves do PilOps", () => {
   const md11 = fuel.info("Douglas MD-11");
   assert.equal(md11.tank, 256900); assert.equal(md11.limit, 361323);
+  const a400 = fuel.info("Airbus A400M");
+  assert.equal(a400.tank, 111000); assert.equal(a400.limit, 142199);
   for (const plane of fleet) { const item = fuel.info(plane.model); assert.ok(item.limit > item.tank, plane.model); }
 });
 
