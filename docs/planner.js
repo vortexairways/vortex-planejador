@@ -579,7 +579,7 @@ const fleetMapBox = document.querySelector("#fleet-map");
 const fleetMap = window.L && fleetMapBox ? L.map(fleetMapBox, { minZoom: 1, maxZoom: 14, zoomSnap: 0.25, worldCopyJump: true, scrollWheelZoom: false }) : null;
 const fleetLayers = fleetMap && { routes: L.layerGroup().addTo(fleetMap), parked: L.layerGroup().addTo(fleetMap),
   path: L.layerGroup().addTo(fleetMap), live: L.layerGroup().addTo(fleetMap) };
-const liveState = { enabled: false, onSelect: null, flights: [], at: null, problem: null, selected: null, track: null, follow: true,
+const liveState = { enabled: false, onSelect: null, flights: [], open: [], at: null, problem: null, selected: null, track: null, follow: true,
   every: 60, retry: 60 };
 const liveMarkers = new Map();
 // Leitura anterior de cada voo (para a razão de subida e a velocidade sobre o solo) e o que foi medido com ela.
@@ -1382,7 +1382,7 @@ function paintLivePanel() {
   // A lista é refeita a cada leitura; quem estava com o foco num voo continua nele.
   const focused = list.contains(document.activeElement) ? document.activeElement.dataset.id : null;
   const title = !liveState.at ? liveState.problem ? T("Ao vivo parado", "Live paused") : T("Lendo o PilOps…", "Reading PilOps…") : flights.length
-    ? plural(flights.length, T("voo agora", "flight now"), T("voos agora", "flights now")) : T("Nenhum voo agora", "No flights now");
+    ? plural(flights.length, T("voo agora", "flight now"), T("voos agora", "flights now")) : T("Nenhum voo no ar agora", "No flights in the air now");
   const rows = element("ul");
   for (const flight of flights) {
     const facts = liveFacts(flight);
@@ -1402,7 +1402,14 @@ function paintLivePanel() {
     row.append(pick);
     rows.append(row);
   }
-  list.replaceChildren(element("h3", "", title), flights.length ? rows : element("p", "meta", liveState.problem
+  for (const flight of liveState.open) {
+    const row = element("li", "flp-item flp-programado");
+    row.append(livePicture(flight.aircraft), element("b", "", flight.pilot ? "@" + flight.pilot : T("Piloto da Vortex", "Vortex pilot")),
+      element("span", "", [(flight.origin || "?") + " → " + (flight.destination || T("destino a definir", "destination to be set")), shortModel(flight.aircraft)].filter(Boolean).join(" · ")),
+      element("small", "", T("Programado", "Scheduled")));
+    rows.append(row);
+  }
+  list.replaceChildren(element("h3", "", title), rows.childElementCount ? rows : element("p", "meta", liveState.problem
     ? liveProblemText().replace(/^./, letter => letter.toUpperCase())
     : liveState.every === 60 ? T("O mapa confere o PilOps a cada minuto.", "The map checks PilOps every minute.")
     : T("O mapa confere o PilOps a cada " + liveState.every + " s.", "The map checks PilOps every " + liveState.every + " s.")));
@@ -1623,6 +1630,8 @@ const fleetLive = {
     // Também a escala montada neste navegador (Minha escala), pela matrícula do avião.
     const chains = [...(Array.isArray(options?.chains) ? options.chains : []), ...scaleChains()];
     liveState.flights = VortexFleetMap.follow(VortexFleetMap.flights(list, airports), { chains, routes });
+    // Voos abertos que ainda não começaram (extensão 2.1.9, 25/12/2026): só no painel, como num quadro de aeroporto.
+    liveState.open = Array.isArray(options?.open) ? options.open.slice(0, 50) : [];
     liveState.at = Number.isFinite(Date.parse(at)) ? at : new Date().toISOString();
     liveState.problem = null;
     // Razão de subida e velocidade sobre o solo (30/11, leitura a cada 20 s): cada voo guarda as leituras que mudaram nos

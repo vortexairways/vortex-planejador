@@ -187,6 +187,10 @@
   :is(.flp-trilho, .flp-bar) .casco { stroke: var(--cartao); stroke-width: 7; paint-order: stroke; }
   .luz { fill: none; stroke: #fff; stroke-opacity: .38; stroke-width: 1.5; stroke-linecap: round; }
   .flp-item.solo { --voo: var(--solo); }
+  /* Aberto no PilOps e ainda sem começar: sem trilho e sem clique, só a etiqueta do quadro de partidas. */
+  .flp-item.flp-programado { min-height: 0; padding-bottom: .75rem; }
+  .flp-item.flp-programado:hover { background: var(--realce); }
+  .flp-item.flp-programado small { color: var(--aviso); }
   /* O voo aberto vira o cartão grande e sai da lista; sem voo aberto, a dica fica embaixo dela. */
   .flp-list:has(+ .flp-detail .flp-who) li:has(.selected) { display: none; }
   .fleet-live-panel:has(.flp-who) .flp-list ul { margin-top: .8rem; }
