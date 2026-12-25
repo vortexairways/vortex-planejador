@@ -1653,6 +1653,7 @@ const fleetLive = {
   problem(code, status) {
     liveState.problem = { code: String(code || ""), status: Number.isInteger(status) ? status : null };
     paintFleetStatus();
+    paintLivePanel();
   },
   // Sequência de voos do piloto logado (extensão 2.1.1): dias seguidos, bônus de XP de agora e de cada dia, e se já voou hoje.
   streak(value) {
