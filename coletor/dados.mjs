@@ -73,7 +73,6 @@ function cleanWear(wear) {
 }
 
 // O PilOps mostra só os 10 últimos voos; guardamos tudo o que já foi lido, sem repetir.
-const flightKey = f => [f.date, f.pilot, f.prefix, f.origin, f.destination, f.minutes, f.revenue].join("|");
 const operationalKey = f => [f.date, f.pilot, f.prefix, f.origin, f.destination, f.minutes, f.nm].join("|");
 const maxStoredFlights = 20000;
 // Dia em que cada rota apareceu pela primeira vez no dados.json (pedido do Rafael, 03/12: etiqueta "Nova"). As datas das
@@ -205,6 +204,10 @@ export function routesNote(report) {
     notes.push("Hangares: a leitura veio parcial; " + report.basesKept + (report.basesKept === 1 ? " aeronave ficou" : " aeronaves ficaram") +
       " com a base publicada.");
   }
+  if (report?.fleetKept?.length) {
+    notes.push("Frota: a leitura veio parcial; sem leitura e fora das sugestões: " + report.fleetKept.slice(0, 8).join(", ") +
+      (report.fleetKept.length > 8 ? " e mais " + (report.fleetKept.length - 8) : "") + ".");
+  }
   return notes.length ? notes.join(" ") : null;
 }
 
@@ -257,29 +260,33 @@ export function buildSnapshot(input, previous, now = new Date()) {
     const condition = wearRead ? cleanWear(wear) : oldWear.get(prefix) ?? null;
     return { prefix, model, airport, base, status, ...(condition ? { wear: condition } : {}) };
   });
+  // Leitura parcial (menos cartões que o total do painel): o avião que faltou fica como estava, marcado SEM LEITURA, e não
+  // vale como livre até ser lido de novo. A lista completa confirma a saída dele (revisão do Codex, 27/12/2026).
+  const read = new Set(fleet.map(p => p.prefix));
+  const fleetKept = fleet.length < data.reportedFleet ? (Array.isArray(previous?.fleet) ? previous.fleet : [])
+    .filter(p => isRecord(p) && tailCode.test(p.prefix ?? "") && label(p.model, 120) && validCode(p.airport) && !read.has(p.prefix)) : [];
+  for (const plane of fleetKept) {
+    const flags = String(plane.status ?? "").split(" · ").filter(flag => flag && !["SEM LEITURA", "Sem alerta no cartão"].includes(flag));
+    fleetOut.push({ ...plane, status: ["SEM LEITURA", ...flags].join(" · ") });
+  }
   const wearAt = wearRead ? now.toISOString() : fleetOut.some(p => p.wear) && typeof previous?.wearAt === "string" ? previous.wearAt : null;
 
   // Pilotos e voos são opcionais: se a leitura falhar, mantemos o que já estava publicado.
   const pilots = data.pilots === undefined || data.pilots === null ? null : cleanPilots(data.pilots);
   const newFlights = data.flights === undefined || data.flights === null ? null : cleanFlights(data.flights);
-  const merged = new Map((previous?.flights || []).map(f => [flightKey(f), Number.isFinite(f.revenue) ? withFuel(f) : f]));
-  const observed = new Set([...merged.values()].map(operationalKey));
+  // Um voo por chave operacional: o P$ corrigido depois substitui o anterior, em vez de virar outro voo (Codex, 27/12).
+  const merged = new Map();
+  for (const f of previous?.flights || []) {
+    const key = operationalKey(f), old = merged.get(key), paid = Number.isFinite(f.revenue);
+    if (!old || paid && !Number.isFinite(old.revenue)) merged.set(key, paid ? withFuel(f) : f);
+  }
   let added = 0;
-  for (const read of newFlights || []) {
-    let f = read;
-    const key = operationalKey(f);
-    if (f.revenue === null && observed.has(key)) continue;
-    if (!merged.has(flightKey(f))) {
-      // Sem o arquivo privado, recupera o histórico operacional público sem duplicar os voos relidos.
-      const recovered = [...merged].find(([, old]) => !Number.isFinite(old.revenue) && operationalKey(old) === key);
-      if (recovered) {
-        merged.delete(recovered[0]);
-        // A versão pública já tinha a nota de pouso: ela continua no voo completo.
-        if (landingValue(recovered[1].landing) && !landingValue(f.landing)) f = { ...f, landing: recovered[1].landing };
-      } else added++;
-      merged.set(flightKey(f), f);
-      observed.add(key);
-    }
+  for (const f of newFlights || []) {
+    const key = operationalKey(f), old = merged.get(key);
+    if (!old) added++;
+    else if (f.revenue === null) continue;
+    // A versão guardada já tinha a nota de pouso ou o combustível: continuam no voo completo.
+    merged.set(key, { ...f, fuel: f.fuel ?? old?.fuel ?? null, ...(landingValue(old?.landing) && !landingValue(f.landing) ? { landing: old.landing } : {}) });
   }
   const flights = withLandings([...merged.values()], data.landings).sort((a, b) => b.date.localeCompare(a.date)).slice(0, maxStoredFlights);
   // Dia de Brasília: de noite, o dia de Londres já é amanhã.
@@ -309,6 +316,6 @@ export function buildSnapshot(input, previous, now = new Date()) {
     report: { pilotsRead: Boolean(pilots), pilotsInvalid: data.pilots != null && !pilots,
       flightsRead: Boolean(newFlights), flightsInvalid: data.flights != null && !newFlights, flightsAdded: added,
       routesKept: kept, routesUncertain: { total: unsure.length, kept: unsure.filter(r => published.has(routeKey(r))).length,
-        codes: unsure.map(r => r.code) }, basesKept },
+        codes: unsure.map(r => r.code) }, basesKept, fleetKept: fleetKept.map(p => p.prefix) },
   };
 }

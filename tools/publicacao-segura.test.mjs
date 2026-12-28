@@ -304,3 +304,21 @@ test("site com CSP e sem script embutido; balões do mapa só com texto (11/12/2
   // Aceita: element(...), a variável tip (um element), "" (vazio) e () => função que monta o elemento (parkPopup/crowdedPopup).
   for (const arg of tips) assert.match(arg, /^(element\(|tip,|"",|\(\) => (parkPopup|crowdedPopup)\()/, "balão com texto cru: " + arg);
 });
+
+test("revisão do Codex (27/12): avião que faltou na leitura parcial fica marcado; P$ corrigido troca o voo; distância separa", async () => {
+  const { buildSnapshot } = await import("../coletor/dados.mjs");
+  const plane = (prefix, airport = "LEMD", status = "Sem alerta no cartão") => ({ prefix, model: "Boeing 747-8", airport, base: null, status });
+  const flight = extra => ({ pilot: "Piloto", prefix: "N1", model: "Boeing 747-8", origin: "LEMD", destination: "KRDU", date: "2026-12-26", minutes: 500, nm: 3500.5, fuel: 1, revenue: 100, ...extra });
+  const input = extra => ({ fleet: [plane("N1")], reportedFleet: 2, routes: [{ origin: "LEMD", destination: "KRDU", code: "VTX1" }], routesConfirmed: true, hubs: ["LEMD"], pilots: null, flights: null, ...extra });
+  const previous = { capturedAt: "2026-12-27T10:00:00Z", fleet: [plane("N1"), plane("N2", "KRDU", "Atenção em motor")], routes: [], flights: [flight({ landing: 90 })] };
+  const states = out => out.snapshot.fleet.map(p => p.prefix + ":" + p.status).join();
+  const partial = buildSnapshot(input(), previous);
+  assert.equal(states(partial), "N1:Sem alerta no cartão,N2:SEM LEITURA · Atenção em motor");
+  assert.deepEqual(partial.report.fleetKept, ["N2"]);
+  assert.equal(states(buildSnapshot(input(), partial.snapshot)), states(partial), "a marca não se repete");
+  assert.equal(states(buildSnapshot(input({ reportedFleet: 1 }), partial.snapshot)), "N1:Sem alerta no cartão", "lista completa confirma a saída");
+  const flights = list => buildSnapshot(input({ flights: list }), previous).snapshot.flights.map(f => [f.nm, f.revenue, f.landing ?? null]);
+  assert.deepEqual(flights([flight({ revenue: 120 })]), [[3500.5, 120, 90]]);
+  assert.deepEqual(flights([flight({ revenue: null })]), [[3500.5, 100, 90]]);
+  assert.equal(flights([flight({ nm: 3700 })]).length, 2);
+});

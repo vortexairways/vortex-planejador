@@ -237,10 +237,11 @@ function reach(plane, miles) {
   return miles > performance.range * 0.9 ? "limite" : "ok";
 }
 
-const unavailable = plane => /em uso|manuten|em voo/i.test(plane.status);
+// SEM LEITURA: avião que faltou numa leitura parcial da frota (coletor/dados.mjs). Ninguém sabe se está livre.
+const unavailable = plane => /em uso|manuten|em voo|\bAOG\b|sem leitura/i.test(plane.status);
 
 // Os estados vêm do PilOps em português; em inglês, cada parte conhecida é traduzida.
-const statusEnglish = { "MANUTENÇÃO": "Maintenance", "EM USO": "In use", "FORA DA ÁREA": "Out of area", "AOG": "AOG (grounded)",
+const statusEnglish = { "MANUTENÇÃO": "Maintenance", "EM USO": "In use", "FORA DA ÁREA": "Out of area", "AOG": "AOG (grounded)", "SEM LEITURA": "Not read in the last sync",
   "Sem alerta no cartão": "No alerts on card", "Atenção em motor": "Attention: engine", "Atenção em freios": "Attention: brakes",
   "Atenção em pneus": "Attention: tyres", "Degradado em motor": "Degraded: engine", "Degradado em freios": "Degraded: brakes",
   "Degradado em pneus": "Degraded: tyres" };
@@ -1789,6 +1790,12 @@ function appendAirportWarning(node, route, model) {
 
 const rangeAllows = (plane, miles) => ["ok", "limite"].includes(reach(plane, miles));
 const airportAllows = (plane, route) => !VortexNetwork.airportReview(route, plane.model)?.code;
+// O alcance de catálogo não garante o tanque: o combustível previsto do trecho, com reserva, também tem de caber
+// (revisão do Codex, 27/12: 21 de 45 pares "prontos" tinham algum conflito).
+function tankAllows(plane, route) {
+  const time = blockEstimate(distance(route.origin, route.destination), plane, route.origin, route.destination);
+  return !planFuel(plane.model, route, time.minutes, time.source)?.overTank;
+}
 
 function returnButton(route, plane) {
   return button(T("Planejar ida e volta", "Plan round trip"), "secondary small", () => {
@@ -1800,7 +1807,7 @@ function returnButton(route, plane) {
         (unavailable(candidate) ? " · " + statusLabel(candidate.status) : ""), candidate.prefix));
     }
     const local = fleet.find(candidate => candidate.airport === route.origin && !unavailable(candidate) &&
-      rangeAllows(candidate, distance(route.origin, route.destination)) && airportAllows(candidate, route));
+      canFly(candidate, route.origin, route.destination));
     picker.value = (plane || local)?.prefix || "";
     renderReturnOptions();
     document.querySelector("#return-dialog").showModal();
@@ -1819,12 +1826,12 @@ function renderReturnOptions() {
     return;
   }
   const plane = fleet.find(candidate => candidate.prefix === document.querySelector("#return-aircraft").value);
-  const allowed = (leg, miles) => !plane || rangeAllows(plane, miles) && airportAllows(plane, leg);
+  const allowed = leg => !plane || canFly(plane, leg.origin, leg.destination);
   const miles = distance(origin, destination);
   appendAirportWarning(panel, route, plane?.model);
-  if (plane && !allowed(route, miles)) {
-    panel.append(element("p", "meta", T("A ida fica fora da triagem de alcance ou porte para esta aeronave. Escolha outro modelo.",
-      "The outbound leg falls outside the range or airport size screening for this aircraft. Choose another model.")));
+  if (plane && !allowed(route)) {
+    panel.append(element("p", "meta", T("A ida fica fora da triagem de alcance, tanque ou porte para esta aeronave. Escolha outro modelo.",
+      "The outbound leg falls outside the range, fuel tank or airport size screening for this aircraft. Choose another model.")));
     return;
   }
   if (!plane) panel.append(element("p", "meta", T("Selecione uma aeronave para conferir o alcance de cada trecho.",
@@ -1904,11 +1911,10 @@ function routeRow({ route, miles }) {
   }
   row.append(tags);
   if (!plane && currentOrigin()) {
-    const able = fleet.filter(item => item.airport === route.origin && !unavailable(item) &&
-      ["ok", "limite"].includes(reach(item, miles)));
+    const able = fleet.filter(item => item.airport === route.origin && !unavailable(item) && canFly(item, route.origin, route.destination));
     row.append(element("span", "meta", able.length
-      ? T("Aeronaves aqui que alcançam: ", "Aircraft here that can make it: ") + able.map(item => item.prefix + " (" + item.model + ")").join(", ")
-      : T("Nenhuma aeronave disponível aqui alcança este trecho.", "No available aircraft here can fly this leg.")));
+      ? T("Aeronaves aqui que fazem o trecho: ", "Aircraft here that can make it: ") + able.map(item => item.prefix + " (" + item.model + ")").join(", ")
+      : T("Nenhuma aeronave disponível aqui faz este trecho.", "No available aircraft here can fly this leg.")));
   }
   const status = coverage.get(route)?.status;
   if (!plane && status === "comprar") tags.append(element("span", "tag bad", T("Frota sem alcance para este trecho", "Leg beyond fleet range")));
@@ -2118,7 +2124,7 @@ document.querySelector("#reset").addEventListener("click", reset);
 const networkAirports = () => new Set(routes.map(route => route.origin));
 const isRegistered = (origin, destination) => routes.some(route => route.origin === origin && route.destination === destination);
 const canFly = (plane, origin, destination) =>
-  rangeAllows(plane, distance(origin, destination)) && airportAllows(plane, { origin, destination });
+  rangeAllows(plane, distance(origin, destination)) && airportAllows(plane, { origin, destination }) && tankAllows(plane, { origin, destination });
 
 // Aeroportos da rede ao alcance, primeiro os que têm rota sem aeronave capaz livre na origem.
 function repositionOptions(plane) {
@@ -2336,7 +2342,11 @@ function findCircuits(maxLegs = 6, maxCircuits = 300) {
 // Gira o circuito para começar num aeroporto escolhido, num hub com aeronave pronta, ou num hub.
 function circuitFrom(circuit, start) {
   const stops = circuit.legs.map(leg => leg.origin);
-  const capable = fleet.filter(plane => !unavailable(plane) && ["ok", "limite"].includes(reach(plane, circuit.longest)));
+  // O mesmo avião tem de fazer todos os trechos: alcance, tanque e porte dos aeroportos (routeCoverage), não só o mais longo.
+  const covers = circuit.legs.map(leg => coverage.get(leg) ?? routeCoverage(leg));
+  const anyCapable = fleet.filter(plane => covers.every(cover => cover.capable.includes(plane)));
+  const capable = anyCapable.filter(plane => !unavailable(plane) && !reservationOf(plane.prefix));
+  const impossible = covers.find(cover => !cover.capable.length)?.route ?? null;
   const pick = start && stops.includes(start) ? start
     : stops.find(code => hubs.has(code) && capable.some(plane => plane.airport === code)) ||
       stops.find(code => capable.some(plane => plane.airport === code)) ||
@@ -2345,8 +2355,7 @@ function circuitFrom(circuit, start) {
   const legs = [...circuit.legs.slice(turn), ...circuit.legs.slice(0, turn)];
   const miles = [...circuit.miles.slice(turn), ...circuit.miles.slice(0, turn)];
   const ready = capable.filter(plane => plane.airport === pick);
-  const anyCapable = fleet.filter(plane => ["ok", "limite"].includes(reach(plane, circuit.longest)));
-  return { ...circuit, legs, miles, start: pick, capable, ready, anyCapable };
+  return { ...circuit, legs, miles, start: pick, capable, ready, anyCapable, impossible };
 }
 
 function scopeMatches(scope) {
@@ -2386,7 +2395,10 @@ function circuitRow(circuit, pairs) {
   } else if (circuit.anyCapable.length) {
     tags.append(element("span", "tag warn", T("Só com aeronave indisponível agora", "Only with an aircraft that is unavailable now")));
   } else {
-    tags.append(element("span", "tag bad", T("A frota não alcança o maior trecho", "The fleet cannot fly the longest leg")));
+    const leg = circuit.impossible;
+    tags.append(element("span", "tag bad", leg
+      ? T("Nenhum avião da frota faz ", "No fleet aircraft can fly ") + leg.origin + " → " + leg.destination + T(" (alcance, tanque ou aeroporto)", " (range, fuel tank or airport)")
+      : T("Nenhum avião da frota faz todos os trechos", "No single fleet aircraft can fly every leg")));
   }
   if (never) tags.append(element("span", "tag warn", never === circuit.legs.length ? T("Nenhum trecho voado ainda", "No leg flown yet")
     : never + (never > 1 ? T(" trechos nunca voados", " legs never flown") : T(" trecho nunca voado", " leg never flown"))));
@@ -2514,12 +2526,12 @@ for (const tabButton of document.querySelectorAll("#idea-tabs button")) {
 function routeCoverage(route) {
   const miles = distance(route.origin, route.destination);
   const inRange = fleet.filter(plane => rangeAllows(plane, miles));
-  const capable = inRange.filter(plane => airportAllows(plane, route));
+  const capable = inRange.filter(plane => airportAllows(plane, route) && tankAllows(plane, route));
   const blocked = inRange.filter(plane => !airportAllows(plane, route));
   const free = capable.filter(plane => !unavailable(plane) && !reservationOf(plane.prefix));
   const here = free.filter(plane => plane.airport === route.origin);
   // Modelos do PilOps que alcançam a rota e cabem nos aeroportos dela, ordenados pelo alcance e pelo nome.
-  const reaching = miles === null ? [] : aircraftCatalog.filter(item => item.range >= miles);
+  const reaching = miles === null ? [] : aircraftCatalog.filter(item => item.range >= miles && tankAllows({ model: item.name }, route));
   const options = reaching.filter(item => !VortexNetwork.airportReview(route, item.name)?.code)
     .sort((a, b) => a.range - b.range || a.name.localeCompare(b.name));
   const status = miles === null ? "cadastro" : capable.length ? (!free.length ? "indisponivel" : !here.length ? "reposicionar" : "pronta")
@@ -2670,19 +2682,19 @@ function renderSimulation() {
     result.append(list);
   }
 
-  const free = capable.filter(plane => !unavailable(plane) && airportAllows(plane, route));
+  const free = capable.filter(plane => !unavailable(plane) && !reservationOf(plane.prefix) && canFly(plane, origin, destination));
   const here = free.filter(plane => plane.airport === origin);
   const formatPlane = plane => plane.prefix + " · " + plane.model;
   result.append(element("h3", "", T("Disponibilidade na última coleta", "Availability in the last sync")));
   if (here.length) {
     result.append(element("p", "meta", T("Livres na origem: ", "Available at departure: ") + here.map(formatPlane).join(", ")));
   } else {
-    result.append(element("p", "meta", T("Nenhuma aeronave livre na origem tem alcance e atende às restrições de porte cadastradas.",
-      "No available aircraft at departure is both within range and free of a listed airport size restriction.")));
+    result.append(element("p", "meta", T("Nenhuma aeronave livre na origem tem alcance e tanque para o trecho e atende às restrições de porte cadastradas.",
+      "No available aircraft at departure has the range and fuel tank for this leg and is free of a listed airport size restriction.")));
   }
   const ferries = free.filter(plane => plane.airport !== origin).map(plane => ({
     plane, miles: distance(plane.airport, origin), leg: VortexNetwork.ferried(plane.airport, origin),
-  })).filter(item => rangeAllows(item.plane, item.miles) && airportAllows(item.plane, item.leg))
+  })).filter(item => canFly(item.plane, item.leg.origin, item.leg.destination))
     .sort((a, b) => a.miles - b.miles).slice(0, 3);
   if (ferries.length) {
     result.append(element("h3", "", T("Opções de reposicionamento direto", "Direct repositioning options")));

@@ -36,6 +36,8 @@ const VortexStands = (() => {
         autoRenew: typeof stand.autoRenew === "boolean" ? stand.autoRenew : null,
         // Vaga em construção (PilOps, 10/12/2026): ainda não junta carga nem passageiros.
         building: stand.building === true,
+        // Leitura anterior mantida porque a última veio ilegível (keptFrom, regras.js da extensão).
+        ...(Number.isFinite(Date.parse(stand.keptFrom)) ? { keptFrom: stand.keptFrom } : {}),
         cargo: reading(stand.cargo), pax: reading(stand.pax),
         routes: stand.routes ? { codes: list(stand.routes.codes), destinations: list(stand.routes.destinations),
           count: Number.isInteger(stand.routes.count) ? stand.routes.count : null } : null,
@@ -77,6 +79,10 @@ const VortexStands = (() => {
     return { cargo: bar(own.cargo, like ? inPounds(like.cargo, like.cargo.max) : null), pax: bar(own.pax, like?.pax.max ?? null) };
   }
 
+  // Vaga ligada a esta rota pela própria leitura, e vaga que a leitura mostra ligada só a outras (revisão do Codex, 27/12).
+  const isLinked = (stand, route) => Boolean(stand.routes && (stand.routes.codes.includes(route.code) || stand.routes.destinations.includes(route.destination)));
+  const isOthers = (stand, route) => stand.routes?.destinations.length > 0 && !isLinked(stand, route);
+
   // A lotação do aeroporto só pode ser atribuída a um trecho quando o vínculo é explícito ou 1:1.
   function routeBinding(data, route, activeRoutes) {
     if (!data || !route || !Array.isArray(activeRoutes)) return null;
@@ -97,8 +103,7 @@ const VortexStands = (() => {
   function forRoute(data, route) {
     if (!data || !route) return null;
     const here = data.stands.filter(stand => stand.airport === route.origin && !stand.building);
-    const linked = here.filter(stand => stand.routes &&
-      (stand.routes.codes.includes(route.code) || stand.routes.destinations.includes(route.destination)));
+    const linked = here.filter(stand => isLinked(stand, route));
     const own = routeStand(data, route);
     const chosen = own ? [own] : linked.length ? linked : here;
     return { count: chosen.length, atAirport: here.length, basis: own || linked.length ? "route" : "airport",
@@ -119,12 +124,14 @@ const VortexStands = (() => {
   // própria rota, vale a média das vagas com rota do aeroporto, e a carga pesa menos na conta (0,3). Conferido em 38 voos
   // de 27/11 a 08/12: o erro mediano da renda estimada caiu de 25% para 20%.
   // shortcut: com a carga da própria rota o peso é meio a meio, sem voo para conferir; rever quando houver uns 30.
-  // hours: como estará depois de tantas reposições.
-  function ready(data, route, { seats = null, room = null, hours = 0 } = {}) {
+  // hours: como estará depois de tantas reposições. Vaga com a leitura mantida há mais de keptHours não entra na conta.
+  const keptHours = 6;
+  function ready(data, route, { seats = null, room = null, hours = 0, now = Date.now() } = {}) {
     if (!data || !route) return null;
     const own = routeStand(data, route);
     const later = (key, value, max) => hours > 0 ? Math.min(max, value + refill[key] * hours) : value;
-    const items = (own ? [own] : data.stands.filter(stand => stand.airport === route.origin && !stand.building && (stand.routes?.count ?? 1) > 0))
+    const items = (own ? [own] : data.stands.filter(stand => stand.airport === route.origin && !stand.building && (stand.routes?.count ?? 1) > 0 &&
+      !isOthers(stand, route) && !(now - Date.parse(stand.keptFrom) > keptHours * 3600000)))
       .filter(stand => stand.cargo && stand.pax && current(stand.cargo) !== null && current(stand.pax) !== null)
       .map(stand => {
         const cargoMax = stand.cargo.max ? inPounds(stand.cargo, stand.cargo.max) : Infinity, paxMax = stand.pax.max ?? Infinity;
@@ -136,7 +143,7 @@ const VortexStands = (() => {
     const part = (value, most) => most > 0 && Number.isFinite(most) ? Math.min(1, value / most) : 1;
     const weight = own ? 0.5 : 0.3;
     const cargos = items.map(item => item.cargo);
-    return { exact: Boolean(own) || items.length === 1, stands: items.length, cargo: average(item => item.cargo), pax: Math.floor(average(item => item.pax)),
+    return { exact: Boolean(own) || items.length === 1 && isLinked(items[0].stand, route), stands: items.length, cargo: average(item => item.cargo), pax: Math.floor(average(item => item.pax)),
       cargoLow: Math.min(...cargos), cargoHigh: Math.max(...cargos),
       share: weight * average(item => part(item.cargo, Math.min(item.cargoMax, room ?? Infinity))) +
         (1 - weight) * average(item => part(item.pax, Math.min(item.paxMax, seats ?? Infinity))) };

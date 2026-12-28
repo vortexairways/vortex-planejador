@@ -226,3 +226,18 @@ test("reposição (24/12): cada hora traz o mesmo a toda vaga, até o limite del
   assert.equal(stands.flow(read, "LEMD").routeStands, 2);
   assert.equal(stands.flow(read, "SBGL"), null);
 });
+
+test("revisão do Codex (27/12): vaga de outra rota e leitura mantida há muito tempo não contam para esta", () => {
+  const at = Date.parse("2026-12-27T12:00:00Z"), bar = (value, max) => ({ value, max, unit: "lb", pct: value / max * 100 });
+  const stand = (code, cargo, routes, extra) => ({ code, airport: "LEMD", cargo: bar(cargo, 90000), pax: bar(600, 1500), routes, ...extra });
+  const ready = (rows, destination = "KRDU") => {
+    const out = stands.ready(stands.read({ capturedAt: "2026-12-27T12:00:00Z", stands: rows }), { origin: "LEMD", destination }, { seats: 300, room: 50000, now: at });
+    return out && [out.stands, out.cargo, out.exact];
+  };
+  const mine = { codes: [], destinations: ["KRDU"], count: 1 }, other = { codes: [], destinations: ["SBGL"], count: 1 }, unknown = { codes: [], destinations: [], count: 2 };
+  assert.deepEqual(ready([stand("A", 90000, other), stand("B", 10000, unknown)]), [1, 10000, false], "uma vaga só, sem dizer de qual rota: não é exata");
+  assert.deepEqual(ready([stand("A", 90000, other), stand("B", 10000, mine)]), [1, 10000, true]);
+  assert.equal(ready([stand("A", 90000, other)]), null);
+  assert.equal(ready([stand("A", 90000, mine, { keptFrom: "2026-12-27T05:00:00Z" })]), null);
+  assert.deepEqual(ready([stand("A", 90000, mine, { keptFrom: "2026-12-27T08:00:00Z" })]), [1, 90000, true]);
+});
