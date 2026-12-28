@@ -28,7 +28,7 @@
 <main>
   <article>
     <h1>Política de privacidade · Vortex Airways</h1>
-    <p class="meta">Extensão unificada do Chrome para os pilotos da companhia virtual Vortex Airways. Atualizada em 24/12/2026.</p>
+    <p class="meta">Extensão unificada do Chrome para os pilotos da companhia virtual Vortex Airways. Atualizada em 28/12/2026.</p>
 
     <h2>Como a extensão funciona</h2>
     <p>As opções explicam os dados usados pela extensão. O Chrome só concede acesso ao PilOps depois da sua confirmação. Você pode desativar a integração nas mesmas opções e retirar a permissão concedida. Nenhum código manual é exigido.</p>
@@ -38,7 +38,7 @@
       <li>Se você importar o plano, o SimBrief recebe o Pilot ID ou nome de usuário que você informou. O planejador usa os dados do último plano para conferir a rota, a aeronave e o combustível. Desvincule o SimBrief no planejador para apagar a preferência dele.</li>
       <li>Ao confirmar uma reserva de avião, a extensão envia os dados preenchidos após o seu clique na janela de confirmação.</li>
       <li>A conferência de rota consulta o Flight Plan Database (flightplandatabase.com) apenas com os códigos ICAO de origem e destino. Nenhum dado seu é enviado nessa consulta.</li>
-      <li>Ao desativar, a extensão apaga a sessão do PilOps, o vínculo da conta, a prévia e o identificador do SimBrief. Remover a extensão do Chrome apaga tudo o que ela guardou.</li>
+      <li>Ao desativar, a extensão apaga a sessão do PilOps, o vínculo da conta, a prévia e a cópia dela do identificador do SimBrief. A cópia do planejador sai em Desvincular SimBrief. Remover a extensão do Chrome apaga tudo o que ela guardou.</li>
     </ul>
     <p>Os dados são usados exclusivamente para as funções da Vortex que você ativa. A extensão não vende dados, não usa dados para publicidade e não faz rastreamento de navegação fora do planejador.</p>
 
@@ -55,7 +55,7 @@
 
     <h2>Dados que ela usa</h2>
     <ul>
-      <li><strong>Sessão do PilOps:</strong> a extensão usa a sessão autenticada neste navegador para consultar seu voo, as ofertas, os voos da Vortex e os dados da companhia. Toda gravação no PilOps exige sua confirmação. O identificador de sessão fica na memória da extensão até a sessão acabar, inclusive com a aba do PilOps fechada. A extensão só envia esse identificador ao PilOps.</li>
+      <li><strong>Sessão do PilOps:</strong> a extensão usa a sessão autenticada neste navegador para consultar seu voo, as ofertas, os voos da Vortex e os dados da companhia. Toda gravação no PilOps exige sua confirmação. O identificador de sessão fica na memória da extensão até a sessão acabar, inclusive com a aba do PilOps fechada. A extensão envia esse identificador ao PilOps e, se você habilitar o Porteiro da Vortex, também a ele, só para confirmar a sua conta.</li>
       <li><strong>Voos em andamento da Vortex:</strong> enquanto o planejador está visível, a extensão consulta no PilOps a lista de voos ativos (piloto, avião, rota, posição, estado, carga e passageiros) e a trilha dos voos no ar. O planejador usa essas leituras para atualizar o mapa durante a sessão. Com os avisos do Windows ligados, a extensão também consulta essa lista a cada 3 minutos, mesmo com o planejador fechado, para avisar quando um piloto da Vortex decola ou pousa. Ela também lê os voos terminados da companhia, para avisar do pagamento do seu voo, e os dados publicados no planejador, para avisar de avião livre, reserva acabando e manutenção. Os avisos precisam da sua permissão no Chrome e podem ser desligados nas opções da extensão. O que já foi avisado fica guardado só neste navegador.</li>
       <li><strong>Preferências:</strong> o Livro do Piloto pode sugerir o apelido informado no seu voo ativo. O navegador lembra o piloto que você seleciona e, se você usar Vincular SimBrief, o Pilot ID ou nome de usuário que informar. A consulta envia esse identificador ao SimBrief para buscar seu último plano. O navegador também pode guardar amostras de combustível para melhorar as estimativas.</li>
       <li><strong>Estimado x recebido:</strong> a cada voo gravado por você, a extensão guarda neste navegador a rota, o avião e o valor estimado. Depois do pouso, completa com o pagamento lido no PilOps. Esse registro fica só neste navegador.</li>
